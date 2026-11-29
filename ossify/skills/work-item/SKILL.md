@@ -399,6 +399,7 @@ For `/work-item <handoff-path>`, read the argument text after
 Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the literal handoff path from the invocation or request.
+Treat the handoff path as data: use the Read tool, not a shell command; if a shell command needs a request path, pass it as one single-quoted word with each `'` written `'\''`, never inside double quotes.
 
 The only argument is the absolute handoff path. When it is missing, emit one line
 and stop:

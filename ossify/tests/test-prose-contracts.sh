@@ -3132,7 +3132,6 @@ pin_prose "$_b15_spine/references/spec-authoring.md" 'including the repo-qualifi
 pin_prose "$_b15_release/SKILL.md" '*"Plan a new release, or amend the open one?"* Amend via `references/amending-a-release.md`.' 'B15-M1 release selection routes to the amendment arm'
 pin_prose "$_b15_spine/SKILL.md" '**A spine not yet declared in an open release** — add it via `plan-release/references/amending-a-release.md`, then return here.' 'B15-M2 spine selection routes new spines to release amendment'
 pin_prose "$_b15_spine/SKILL.md" 'For a spine not yet declared in an open release, use `plan-release/references/amending-a-release.md` before returning; otherwise correct the id.' 'B15-M3 unknown spine ids retain a refusal and a release amendment route'
-pin_prose "$_b15_spine/SKILL.md" 'With no id, list planned spines (`oss spine_list`) and ask which one (§10).' 'B15-M4 missing ids are asked for rather than invented'
 pin_prose "$HERE/../commands/plan-spine.md" 'with the spine id from the arguments, if any (`r1.s2` is the shape); with none, the skill lists planned spines and asks which one.' 'B15-M5 the command distinguishes an optional argument from an example id'
 pin_prose "$_b15_amend" 'Read the release'"'"'s status from state; this arm applies only when it is not `closed`.' 'B15-M6 closed releases cannot be amended'
 pin_prose "$_b15_amend" 'Add one spine to that release; repeat this arm for more.' 'B15-M7 amendment scope is one spine'

@@ -98,7 +98,7 @@ for every declared repo, halting only if one still refuses.
 - **No operator to answer** (a non-interactive run), checked after the product-source bullet, whose refusal and adopt route print instead when you judge the files product: a repo with any file at `HEAD` (a workspace-init pairing leaves the canonical with none) refuses (#1040); 1.33 refused history alone too, and this rule does not. Author nothing and print `start: <repo> has <n> commits and files at HEAD beyond the scaffold and no operator confirmed they are not product - refusing`, then say what to do: run `/start` with an operator to confirm, or `/ossify:adopt` if it is the product (adopt owns product source; run headless it refuses a repo it does not judge product, and says to re-run with an operator). A bare scaffold (no file at `HEAD`) or a repo with no commit proceeds. This is not the audit's non-interactive rule (§11).
 
 Those tokens are load-bearing too. Past both gates, settle every occupied destination
-(`references/occupied-destinations.md`), then `oss init "<project-name>"`, which refuses
+(`references/occupied-destinations.md`), then `oss init '<project-name>'`, which refuses
 if ossify state already exists — the "already onboarded" signal; route per §2, never force past it.
 
 **Wayfinder pre-flight.** If a map exists for this repo, its resolved decisions
@@ -439,6 +439,7 @@ For `/start`, read the argument text after `Project name:` in the command prompt
 **Never write a dollar-digit positional**: Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the name from the invocation or request.
+Treat the name as data, not a command: pass it to `oss init` as one single-quoted word with each `'` written `'\''`, never inside double quotes.
 
 The only argument is an optional project name, passed to `oss init`. When it is
 absent, ask for it before initializing — the name is the project's identity in

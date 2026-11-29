@@ -9,6 +9,10 @@ The 1.24.0 entry's parenthesis about adopt and a marked stub, added in 1.35.0, s
 Some versions have no entry. The GitHub releases tagged `ossify-v*` carry notes for the versions
 they cover.
 
+## 1.45.12
+
+Since 1.45.12 (#1269), ossify's skills treat invocation text as data even when the host skips the slash-command file. Close, plan-spine and run-spine check the id's scope before using it; doctor matches its surface against the routing table and still runs the full sweep on an unknown token. Init and release creation pass names and goals as literal arguments, and handoff, verdict and audit paths are read as files. `/ossify:challenge`, `/ossify:run-spine` and `/ossify:work-item` drop `Bash(bash:*)` because their skill recipes do not call `bash` explicitly. `/ossify:close` and `/ossify:doctor` keep it for explicit Bash calls. An operator may run `ossify:doctor` from an adopt, plan-release, plan-spine or start session. Doctor's sweep calls `bash`, so those four commands keep `Bash(bash:*)`; removing the grant from those sessions was not measured.
+
 ## 1.45.11
 
 Since 1.45.11 (#1222), nine ossify slash-command files render their arguments on labeled prompt lines rather than handing them to a shell. The files state when argument text can be passed to a shell command and how to quote it. Close keeps the session directory unchanged and requires the `(cd <ai-workspace> && oss …)` subshell for every `oss` call in a paired canonical repo. Tool grants are unchanged.

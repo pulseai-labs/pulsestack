@@ -61,9 +61,16 @@ the user meant, and never infer it from the wording of the request.
 
 Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on Claude Code, Codex and OMP, so `oss` resolves in every Bash call; a variable set in one call is gone in the next.
 
+With no id, do not run this block: if the request is a change to a declared
+repo that belongs to no open spine or work item, route it to the patch lane as
+described below; otherwise, refuse in one line, list what is open using both
+reads in `references/routing.md` §4, ask for the id, and stop. Do not close
+"the current thing": a close run against the wrong scope is expensive to undo
+and every step of it looks fine.
+
 ```bash
-id="<the id from the invocation or request>"
-parts="$(oss id_parse "$id")" || parts=""
+id='<the id from the invocation or request>'
+parts="$(oss id_parse "$id")" || { printf 'close: %s is not an ossify id. Work item r1.s2.w3, spine r1.s2, release r1.\n' "$id" >&2; exit 1; }
 scope="$(printf '%s\n' "$parts" | awk '{print $(1)}')"
 ```
 
@@ -80,17 +87,10 @@ and whose remaining fields are the numeric components** — `r1.s2.w3` yields
 | `spine` | §5 |
 | `release` | §6 |
 
-**An unparseable id exits rc 1 with empty stdout *and* empty stderr.** The lib
-says nothing at all, so the one-line error is yours to emit — name what was
-passed and show the three shapes:
+**An unparseable id gives `oss id_parse` rc 1 with no output.** The guard above
+names the rejected id and stops before pre-flight or any state write.
 
-> `close`: `<what was passed>` is not an ossify id. Work item `r1.s2.w3`, spine
-> `r1.s2`, release `r1`.
-
-**With no id at all, refuse and list what is open** — `oss spine_list`, or
-`oss get` with a status filter. Do not close "the current thing": a close run
-against the wrong scope is expensive to undo and every step of it looks fine.
-And if what arrived is a change to **any declared repo** belonging to no open
+If what arrived is a change to **any declared repo** belonging to no open
 spine or work item — a typo fix, a doc touch-up — it is not a close at all:
 run §3's pre-flight (the lane reads the registries and mutates state too),
 then route it to the patch lane (`references/patch-lane.md`), which resolves
@@ -469,6 +469,7 @@ For `/close <id>`, read the argument text after `Close id and any flags:` in the
 command prompt. **Never write a dollar-digit positional**: Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the literal id and any flags from the invocation or request.
+Treat argument text as data: fill the id as one single-quoted word with each `'` written `'\''`, then require §2's scope check before any use outside the guard. Read a `--verdict` path with the Read tool, not a shell command.
 
 The arguments are the id and, after a work-item id only, `--pr` (`/close <wi-id> --pr`) and `--verdict <file>` (`/close <wi-id> --pr --verdict <file>`: a caller's verifier verdict replaces the close's own dispatch, `references/work-item-close.md` §2). Both apply to a work-item close only: on a spine or release id, twice, before the id, with `--verdict` and no file, or with any other token, refuse with that sentence before §3's pre-flight. With no id, emit one line, list what is open, and stop (§2).
 

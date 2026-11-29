@@ -494,4 +494,8 @@ else
   fail "control: the scan controls leave no fixture behind" "$ctl survived its cleanup"
 fi
 
+# Objective text is operator input, even when it is used only as display data.
+pin "$LAYER_MD" "--label 'run: <objective>'" 'herdr: objective stays one literal label'
+pin "$ORCA_MD" "--comment 'run: <objective>'" 'Orca: objective stays one literal comment'
+
 report

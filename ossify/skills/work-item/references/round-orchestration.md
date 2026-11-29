@@ -18,6 +18,9 @@ handoff, this file is context, not instruction — your contract is SKILL.md §3
 
 _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on Claude Code, Codex and OMP, so `oss` resolves in every Bash call; a variable set in one call is gone in the next._
 
+Use only the `spine`-scope id that passed `run-spine/SKILL.md`'s argument gate.
+In each new shell, fill `<spine-id>` with that checked value, not with raw request text.
+
 The work-item rounds live in the **spine plan document** that `plan-spine`
 authored, under:
 
@@ -25,6 +28,7 @@ authored, under:
 # /run-spine hands you ONLY the spine id. The release id and the slug are not
 # arguments — derive one, recover the other, exactly as close does (Route B in
 # `close/references/work-item-close.md` §1, inlined in `close/references/harvest.md` §2).
+spine_id='<spine-id>' # plan lookup
 rel_id="r$(oss id_parse "$spine_id" | awk '{print $2}')"       # r1.s2 -> r1
 rel_dir="$(oss release_dir "$rel_id")"   # ABSOLUTE, ai_workspace-rooted
 matches="$(find "$rel_dir" -maxdepth 1 -type d -name "$spine_id-*" 2>/dev/null)"
@@ -80,12 +84,13 @@ recorded execution state with no spine branch anywhere is a **halt**, never a
 fresh re-cut (below).
 
 ```bash
-spine_branch="$(oss branch_name "<spine-id>" "<spine-slug>")"
+spine_id='<spine-id>' # routing probe
+spine_branch="$(oss branch_name "$spine_id" "<spine-slug>")"
 # Read the hosting-repo list in its OWN assignment, never inside the here-doc
 # below: a command substitution there cannot carry its rc, so a failed state
 # read would fall through to arm=fresh off an empty list. `unique[]` does the
 # dedup jq-side, so no pipe stands between `get` and the `||` either.
-repos="$(oss get '[.work_items[] | select(.spine=="<spine-id>" and .status != "abandoned") | .target_repo] | unique[]')" \
+repos="$(oss get '[.work_items[] | select(.spine=="'"$spine_id"'" and .status != "abandoned") | .target_repo] | unique[]')" \
   || { echo "halt: cannot read the spine's work items from state"; exit 1; }
 arm=fresh
 while IFS= read -r repo; do
@@ -119,7 +124,7 @@ EOF
 # before the promised halt. Recorded execution evidence - any item's branch,
 # worktree_path or base_sha, a status past `planned`, or a dispatch count -
 # means the spine started. With no spine branch anywhere, that is a halt.
-started="$(oss get '[.work_items[] | select(.spine=="<spine-id>")  # abandoned items are DELIBERATELY included: the conjunct is for reads that must skip a withdrawn item; here a withdrawn item still proves the spine started
+started="$(oss get '[.work_items[] | select(.spine=="'"$spine_id"'")  # abandoned items are DELIBERATELY included: the conjunct is for reads that must skip a withdrawn item; here a withdrawn item still proves the spine started
   | select(((.branch // "") != "") or ((.worktree_path // "") != "") or ((.base_sha // "") != "")
            or .status == "active" or .status == "complete" or ((.dispatches // 0) > 0))] | length')" \
   || { echo "halt: cannot read the spine's work items from state"; exit 1; }
@@ -144,9 +149,10 @@ echo "arm=$arm"
 (
 repo_list=""; repo_bases=""
 trap '[ -z "$repo_list" ] || rm -f -- "$repo_list"; [ -z "$repo_bases" ] || rm -f -- "$repo_bases"' EXIT
-spine_branch="$(oss branch_name "<spine-id>" "<spine-slug>")"
+spine_id='<spine-id>' # fresh cut
+spine_branch="$(oss branch_name "$spine_id" "<spine-slug>")"
 repo_list="$(mktemp)" || exit 1; repo_bases="$(mktemp)" || exit 1
-repos="$(oss get '.work_items[] | select(.spine=="<spine-id>" and .status != "abandoned") | .target_repo')" \
+repos="$(oss get '.work_items[] | select(.spine=="'"$spine_id"'" and .status != "abandoned") | .target_repo')" \
   || { echo "halt: cannot read the spine's work items from state"; exit 1; }
 printf '%s\n' "$repos" | sort -u > "$repo_list"
 

@@ -95,7 +95,7 @@ named, run the full sweep (§3) — that is the common case and the default for 
 bare `/ossify:doctor`.
 
 ```bash
-surface="<the requested surface token, lowercased; empty if none>"
+surface='<the requested surface token, lowercased; empty if none>'
 ```
 
 | `surface` | Go to |
@@ -452,6 +452,7 @@ For `/ossify:doctor [surface]`, read the argument text after `Diagnostic surface
 command prompt. **Never write a dollar-digit positional**: Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the surface token from the invocation or request.
+Treat the token as data: fill it as one single-quoted word with each `'` written `'\''` and compare it literally against §2's table before routing; never pass the raw token to another shell template.
 
 The only argument is an optional surface name (§2). Absent or unrecognised, run
 the full sweep.
