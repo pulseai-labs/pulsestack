@@ -91,6 +91,7 @@ for row in \
   $'1|guard\tprintf\t  exit 1\tfi|id=literal,guard,printf,  :,fi,use' \
   $'1|guard\tprintf\t  exit 1\tfi|id=literal,guard,printf,  :,  exit 1,fi,use' \
   $'0|guard\tprintf\t  exit 1\tfi|id=literal,guard,printf,  exit 1,fi,use' \
+  $'1|guard\tprintf\t  exit 1\tfi|id=literal,guard,printf,  exit 1 || true,fi,use' \
   $'1|guard\tuse guard-end|id=literal,guard,use guard-end' \
   '1|guard|id=literal,consume $id,guard,use' \
   '1|guard|id=literal,consume ${id},guard,use' \
