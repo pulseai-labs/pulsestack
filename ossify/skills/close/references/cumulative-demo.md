@@ -43,7 +43,7 @@ repo's root otherwise — refusing rather than guessing under more than one
 declared repo (#272/#310 Task 4), never a literal `canonical`. Keep the session
 directory unchanged: a session `cd` re-points the manifest walk from `$PWD`.
 In a paired canonical repo, close §3 requires `(cd <ai-workspace> && oss …)` for
-every `oss` state call, not for the demo runner.
+every `oss` state call, `oss demo_run` included.
 
 ---
 
