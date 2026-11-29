@@ -2447,6 +2447,9 @@ Objective: $ARGUMENTS
 Objective: $ARGUMENTS
 ~~~
 $9
+~~~x`y
+Objective: $ARGUMENTS
+~~~
   ```
 Objective: $ARGUMENTS
 EOF
@@ -2489,6 +2492,7 @@ commands/orchestrate.md:26: argument placeholder inside a fence
 commands/orchestrate.md:30: argument placeholder inside a fence
 commands/orchestrate.md:32: unintended argument placeholder: $9
 commands/orchestrate.md:34: argument placeholder inside a fence
+commands/orchestrate.md:37: argument placeholder inside a fence
 commands/orchestrate.md:3: unintended argument placeholder: Objective: $ARGUMENTS
 commands/orchestrate.md:4: unintended argument placeholder: Prose names `$ARGUMENTS[1]`.
 commands/orchestrate.md:5: unintended argument placeholder: \$ARGUMENTS

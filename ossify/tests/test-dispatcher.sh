@@ -53,13 +53,14 @@ else
 fi
 
 # Probe tokens after a non-closing info string, short closer and wrong marker,
-# in an opener's info string, and after an indented opener with no later fence line.
+# in an opener's info string, inside a tilde fence whose info string holds a backtick,
+# and after an indented opener with no later fence line.
 printf '%s\n' "$slot" '```' 'Other: $ARGUMENTS' '```text' "$slot" '```' \
   '~~~~text' '~~~' "$slot" '~~~~' '~~~' '```' "$slot" '~~~' \
-  '```$ARGUMENTS' '```' '  ```' "$slot" > "$WORK/fenced.md"
+  '```$ARGUMENTS' '```' '~~~x`y' "$slot" '~~~' '  ```' "$slot" > "$WORK/fenced.md"
 t_capture command_placeholder "$WORK/fenced.md" "$slot"
 t_assert_rc 1 'control: fenced placeholders fail even with the expected line outside'
-expected="$(printf '%s\n' "$WORK/fenced.md:"{3,5,9,13,15,18}': argument placeholder inside a fence')"
+expected="$(printf '%s\n' "$WORK/fenced.md:"{3,5,9,13,15,18,21}': argument placeholder inside a fence')"
 t_assert_eq "$expected" "$T_OUT" 'control: every fenced token is reported'
 
 printf '%s\n' 'Different: $ARGUMENTS' > "$WORK/wrong.md"
