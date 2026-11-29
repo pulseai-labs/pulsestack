@@ -4,7 +4,7 @@ All notable changes to the `crew` plugin.
 
 ## 0.13.9
 
-**`orchestrate` treats the objective as data on every invocation surface (#1269).** Briefs still travel by file; herdr's workspace label and Orca's worktree comment each pass the objective as one literal argument. `/crew:orchestrate` drops its unused `Bash(bash:*)` grant.
+**`orchestrate` treats the objective as data on every invocation surface (#1269).** Briefs still travel by file; herdr's workspace label and Orca's worktree comment each pass the objective as one literal argument. `/crew:orchestrate` drops `Bash(bash:*)` because its own recipes do not call `bash` explicitly and it dispatches doctor to a separate session.
 
 ## 0.13.8
 

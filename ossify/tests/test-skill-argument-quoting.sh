@@ -25,6 +25,24 @@ work-item/references/round-orchestration.md	round: execution-evidence read uses 
 work-item/references/round-orchestration.md	round: fresh cut uses the checked binding	get '.work_items[] | select(.spine=="'"$spine_id"'" and .status != "abandoned")
 SITES
 
+# Pin the no-id directive as prose before the Bash fence that binds the id.
+while IFS=$'\t' read -r file bind instruction; do
+  BIND="$bind" INSTRUCTION="$instruction" awk '
+    fenced && /^```$/ { fenced = bash_fence = 0; next }
+    !fenced && /^```/ { fenced = 1; bash_fence = ($0 == "```bash"); next }
+    bash_fence && index($0, ENVIRON["BIND"]) == 1 { found = 1; exit }
+    !fenced { prose = prose " " $0 }
+    END {
+      gsub(/[[:space:]]+/, " ", prose)
+      exit !(found && index(prose, ENVIRON["INSTRUCTION"]))
+    }
+  ' "$SKILLS/$file"
+  t_assert_eq 0 "$?" "${file%/*}: the no-id refusal skips the guard before its fence"
+done <<'NO_IDS'
+close/SKILL.md	id=	With no id, do not run this block: refuse in one line, list what is open using both reads in `references/routing.md` §4, ask for the id, and stop.
+run-spine/SKILL.md	spine_id=	With no spine id, do not run this block: refuse rather than guess — `/run-spine <spine-id>` needs the id (`r1.s2`), and stop.
+NO_IDS
+
 # Match the complete guard on consecutive lines. The bound id may not be
 # referenced on the assignment line or before the guard (comments excepted).
 checked_first() { # file, binding prefix, tab-separated guard lines, first use
@@ -58,14 +76,20 @@ GATES
 # Fixture controls are silent on success; each row supplies its expected guard.
 for row in \
   '0|guard|id=literal,guard,use' \
+  '1|guard|id=literal,id=other,guard,use' \
+  '0|guard|id=literal,echo id=other,guard,use' \
   '1|guard|id=literal,use' \
   '1|guard|id=literal,use,guard' \
+  '1|guard|id=literal,use,guard,use after guard' \
   '1|guard|id=literal,guard,guard,use' \
   '1|guard|id=literal,#guard,use' \
   '1|guard|id=literal,guard' \
   '1|guard|guard,id=literal,use' \
   $'1|guard\tprintf\t  exit 1\tfi|id=literal,guard,printf,fi,use' \
+  $'1|guard\tprintf\t  exit 1\tfi|id=literal,guard,printf,  :,fi,use' \
+  $'1|guard\tprintf\t  exit 1\tfi|id=literal,guard,printf,  :,  exit 1,fi,use' \
   $'0|guard\tprintf\t  exit 1\tfi|id=literal,guard,printf,  exit 1,fi,use' \
+  $'1|guard\tuse guard-end|id=literal,guard,use guard-end' \
   '1|guard|id=literal,consume $id,guard,use' \
   '0|guard|id=literal,# consume $id,consume $id_suffix,guard,use'; do
   IFS='|' read -r expected guard fixture <<< "$row"
