@@ -349,19 +349,19 @@ check_4_rendered_arguments() ( # $1=ossify-root
       }
     }
   ' /dev/stdin "${files[@]}" <<'EOF' | LC_ALL=C sort
-commands/adopt.md	' _ "$ARGUMENTS"
-commands/challenge.md	' _ "$ARGUMENTS"
-commands/close.md	' _ "$ARGUMENTS"
-commands/doctor.md	' _ "$ARGUMENTS"
+commands/adopt.md	Project name: $ARGUMENTS
+commands/challenge.md	Artifact path: $ARGUMENTS
+commands/close.md	Close id and any flags: $ARGUMENTS
+commands/doctor.md	Diagnostic surface: $ARGUMENTS
 commands/handoff-resume.md	Handoff to resume, if one was named: $ARGUMENTS
 commands/handoff.md	Topic, if one was given: $ARGUMENTS
 commands/patch.md	Invoke the patch skill with: $ARGUMENTS
-commands/plan-release.md	' _ "$ARGUMENTS"
-commands/plan-spine.md	' _ "$ARGUMENTS"
-commands/run-spine.md	' _ "$ARGUMENTS"
-commands/start.md	' _ "$ARGUMENTS"
+commands/plan-release.md	Release name: $ARGUMENTS
+commands/plan-spine.md	Spine id: $ARGUMENTS
+commands/run-spine.md	Spine id and any flags: $ARGUMENTS
+commands/start.md	Project name: $ARGUMENTS
 commands/wayfinder.md	Invoke the wayfinder skill with: $ARGUMENTS
-commands/work-item.md	' _ "$ARGUMENTS"
+commands/work-item.md	Absolute handoff path: $ARGUMENTS
 commands/work-pr.md	The PR to work, and any flags: $ARGUMENTS
 EOF
 )
@@ -941,10 +941,10 @@ A multi-digit $12 here.
 Controls that stay silent: $1abc, $1_x, $12x, $NR and $NAME.
 EOF
 cat > "$FIX/commands/adopt.md" <<'EOF'
-Parse args from `$ARGUMENTS` via a trailing argument (no positional `$1`/`$2`/`$N`),
+Prose names `$ARGUMENTS[1]` unexpectedly.
 An escaped mention: `\$ARGUMENTS`.
-' _ "$ARGUMENTS"
-' _ "$ARGUMENTS"
+Project name: $ARGUMENTS
+Project name: $ARGUMENTS
 A brace positional ${1} here.
 Forward everything with $@ here.
 Only a bare $2 here.
@@ -960,7 +960,7 @@ EOF
 mkdir -p "$FIX/commands/sub"
 printf '%s\n' 'A nested command with $1 here.' > "$FIX/commands/sub/nested.md"
 : > "$FIX/commands/handoff.md"
-printf '%s\n' "' _ \"\$ARGUMENTS\"" > "$FIX/commands/c4.md"
+printf '%s\n' 'Project name: $ARGUMENTS' > "$FIX/commands/c4.md"
 printf '%s\n' 'Invoke the patch skill with the arguments.' > "$FIX/commands/patch.md"
 
 # --- check 5 plants: an orphan and a dangling pointer, in separate skills ----
@@ -1053,28 +1053,28 @@ t_assert_eq 'commands/adopt.md:10: unintended argument placeholder: This command
 commands/adopt.md:11: unintended argument placeholder: A glued $12x here.
 commands/adopt.md:12: unintended argument placeholder: A brace mnemonic ${N} here.
 commands/adopt.md:14: unintended argument placeholder: Only a zero $0 here.
-commands/adopt.md:1: unintended argument placeholder: Parse args from `$ARGUMENTS` via a trailing argument (no positional `$1`/`$2`/`$N`),
+commands/adopt.md:1: unintended argument placeholder: Prose names `$ARGUMENTS[1]` unexpectedly.
 commands/adopt.md:2: unintended argument placeholder: An escaped mention: `\$ARGUMENTS`.
-commands/adopt.md:4: unintended argument placeholder: '\'' _ "$ARGUMENTS"
+commands/adopt.md:4: unintended argument placeholder: Project name: $ARGUMENTS
 commands/adopt.md:5: unintended argument placeholder: A brace positional ${1} here.
 commands/adopt.md:6: unintended argument placeholder: Forward everything with $@ here.
 commands/adopt.md:7: unintended argument placeholder: Only a bare $2 here.
 commands/adopt.md:8: unintended argument placeholder: Only a mnemonic $N. here.
 commands/adopt.md:9: unintended argument placeholder: This command line ends with $3
-commands/c4.md:1: unintended argument placeholder: '\'' _ "$ARGUMENTS"
-commands/challenge.md: missing argument placeholder: '\'' _ "$ARGUMENTS"
-commands/close.md: missing argument placeholder: '\'' _ "$ARGUMENTS"
-commands/doctor.md: missing argument placeholder: '\'' _ "$ARGUMENTS"
+commands/c4.md:1: unintended argument placeholder: Project name: $ARGUMENTS
+commands/challenge.md: missing argument placeholder: Artifact path: $ARGUMENTS
+commands/close.md: missing argument placeholder: Close id and any flags: $ARGUMENTS
+commands/doctor.md: missing argument placeholder: Diagnostic surface: $ARGUMENTS
 commands/handoff-resume.md: missing argument placeholder: Handoff to resume, if one was named: $ARGUMENTS
 commands/handoff.md: missing argument placeholder: Topic, if one was given: $ARGUMENTS
 commands/patch.md: missing argument placeholder: Invoke the patch skill with: $ARGUMENTS
-commands/plan-release.md: missing argument placeholder: '\'' _ "$ARGUMENTS"
-commands/plan-spine.md: missing argument placeholder: '\'' _ "$ARGUMENTS"
-commands/run-spine.md: missing argument placeholder: '\'' _ "$ARGUMENTS"
-commands/start.md: missing argument placeholder: '\'' _ "$ARGUMENTS"
+commands/plan-release.md: missing argument placeholder: Release name: $ARGUMENTS
+commands/plan-spine.md: missing argument placeholder: Spine id: $ARGUMENTS
+commands/run-spine.md: missing argument placeholder: Spine id and any flags: $ARGUMENTS
+commands/start.md: missing argument placeholder: Project name: $ARGUMENTS
 commands/sub/nested.md:1: unintended argument placeholder: A nested command with $1 here.
 commands/wayfinder.md: missing argument placeholder: Invoke the wayfinder skill with: $ARGUMENTS
-commands/work-item.md: missing argument placeholder: '\'' _ "$ARGUMENTS"
+commands/work-item.md: missing argument placeholder: Absolute handoff path: $ARGUMENTS
 commands/work-pr.md: missing argument placeholder: The PR to work, and any flags: $ARGUMENTS
 skills/outer/inner/SKILL.md:10: unintended argument placeholder: The mnemonic $N. is flagged too.
 skills/outer/inner/SKILL.md:11: unintended argument placeholder: A multi-digit $12 here.

@@ -40,9 +40,10 @@ Both halves run against **composition-root post-merge state**, which is why the
 demo is step 4 and the merge is step 2. The runner resolves its working directory itself:
 the declared composition root when the project has one, the sole declared
 repo's root otherwise — refusing rather than guessing under more than one
-declared repo (#272/#310 Task 4), never a literal `canonical`. Do not `cd` to
-help it — the manifest walk starts at `$PWD` and a `cd`
-re-points every later state read (SKILL.md §3).
+declared repo (#272/#310 Task 4), never a literal `canonical`. Keep the session
+directory unchanged: a session `cd` re-points the manifest walk from `$PWD`.
+In a paired canonical repo, close §3 requires `(cd <ai-workspace> && oss …)` for
+every `oss` state call, not for the demo runner.
 
 ---
 
