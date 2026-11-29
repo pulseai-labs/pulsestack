@@ -61,8 +61,10 @@ the user meant, and never infer it from the wording of the request.
 
 Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on Claude Code, Codex and OMP, so `oss` resolves in every Bash call; a variable set in one call is gone in the next.
 
-With no id, do not run this block: refuse in one line, list what is open using
-both reads in `references/routing.md` §4, ask for the id, and stop. Do not close
+With no id, do not run this block: if the request is a change to a declared
+repo that belongs to no open spine or work item, route it to the patch lane as
+described below; otherwise, refuse in one line, list what is open using both
+reads in `references/routing.md` §4, ask for the id, and stop. Do not close
 "the current thing": a close run against the wrong scope is expensive to undo
 and every step of it looks fine.
 

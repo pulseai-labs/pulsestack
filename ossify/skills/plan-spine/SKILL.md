@@ -104,7 +104,7 @@ not paraphrase the refusal.
    reads the spine's class, its DAG position, and the release's ledger budget."*
    Author nothing, create no work item, stop.
 
-With no id, list planned spines (`oss spine_list`) and ask which one (§10).
+With no id, do not run this block: list planned spines (`oss spine_list`) and ask which one (§10).
 Resolve a supplied id and **fail loudly on an unknown id** — do not guess from a name.
 For a spine not yet declared in an open release, use
 `plan-release/references/amending-a-release.md` before returning; otherwise correct the id.

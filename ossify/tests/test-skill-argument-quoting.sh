@@ -37,10 +37,11 @@ while IFS=$'\t' read -r file bind instruction; do
       exit !(found && index(prose, ENVIRON["INSTRUCTION"]))
     }
   ' "$SKILLS/$file"
-  t_assert_eq 0 "$?" "${file%/*}: the no-id refusal skips the guard before its fence"
+  t_assert_eq 0 "$?" "${file%/*}: the no-id directive precedes its guard fence"
 done <<'NO_IDS'
-close/SKILL.md	id=	With no id, do not run this block: refuse in one line, list what is open using both reads in `references/routing.md` §4, ask for the id, and stop.
+close/SKILL.md	id=	With no id, do not run this block: if the request is a change to a declared repo that belongs to no open spine or work item, route it to the patch lane as described below; otherwise, refuse in one line, list what is open using both reads in `references/routing.md` §4, ask for the id, and stop.
 run-spine/SKILL.md	spine_id=	With no spine id, do not run this block: refuse rather than guess — `/run-spine <spine-id>` needs the id (`r1.s2`), and stop.
+plan-spine/SKILL.md	spine=	With no id, do not run this block: list planned spines (`oss spine_list`) and ask which one (§10).
 NO_IDS
 
 # Match the complete guard on consecutive lines. The bound id may not be
@@ -76,6 +77,7 @@ GATES
 # Fixture controls are silent on success; each row supplies its expected guard.
 for row in \
   '0|guard|id=literal,guard,use' \
+  '1|guard|id=literal,guard || true,use' \
   '1|guard|id=literal,id=other,guard,use' \
   '0|guard|id=literal,echo id=other,guard,use' \
   '1|guard|id=literal,use' \
@@ -91,6 +93,7 @@ for row in \
   $'0|guard\tprintf\t  exit 1\tfi|id=literal,guard,printf,  exit 1,fi,use' \
   $'1|guard\tuse guard-end|id=literal,guard,use guard-end' \
   '1|guard|id=literal,consume $id,guard,use' \
+  '1|guard|id=literal,consume ${id},guard,use' \
   '0|guard|id=literal,# consume $id,consume $id_suffix,guard,use'; do
   IFS='|' read -r expected guard fixture <<< "$row"
   printf '%s\n' "${fixture//,/$'\n'}" | checked_first /dev/stdin id= "$guard" use

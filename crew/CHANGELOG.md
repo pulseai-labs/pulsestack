@@ -4,7 +4,7 @@ All notable changes to the `crew` plugin.
 
 ## 0.13.9
 
-**`orchestrate` treats the objective as data on every invocation surface (#1269).** Briefs still travel by file; herdr's workspace label and Orca's worktree comment each pass the objective as one literal argument. `/crew:orchestrate` drops `Bash(bash:*)` because its own recipes do not call `bash` explicitly and it dispatches doctor to a separate session.
+**`orchestrate` treats the objective as data on every invocation surface (#1269).** Briefs still travel by file; herdr's workspace label and Orca's worktree comment each pass the objective as one literal argument. `/crew:orchestrate` drops `Bash(bash:*)` because its own recipes do not call `bash` explicitly and it dispatches doctor to a separate session. An operator may run `ossify:doctor` from an adopt, plan-release, plan-spine or start session. Doctor's sweep calls `bash`, so those four ossify commands retain the grant; removing it from those sessions was not measured.
 
 ## 0.13.8
 
