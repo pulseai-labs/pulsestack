@@ -24,7 +24,7 @@ whether a pane still exists, the stand-down read (`lifecycle.md`). This server's
 
 ## Run workspace
 
-`herdr workspace create --cwd <a path that already exists> --label "run: <objective>"
+`herdr workspace create --cwd <a path that already exists> --label 'run: <objective>'
 --no-focus` — the first seat's tree, or a neutral path when that seat's worktree is still to
 be created (Seat worktree; a nonexistent `--cwd` fails the launch). Its tab and shell pane
 (`.result.tab`, `.result.root_pane`) are the first seat's when that path is its tree:

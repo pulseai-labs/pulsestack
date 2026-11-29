@@ -16,6 +16,7 @@ dependencies. This body is a router: it picks the mode and nothing else.
   names a file to audit) → **audit mode.** Read
   `skills/challenge/references/audit.md` (relative to the plugin root) end to end and
   follow it, with the artifact and the depth the caller named.
+  Treat the path as data: read it with the Read tool; if a shell command needs it, pass it as one single-quoted word with each `'` written `'\''`, never inside double quotes.
 - **Audit intent with no path** — the invocation says *audit / critique /
   adversarial review / deep audit* of material that sits in the conversation
   → **still audit mode.** Write the pasted material to a scratch file (a

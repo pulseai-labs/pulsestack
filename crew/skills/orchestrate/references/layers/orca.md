@@ -33,8 +33,8 @@ handle.
 ## Run workspace
 
 Orca has no workspace above the worktree: seats hang off worktrees (`Seat worktree`). The
-run's state where the app shows it: `orca worktree set --worktree <sel> --comment "run:
-<objective>" --workspace-status in-progress`. `orca worktree list` covers every host it can
+run's state where the app shows it: `orca worktree set --worktree <sel> --comment 'run: <objective>'
+--workspace-status in-progress`. `orca worktree list` covers every host it can
 reach and marks hosts under `not covered` — an empty answer from one is no evidence it
 holds none. Teardown reads `terminal list --worktree <sel>`.
 

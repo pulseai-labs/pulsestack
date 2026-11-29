@@ -19,11 +19,12 @@ base_sha, spec_oid}` — so the docs paths are reconstructed, and the reconstruc
 this layer most easily goes silently wrong.
 
 **The worktree is the easy one**: state holds it, written by the execution lane.
+Fill `wi` with the `work_item` id that passed `close/SKILL.md` §2, or the item id already resolved from state on round re-entry.
 
 _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on Claude Code, Codex and OMP, so `oss` resolves in every Bash call; a variable set in one call is gone in the next._
 
 ```bash
-wi="<work-item id>"
+wi='<work-item id>'
 st="$(oss get ".work_items[] | select(.id==\"$wi\") | .status")"
 if [ "$st" = "abandoned" ]; then
   # The dispatched-item evidence is FOUR fields, not three (#673 F3): branch,

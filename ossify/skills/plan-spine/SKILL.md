@@ -110,7 +110,11 @@ For a spine not yet declared in an open release, use
 `plan-release/references/amending-a-release.md` before returning; otherwise correct the id.
 
 ```bash
-spine="<spine-id from the invocation or request>"
+spine='<spine-id from the invocation or request>'
+if ! parts="$(oss id_parse "$spine")" || [ "${parts%% *}" != spine ]; then
+  printf 'plan-spine: %s is not an ossify spine id (expected r1.s2)\n' "$spine" >&2
+  exit 1
+fi
 class="$(oss get ".spines[] | select(.id == \"$spine\") | .class" "$sp")"
 rel="$(oss get ".spines[] | select(.id == \"$spine\") | .release" "$sp")"
 name="$(oss get ".spines[] | select(.id == \"$spine\") | .name" "$sp")"
@@ -420,6 +424,7 @@ For `/plan-spine`, read the argument text after `Spine id:` in the command
 prompt. **Never write a dollar-digit positional**: Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the literal id token from the invocation or request.
+Treat it as data: fill the id as one single-quoted word with each `'` written `'\''`, then require §3's `spine` scope check before any use outside the guard.
 The only argument is the spine id (`r1.s2`); when it is absent, list the planned
 spines (`oss spine_list`) and ask which one — never pick for the user, never infer
 a spine from a name when the id missed (§3).

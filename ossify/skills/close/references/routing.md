@@ -37,10 +37,8 @@ number, a branch name, a worktree path, a spine's `name`, a work item's `title`.
 
 ## 2. The call, and what comes back
 
-```bash
-parts="$(oss id_parse "$id")" || parts=""
-scope="$(printf '%s\n' "$parts" | awk '{print $1}')"
-```
+Use `close/SKILL.md` §2's router: it binds the literal id and stops on parse
+failure before extracting the scope.
 
 **Call the dispatcher verb, not the lib function.** `bin/oss` dispatches only
 `oss_cmd_*`; skill prose cannot reach a bare lib function, and a snippet that
@@ -82,11 +80,6 @@ One line, naming what was passed and showing all three shapes:
 
 Then stop. Do not fall back to "the most recent thing", do not fuzzy-match
 against spine names, and do not offer to close something adjacent.
-
-**Guard the capture under strict mode.** `parts="$(oss id_parse "$id")"` is a
-bare assignment from a command that is *expected* to fail on bad input; under
-`set -e` that aborts the block before the message can be emitted. Use
-`|| parts=""` and test emptiness, as §2 does.
 
 ---
 

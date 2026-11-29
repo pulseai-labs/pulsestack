@@ -31,6 +31,20 @@ given twice, the flag given before the spine id, and any extra argument. Name
 what you saw and the three shapes above; do not guess which one was meant, and do
 not silently drop the token and run the default.
 
+Treat the id as data: fill it as one single-quoted word with each `'` written `'\''`. Require `oss id_parse` to return `spine` scope before any use outside this guard; on refusal, stop the lane before the cut, worktree or state write.
+
+With no spine id, do not run this block: refuse rather than guess —
+`/run-spine <spine-id>` needs the id (`r1.s2`), and stop. The lane derives the
+release, the slug, and every path from it.
+
+```bash
+spine_id='<spine-id from the invocation or request>'
+if ! parts="$(oss id_parse "$spine_id")" || [ "${parts%% *}" != spine ]; then
+  printf 'run-spine: %s is not an ossify spine id (expected r1.s2)\n' "$spine_id" >&2
+  exit 1
+fi
+```
+
 Now load the lane contract and follow it:
 
 **Read `../work-item/references/round-orchestration.md`
@@ -51,6 +65,3 @@ changing anything and names what it cannot reconcile (`round-orchestration.md`
 **Not this command:** one work item from a known handoff path is `/work-item
 <handoff-path>`. The work-item gate, the cumulative demo, the harvest and the
 retro are `/close`.
-
-With no spine id, refuse rather than guess — `/run-spine <spine-id>` needs the
-id (`r1.s2`); the lane derives the release, the slug, and every path from it.

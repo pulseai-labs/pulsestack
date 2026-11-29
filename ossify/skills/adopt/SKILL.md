@@ -133,7 +133,7 @@ Class P uses `references/plain-repo.md` §3, not the legacy close.
 Once every gate passes, **record a baseline SHA per declared repo** — `git -C
 "$(oss repo_root <name>)" rev-parse HEAD` for each; the adoption record
 cites a **baseline table**, not one SHA, and everything downstream is
-relative to each repo's own baseline. Then `oss init "<project-name>"` —
+relative to each repo's own baseline. Then `oss init '<project-name>'` —
 its state-exists refusal is A2 made mechanical, and every verb below mints
 into the state it creates. Nothing hand-authors `project-state.json`.
 
@@ -353,6 +353,7 @@ For `/adopt`, read the argument text after `Project name:` in the command prompt
 Never write a dollar-digit positional in the command body. On a direct skill
 invocation (`Skill()`) or a natural-language request, read the literal argument
 token from the invocation or request.
+Treat the name as data, not a command: pass it to `oss init` as one single-quoted word with each `'` written `'\''`, never inside double quotes.
 The only argument is an optional project name, passed to `oss init`; when absent,
 ask before initializing. The command is Claude-Code-only; on Codex the skill body is the native
 `adopt` skill.

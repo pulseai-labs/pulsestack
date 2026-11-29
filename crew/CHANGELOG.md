@@ -2,6 +2,10 @@
 
 All notable changes to the `crew` plugin.
 
+## 0.13.9
+
+**`orchestrate` treats the objective as data on every invocation surface (#1269).** Briefs still travel by file; herdr's workspace label and Orca's worktree comment each pass the objective as one literal argument. `/crew:orchestrate` drops its unused `Bash(bash:*)` grant.
+
 ## 0.13.8
 
 **The `/crew:orchestrate` command file no longer hands the objective to a shell (#1222).** Claude Code and OMP render it after `Objective:`, and the file states when argument text can be passed to a shell command and how to quote it. Crew's own suite requires that placeholder exactly once and outside any fence. Tool grants are unchanged.

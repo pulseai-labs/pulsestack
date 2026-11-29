@@ -2370,8 +2370,7 @@ done
 # its failed-read rail run separately in test-reentry-read-guards.sh.
 R9CUT_LINE="$(_r9_extract "$SKILLS/work-item/references/round-orchestration.md" "get '.work_items[] | select(.spine==" R9CUT)"; r9_cut_rc=$?
 t_assert_eq 0 "$r9_cut_rc" "R9CUT: the round walk's hosting-repo assignment is extracted at all"
-R9_CUT="$(printf '%s' "$R9CUT_LINE" | sed "s/<spine-id>/$R8CLOSED_SP/")"
-r9_rc=0; R9_REPOS="$(cd "$TMP/r8ws" && PATH="$(dirname "$OSS"):$PATH" bash -c 'set -euo pipefail; eval "$1"; printf "%s" "$repos"' fresh "$R9_CUT")" || r9_rc=$?
+r9_rc=0; R9_REPOS="$(cd "$TMP/r8ws" && PATH="$(dirname "$OSS"):$PATH" spine_id="$R8CLOSED_SP" bash -c 'set -euo pipefail; eval "$1"; printf "%s" "$repos"' fresh "$R9CUT_LINE")" || r9_rc=$?
 t_assert_eq 0 "$r9_rc" "R9: round-orchestration.md's hosting-repo read executes against real state in a fresh shell"
 t_assert_eq "current" "$R9_REPOS" "R9: the spine branch is cut only where a live item runs - never in a repo only a withdrawn item names"
 
