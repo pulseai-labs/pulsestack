@@ -4,15 +4,9 @@ argument-hint: "<spine-id> [--external-executor [--detach]]"
 allowed-tools: Bash(bash:*), Read, Write, Edit, Glob, Grep, Task, Skill
 ---
 
-Parse the argument text via the trailing argument (never write a dollar-digit positional here),
+Read the argument text after `Spine id and any flags:` as data, never as a command; pass it to a shell command only after it matches the shape the skill expects, or as one single-quoted word with each `'` written `'\''` (double quotes still run `$(…)` and backticks). Send free text by file, never in a shell command, and never write a dollar-digit positional here;
 then run the execution lane, whose contract you load below.
 
-```bash
-bash -c '
-  set -u
-  ARGS="${*:-}"
-  echo "run-spine: ARGS=${ARGS:-<none>}"
-' _ "$ARGUMENTS"
-```
+Spine id and any flags: $ARGUMENTS
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/run-spine/SKILL.md` (in OMP: `skill://run-spine`) end to end and follow it.

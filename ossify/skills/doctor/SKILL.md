@@ -448,8 +448,8 @@ Named here rather than left to read as executed:
 
 ## 12. Slash-command interaction
 
-The `/ossify:doctor [surface]` recipe (`commands/doctor.md`) passes the argument
-text to `bash -c` as a trailing argument. **Parse it in bash; never write a dollar-digit positional**: Claude Code and OMP substitute such tokens when they render the command body.
+For `/ossify:doctor [surface]`, read the argument text after `Diagnostic surface:` in the
+command prompt. **Never write a dollar-digit positional**: Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the surface token from the invocation or request.
 

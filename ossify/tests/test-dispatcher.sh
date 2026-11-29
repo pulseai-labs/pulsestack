@@ -5,29 +5,74 @@ OSS="$HERE/../bin/oss"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/dispatcher-read.XXXXXX")"
 trap 'chmod -R u+rwx "$WORK"; rm -rf "$WORK"' EXIT
 
-dispatcher_bridge() { # $1=command markdown file
+command_placeholder() { # $1=command Markdown file, $2=exact placeholder line
   local f="$1"
   if [ ! -f "$f" ] || [ ! -r "$f" ]; then
-    printf 'dispatcher bridge scan: %s: not a readable regular file\n' "$f"
+    printf 'placeholder scan: %s: not a readable regular file\n' "$f"
     return 1
   fi
-  awk '/^```bash$/ {b=1; s=""; next} b && /^```$/ {if (s ~ /bash -c/) printf "%s", s; b=0; next} b {s=s $0 "\n"}' "$f"
+  awk -v expected="$2" '
+    match($0, /^ ? ? ?(```+|~~~+)/) {
+      run = substr($0, RSTART, RLENGTH)
+      sub(/^ +/, "", run)
+      rest = substr($0, RSTART + RLENGTH)
+      if (!width && (substr(run, 1, 1) == "~" || rest !~ /`/)) {
+        mark = substr(run, 1, 1); width = length(run)
+      } else if (width && substr(run, 1, 1) == mark && length(run) >= width && rest ~ /^[[:blank:]]*$/) {
+        width = 0; next
+      }
+    }
+    index($0, "$ARGUMENTS") {
+      if (width) { print FILENAME ":" FNR ": argument placeholder inside a fence"; bad = 1 }
+      else if ($0 != expected || ++count > 1) {
+        print FILENAME ":" FNR ": unexpected argument placeholder: " $0; bad = 1
+      }
+    }
+    END {
+      if (!count) { print FILENAME ": missing argument placeholder: " expected; bad = 1 }
+      exit bad
+    }
+  ' "$f"
 }
 
-printf '```bash\nbash -c hidden_bridge\n```\n' > "$WORK/hidden.md"
+slot='Example: $ARGUMENTS'
+printf '%s\n' '  ```bash' 'echo ordinary' '````' '~~~text' 'literal text' '~~~' '```foo`bar' "$slot" > "$WORK/plain.md"
+t_capture command_placeholder "$WORK/plain.md" "$slot"
+t_assert_rc 0 'control: one exact placeholder outside ordinary fences is allowed'
+t_assert_eq '' "$T_OUT" 'control: a longer closer and a backtick in an info string leave the slot plain'
+
 if [ "$(id -u)" -eq 0 ]; then
-  echo 'SKIP: dispatcher bridge unreadable-file control (uid 0 bypasses chmod 000)'
+  echo 'SKIP: placeholder scan unreadable-file control (uid 0 bypasses chmod 000)'
 else
-  chmod 000 "$WORK/hidden.md"
-  t_capture dispatcher_bridge "$WORK/hidden.md"
-  chmod 600 "$WORK/hidden.md"
-  t_assert_rc 1 'control: dispatcher bridge refuses an unreadable file'
-  t_assert_eq "dispatcher bridge scan: $WORK/hidden.md: not a readable regular file" "$T_OUT" \
-    'control: dispatcher bridge names the unreadable file'
+  chmod 000 "$WORK/plain.md"
+  t_capture command_placeholder "$WORK/plain.md" "$slot"
+  chmod 600 "$WORK/plain.md"
+  t_assert_rc 1 'control: placeholder scan refuses an unreadable file'
+  t_assert_eq "placeholder scan: $WORK/plain.md: not a readable regular file" "$T_OUT" \
+    'control: placeholder scan names the unreadable file'
 fi
-t_capture dispatcher_bridge "$WORK/hidden.md"
-t_assert_rc 0 'control: dispatcher bridge reads the adjacent readable file'
-t_assert_eq 'bash -c hidden_bridge' "$T_OUT" 'control: dispatcher bridge still extracts the real bridge'
+
+# Probe tokens after a non-closing info string, short closer and wrong marker,
+# in an opener's info string, inside a tilde fence whose info string holds a backtick,
+# and after an indented opener with no later fence line.
+printf '%s\n' "$slot" '```' 'Other: $ARGUMENTS' '```text' "$slot" '```' \
+  '~~~~text' '~~~' "$slot" '~~~~' '~~~' '```' "$slot" '~~~' \
+  '```$ARGUMENTS' '```' '~~~x`y' "$slot" '~~~' '  ```' "$slot" > "$WORK/fenced.md"
+t_capture command_placeholder "$WORK/fenced.md" "$slot"
+t_assert_rc 1 'control: fenced placeholders fail even with the expected line outside'
+expected="$(printf '%s\n' "$WORK/fenced.md:"{3,5,9,13,15,18,21}': argument placeholder inside a fence')"
+t_assert_eq "$expected" "$T_OUT" 'control: every fenced token is reported'
+
+printf '%s\n' 'Different: $ARGUMENTS' > "$WORK/wrong.md"
+t_capture command_placeholder "$WORK/wrong.md" "$slot"
+t_assert_rc 1 'control: a wrong label cannot supply the expected line'
+t_assert_eq "$WORK/wrong.md:1: unexpected argument placeholder: Different: \$ARGUMENTS"$'\n'"$WORK/wrong.md: missing argument placeholder: $slot" "$T_OUT" \
+  'control: wrong and missing placeholders are reported'
+
+printf '%s\n' "$slot" "$slot" > "$WORK/duplicate.md"
+t_capture command_placeholder "$WORK/duplicate.md" "$slot"
+t_assert_rc 1 'control: an exact duplicate fails'
+t_assert_eq "$WORK/duplicate.md:2: unexpected argument placeholder: $slot" "$T_OUT" 'control: only the duplicate is reported'
 
 t_capture "$OSS" help
 t_assert_rc 0 "oss help exits 0"
@@ -97,29 +142,21 @@ for fixture in duplicate_fixture missing_fixture; do
   t_assert_contains "$T_OUT" 'expected one signature' "$fixture names the signature-count error"
 done
 
-# #406: every bash argument bridge stays inside its Bash(bash:*) grant and
-# avoids Claude's positional rendering. Execute empty and multiword controls.
-bridges=0
-for f in "$HERE"/../commands/*.md "$HERE/../../crew/commands/orchestrate.md"; do
-  [ -e "$f" ] || [ -L "$f" ] || continue
-  if bridge="$(dispatcher_bridge "$f" 2>&1)"; then :
-  else
-    T_FAIL=$((T_FAIL+1)); echo "FAIL: $bridge"
-    continue
-  fi
-  [ -n "$bridge" ] || continue
-  bridges=$((bridges+1)); name="$(basename "$f" .md)"
-  t_assert_contains "$(cat "$f")" 'Bash(bash:*)' "$name grants its bridge"
-  t_assert_eq 'bash -c ' "${bridge:0:8}" "$name bridge starts with the granted executable"
-  t_assert_contains "$bridge" "' _ \"\$ARGUMENTS\"" "$name keeps the trailing argument and placeholder"
-  t_assert_contains "$bridge" 'ARGS="${*:-}"' "$name reads the unnumbered arguments"
-  for arg in '' 'hello world'; do
-    t_capture env ARGUMENTS="$arg" bash -c "$bridge"
-    t_assert_rc 0 "$name bridge executes"
-    field=ARGS; [ "$name" != orchestrate ] || field=OBJECTIVE
-    t_assert_eq "$name: $field=${arg:-<none>}" "$T_OUT" "$name preserves the argument payload"
-  done
-done
-t_assert_eq 10 "$bridges" 'all ten bash bridges were checked'
+# #1222: command arguments render as data, never as part of a fenced recipe.
+while IFS=$'\t' read -r file expected; do
+  t_capture command_placeholder "$HERE/../../$file" "$expected"
+  t_assert_rc 0 "$file renders one plain argument placeholder${T_OUT:+ -- $T_OUT}"
+done <<'EOF'
+crew/commands/orchestrate.md	Objective: $ARGUMENTS
+ossify/commands/adopt.md	Project name: $ARGUMENTS
+ossify/commands/challenge.md	Artifact path: $ARGUMENTS
+ossify/commands/close.md	Close id and any flags: $ARGUMENTS
+ossify/commands/doctor.md	Diagnostic surface: $ARGUMENTS
+ossify/commands/plan-release.md	Release name: $ARGUMENTS
+ossify/commands/plan-spine.md	Spine id: $ARGUMENTS
+ossify/commands/run-spine.md	Spine id and any flags: $ARGUMENTS
+ossify/commands/start.md	Project name: $ARGUMENTS
+ossify/commands/work-item.md	Absolute handoff path: $ARGUMENTS
+EOF
 
 t_summary

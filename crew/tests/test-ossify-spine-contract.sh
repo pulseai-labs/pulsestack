@@ -2351,6 +2351,7 @@ absent "$CONFIG_MD" '| close session | `/ossify:close` | `slash-commands` |' "#9
 # Code's native Skill() protects exactly one backslash; OMP commands have no
 # escape and substitute $@ and dollar-digits even before word characters.
 # The $N mnemonic and command brace positionals are banned by convention.
+# #1222: the objective placeholder must also be outside every fence.
 check_rendered_arguments() ( # <plugin root>
   cd "$1" || return 1
   export LC_ALL=C
@@ -2368,6 +2369,21 @@ check_rendered_arguments() ( # <plugin root>
   set -o pipefail
   awk '
     FILENAME == "/dev/stdin" { allowed[$0]++; next }
+    FNR == 1 { width = 0 }
+    FILENAME ~ /^commands\// && match($0, /^ ? ? ?(```+|~~~+)/) {
+      run = substr($0, RSTART, RLENGTH)
+      sub(/^ +/, "", run)
+      rest = substr($0, RSTART + RLENGTH)
+      if (!width && (substr(run, 1, 1) == "~" || rest !~ /`/)) {
+        mark = substr(run, 1, 1); width = length(run)
+      } else if (width && substr(run, 1, 1) == mark && length(run) >= width && rest ~ /^[[:blank:]]*$/) {
+        width = 0
+      }
+    }
+    width && FILENAME ~ /^commands\// && index($0, "$ARGUMENTS") {
+      print FILENAME ":" FNR ": argument placeholder inside a fence"
+      next
+    }
     (FILENAME ~ /^commands\// && /\$(ARGUMENTS|@|[0-9]|N([^[:alnum:]_]|$)|\{([0-9]+|N)\})/) ||
       (FILENAME ~ /^skills\// && /(^|[^\\]|\\\\)\$(ARGUMENTS|([0-9]+|N)([^[:alnum:]_]|$))/) {
         key = FILENAME "\t" $0
@@ -2381,27 +2397,27 @@ check_rendered_arguments() ( # <plugin root>
       }
     }
   ' /dev/stdin "${files[@]}" <<'EOF' | sort
-commands/orchestrate.md	' _ "$ARGUMENTS"
+commands/orchestrate.md	Objective: $ARGUMENTS
 EOF
 )
 
-section "rendered argument placeholders (#1263)"
+section "rendered argument placeholders (#1263, #1222)"
 if out="$(check_rendered_arguments "$PLUGIN_ROOT" 2>&1)" && [ -z "$out" ]; then
-  pass 'only the intended argument bridge is present in rendered Crew Markdown'
+  pass 'only the intended plain argument placeholder is present in rendered Crew Markdown'
 else
-  fail 'only the intended argument bridge is present in rendered Crew Markdown' "$out"
+  fail 'only the intended plain argument placeholder is present in rendered Crew Markdown' "$out"
 fi
 
 test_rendered_arguments_fixture() (
-  local fixture out expected
+  local fixture out expected failed=0
   fixture="$(mktemp -d)" || return 1
   trap 'rm -rf -- "$fixture"' EXIT
   mkdir -p "$fixture/commands/sub" "$fixture/skills/outer/inner" "$fixture/agents" "$fixture/empty" || return 1
-  # Each line isolates one branch; the first bridge line alone is allowed.
+  # Only the first plain objective line is allowed; each extra token has its own expected finding.
   cat > "$fixture/commands/orchestrate.md" <<'EOF' || return 1
-Not the exact line: ' _ "$ARGUMENTS"
-' _ "$ARGUMENTS"
-' _ "$ARGUMENTS"
+Not the exact line: Objective: $ARGUMENTS
+Objective: $ARGUMENTS
+Objective: $ARGUMENTS
 Prose names `$ARGUMENTS[1]`.
 \$ARGUMENTS
 $@
@@ -2417,9 +2433,28 @@ $NR
 $NAME
 $N_x
 $N1
+```bash
+Objective: $ARGUMENTS
+```text
+Objective: $ARGUMENTS
+```
+~~~~text
+~~~
+Objective: $ARGUMENTS
+~~~~
+~~~
+```
+Objective: $ARGUMENTS
+~~~
+$9
+~~~x`y
+Objective: $ARGUMENTS
+~~~
+  ```
+Objective: $ARGUMENTS
 EOF
   printf '%s\n' '$2' > "$fixture/commands/sub/nested.md" || return 1
-  printf '%s\n' "' _ \"\$ARGUMENTS\"" > "$fixture/commands/other.md" || return 1
+  printf '%s\n' 'Objective: $ARGUMENTS' > "$fixture/commands/other.md" || return 1
   cat > "$fixture/skills/outer/inner/SKILL.md" <<'EOF' || return 1
 Prose names `$ARGUMENTS[1]`.
 $ARGUMENTS
@@ -2450,15 +2485,22 @@ commands/orchestrate.md:11: unintended argument placeholder: $N.
 commands/orchestrate.md:12: unintended argument placeholder: $N
 commands/orchestrate.md:13: unintended argument placeholder: \${12}
 commands/orchestrate.md:14: unintended argument placeholder: ${N}
-commands/orchestrate.md:1: unintended argument placeholder: Not the exact line: ' _ "$ARGUMENTS"
-commands/orchestrate.md:3: unintended argument placeholder: ' _ "$ARGUMENTS"
+commands/orchestrate.md:1: unintended argument placeholder: Not the exact line: Objective: $ARGUMENTS
+commands/orchestrate.md:20: argument placeholder inside a fence
+commands/orchestrate.md:22: argument placeholder inside a fence
+commands/orchestrate.md:26: argument placeholder inside a fence
+commands/orchestrate.md:30: argument placeholder inside a fence
+commands/orchestrate.md:32: unintended argument placeholder: $9
+commands/orchestrate.md:34: argument placeholder inside a fence
+commands/orchestrate.md:37: argument placeholder inside a fence
+commands/orchestrate.md:3: unintended argument placeholder: Objective: $ARGUMENTS
 commands/orchestrate.md:4: unintended argument placeholder: Prose names `$ARGUMENTS[1]`.
 commands/orchestrate.md:5: unintended argument placeholder: \$ARGUMENTS
 commands/orchestrate.md:6: unintended argument placeholder: $@
 commands/orchestrate.md:7: unintended argument placeholder: \$@[1]
 commands/orchestrate.md:8: unintended argument placeholder: $0
 commands/orchestrate.md:9: unintended argument placeholder: \$1abc
-commands/other.md:1: unintended argument placeholder: ' _ "$ARGUMENTS"
+commands/other.md:1: unintended argument placeholder: Objective: $ARGUMENTS
 commands/sub/nested.md:1: unintended argument placeholder: $2
 skills/outer/inner/SKILL.md:10: unintended argument placeholder: $N
 skills/outer/inner/SKILL.md:1: unintended argument placeholder: Prose names `$ARGUMENTS[1]`.
@@ -2471,8 +2513,22 @@ skills/outer/inner/SKILL.md:9: unintended argument placeholder: $N.
 EOF
 )"
   if ! out="$(check_rendered_arguments "$fixture")" || [ "$out" != "$expected" ]; then
-    printf 'Unexpected fixture findings:\n%s\n' "$out"; return 1
+    printf 'Unexpected fixture findings:\n%s\n' "$out"
+    failed=1
   fi
+  mkdir -p "$fixture/quiet/commands" || return 1
+  printf '%s\n' '~~~' > "$fixture/quiet/commands/first.md" || return 1
+  printf '%s\n' '  ```bash' '````' '```foo`bar' 'Objective: $ARGUMENTS' \
+    > "$fixture/quiet/commands/orchestrate.md" || return 1
+  if ! out="$(
+    # Feed the open fence first, independent of filesystem enumeration order.
+    find() (set -o pipefail; command find "$@" | LC_ALL=C sort)
+    check_rendered_arguments "$fixture/quiet"
+  )" || [ -n "$out" ]; then
+    printf 'Quiet fence controls produced findings:\n%s\n' "$out"
+    failed=1
+  fi
+  [ "$failed" -eq 0 ] || return 1
   if out="$(check_rendered_arguments "$fixture/empty")" ||
     [ "$out" != 'argument-placeholder scan found no rendered files' ]; then
     printf 'Empty scan was not refused: %s\n' "$out"; return 1
@@ -2480,8 +2536,8 @@ EOF
   # The rest of the tree still scans: a missing command must fail by name.
   mv "$fixture/commands/orchestrate.md" "$fixture/removed.md" || return 1
   out="$(check_rendered_arguments "$fixture")" &&
-    [[ "$out" == *"commands/orchestrate.md: missing argument placeholder: ' _ \"\$ARGUMENTS\""* ]] || {
-      printf 'Missing bridge was not reported:\n%s\n' "$out"; return 1;
+    [[ "$out" == *'commands/orchestrate.md: missing argument placeholder: Objective: $ARGUMENTS'* ]] || {
+      printf 'Missing placeholder was not reported:\n%s\n' "$out"; return 1;
     }
   # A dangling Markdown symlink makes awk fail even under uid 0; sort succeeds.
   ln -s absent.md "$fixture/commands/broken.md" || return 1
@@ -2490,7 +2546,7 @@ EOF
   fi
 )
 if out="$(test_rendered_arguments_fixture)"; then
-  pass 'argument scan isolates render tokens, checks exact once-use and presence, and rejects empty or unreadable input'
+  pass 'argument scan isolates render tokens, checks fence placement and exact presence, and rejects empty or unreadable input'
 else
   fail 'argument scan fixture' "$out"
 fi

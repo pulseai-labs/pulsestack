@@ -2,6 +2,10 @@
 
 All notable changes to the `crew` plugin.
 
+## 0.13.8
+
+**The `/crew:orchestrate` command file no longer hands the objective to a shell (#1222).** Claude Code and OMP render it after `Objective:`, and the file states when argument text can be passed to a shell command and how to quote it. Crew's own suite requires that placeholder exactly once and outside any fence. Tool grants are unchanged.
+
 ## 0.13.7
 
 **`/crew:orchestrate` keeps its objective-parsing instructions when rendered (#1263).** The command now holds one argument token, in its trailing argument; the prose that explains it no longer names one, so neither Claude Code nor OMP turns that prose into the objective. Crew's suite now checks that the trailing placeholder is present exactly once.

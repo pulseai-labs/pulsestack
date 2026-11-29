@@ -148,7 +148,7 @@ the wrong reason — the run reports a verification problem when what it has is 
 path problem, and the recovery menu sends someone to fix code that is fine.
 
 Carry `$spec`, `$report` and `$wt` forward as absolute paths. Nothing below
-re-derives them, and nothing anywhere in this layer `cd`s (SKILL.md §3).
+re-derives them, and nothing in this layer changes the session directory; in a paired canonical repo, close §3 requires the `(cd <ai-workspace> && oss …)` subshell for every `oss` call.
 
 ### The spec is the one dispatched (#434)
 
