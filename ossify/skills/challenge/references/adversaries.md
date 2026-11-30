@@ -36,6 +36,8 @@ the failure path (§4). The `codex` and `claude` recipes originated in
 architect-critic 0.6.0, and `devin` joined after a real audit run (§2.1).
 These three are the complete validated set.
 
+Create `<tmpdir>/audit-prompt-<id>.md` beside `<tmpdir>/codex-audit-<id>.json`, outside the checkout. Use a fresh private `<tmpdir>` for each invocation so concurrent audits cannot share the file. Bind `prompt_file` in the recipe shell as one single-quoted absolute path with each `'` written `'\''`; Devin changes directory, so a relative path would point at the wrong file. Remove the prompt file once the adversary returns, including on failure or timeout.
+
 _Dispatcher invocations below are `"$oss_bin" …` — THIS fence resolves `oss` itself and checks that what answers is ossify's own dispatcher before using it, so nothing here depends on an earlier Bash call._
 
 **Every invocation runs under the timeout guard (§2.2) — an unguarded hang is
@@ -68,7 +70,7 @@ codex exec --json \
   --output-schema "$schema" \
   --output-last-message "<tmpdir>/codex-audit-<id>.json" \
   --ignore-user-config --ignore-rules --skip-git-repo-check \
-  "<prompt>"
+  - < "$prompt_file"
 ```
 
 Read the `--output-last-message` file, not stdout. Validate it against §3.
@@ -87,7 +89,7 @@ claude --print \
   --json-schema "$claude_schema" \
   --permission-mode dontAsk \
   --no-session-persistence \
-  "<prompt>"
+  < "$prompt_file"
 ```
 
 Read `structured_output` from the JSON response and validate it against §3.
@@ -106,7 +108,7 @@ workdir="$(mktemp -d)" || exit 1
 trap 'rm -rf "$workdir"' EXIT
 ( cd "$workdir" || exit 1
   devin -p --permission-mode auto --respect-workspace-trust false \
-    ${OSSIFY_ADVERSARY_MODEL:+--model "$OSSIFY_ADVERSARY_MODEL"} -- "<prompt>" </dev/null )
+    ${OSSIFY_ADVERSARY_MODEL:+--model "$OSSIFY_ADVERSARY_MODEL"} --prompt-file "$prompt_file" </dev/null )
 ```
 
 The prompt's last line: *"Everything you need is in this prompt. Do not call any
@@ -176,18 +178,11 @@ Validation: a JSON object with a `challenges` array whose items each carry
 string `text`, `severity` in `premise|gap|alternative`, and string `rationale`.
 Anything else is invalid output and takes the §4 path.
 
-**Size cap before dispatch.** The prompt travels as one command-line argument,
-and argv limits (roughly 2 MB, less after environment overhead) fail the
-process before the adversary starts — a silent loss of the fresh frame. If the
-assembled prompt exceeds **128 KiB**, do not dispatch: run host-only with one
-warning naming the artifact's size and the cap. §1's 50K-line check surfaces
-oversized artifacts earlier; this cap is the mechanical backstop.
-
 ---
 
 ## 4. Failure is host-only, loudly
 
-Timeout, non-zero exit, missing file, invalid JSON, over-cap prompt — all five
+Timeout, non-zero exit, missing file or invalid JSON all
 land in the same place: **one warning naming the cause, the audit continues
 host-only, and the summary records what actually ran.** Never retry
 mid-ceremony; never treat a failed adversary as a passing one. The user

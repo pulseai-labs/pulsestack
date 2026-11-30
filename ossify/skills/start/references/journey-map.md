@@ -111,7 +111,7 @@ Every step NOT marked `skeleton` is recorded as a candidate spine before you
 leave this block — this is what stops the vision conversation from evaporating:
 
 ```bash
-oss feature_add "<name>" "<one-line user value>" "<bone|flesh>" journey-map
+oss feature_add '<name>' '<one-line user value>' "<bone|flesh>" journey-map
 ```
 
 - `<name>` — short, the step's action ("save a named strategy").

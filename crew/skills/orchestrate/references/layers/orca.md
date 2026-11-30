@@ -51,8 +51,8 @@ close.
 
 ## Seat launch
 
-The sequence, not one call: `orca terminal create --worktree <sel> --title "seat: <role>
-(<agent>)" --command '<export …>; <lane>' --json`, then read the handle from the receipt
+The sequence, not one call: `orca terminal create --worktree <sel> --title 'seat: <role> (<agent>)'
+--command '<export …>; <lane>' --json`, then read the handle from the receipt
 (`Identity`). **Seat marking** is that export — the launch environment `roles.md`'s launch
 block states — typed before the lane:
 `export SEAT_MODS_ROLE=<role> SEAT_MODS_ALLOW=<report dir>:<scratch> MOLT_HANDOFF=parent MOLT_STATUS_PATH=<REPORT_PATH>.molt-status; <lane>`

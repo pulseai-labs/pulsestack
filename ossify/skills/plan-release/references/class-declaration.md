@@ -224,14 +224,14 @@ An **admitted** internal-enabler is therefore recorded under its structural clas
 spine's name and its RELEASE.md line:
 
 ```bash
-sid="$(oss spine_add "$rel" "[internal] event-store schema" bone)"
+sid="$(oss spine_add "$rel" '[internal] event-store schema' bone)"
 oss class_set "$sid" bone "internal-enabler admitted: consumed by r1.s4 (MVP); creates a bone (data ownership)"
 ```
 
 The `[internal]` marker and the reason string are what `plan-spine` reads to
 enforce "`auto:` lines only". A spine minted before its verdict existed (§5c of
 `plan-release` names every spine before §7a runs the ladder) takes the marker
-afterwards with `oss spine_rename "$sid" "[internal] <name>"`, which changes the
+afterwards with `oss spine_rename "$sid" '[internal] <name>'`, which changes the
 name and nothing else (1.22.0). A **non-admitted** enabler is never given a spine
 id at all — it goes back to the feature map (§4).
 

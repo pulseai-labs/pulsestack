@@ -148,7 +148,7 @@ instruction to be adversarial — *"surface the strongest single-paragraph
 counter-arguments; do not be polite, do not soften, do not assume the author
 is correct"* — and (c) the return contract from `adversaries.md` §3, verbatim.
 
-On timeout, non-zero exit, over-cap prompt, or missing/invalid output: one
+On timeout, non-zero exit, or missing/invalid output: one
 warning naming the cause, then continue host-only. Never retry mid-ceremony.
 
 ---

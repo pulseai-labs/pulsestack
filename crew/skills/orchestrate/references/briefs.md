@@ -106,7 +106,8 @@ template first, if it has one, kept and filled; then PR_BODY_TEMPLATE's headings
 the Merge bar block word for word, each field filled as its "Filling each field" line says,
 Evidence only from commands you ran (where it is `none`: what changed and the test commands
 with their results) — and open the PR from the worktree with `gh pr create --repo
-<owner/repo> --base <base-branch> --head <branch> --title "<title>" --body-file <that file>`.
+<owner/repo> --base <base-branch> --head <branch> --title '<title>' --body-file <that file>`,
+writing each `'` in the title as `'\''`.
 Then write your report file with this body:
   Changed: <commit SHAs and the count of files touched>
   Evidence: <each test command with its pass and fail counts; full output in the report>
@@ -149,8 +150,8 @@ first, if it has one, kept and filled; then PR_BODY_TEMPLATE's headings in order
 bar block word for word, each field filled as its "Filling each field" line says, Evidence only
 from commands you ran (where it is `none`: what changed and the test commands with their
 results) — and open the PR from the worktree with `gh pr create --repo <owner/repo> --base
-<base-branch> --head <branch> --title "<title>" --body-file <that file>` | push to the existing
-PR>. Then write your report file with this body:
+<base-branch> --head <branch> --title '<title>' --body-file <that file>`, writing each `'` in the title as `'\''` | push to
+the existing PR>. Then write your report file with this body:
   Changed / Evidence / PR / Open / Files as ids, SHAs, counts and a report path.
 
 MOLT: if molt warns you, send one ping, `<PING_SEND> '[crew molt implementer] <pct> <task id>'` (read as PING says; never when NOTIFY_RUN is `none`), finish this unit and start nothing new. Only on molt's handoff command mid-unit: write your handoff by hand to `<REPORT_PATH>.molt.md` — the one file besides your report your NEVER line lets you write; never with `/ossify:handoff`, never in a repository, never committed — write `handoff: <that path>` as your report, ping as PING says, end that reply with `MOLT-HANDOFF: <that path>`, and stop. A wake or message after that is added to the handoff verbatim, never acted on.

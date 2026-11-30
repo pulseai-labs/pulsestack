@@ -13,18 +13,31 @@ where it is, merge-bar's `working-a-pr` runs instead (the router is `../SKILL.md
 
 ## 1. Preflight — resolve the target, stop early, stop loudly
 
-- **The repo:** the one you are in, unless `--repo-root DIR` says otherwise —
-  and with `--repo-root`, **every** `git`/`gh` command below runs against that
-  directory (run them from it, or `git -C <dir>` / `gh --repo <owner>/<repo>`; `<owner>/<repo>` is the repository read from that checkout: `gh repo view "$(git -C <dir> remote get-url origin)" --json nameWithOwner -q .nameWithOwner`. Never build the name from a folder name: an AI workspace's folder and its GitHub repo often differ.):
-  a bare `gh` in the invoking repo resolves the PR number against the wrong
-  repository, and if both repos have that number, even the head verification
-  checks the wrong one against itself. Not inside a git repo and no flag → say
-  so and stop; this is the one gap judgment cannot bridge.
-- **The PR exists and is OPEN:** `gh pr view <PR> --json state,isDraft`
-  before anything else; a typo'd number fails here, not three steps in — and
-  a closed or merged PR stops here too, because `gh pr view` succeeds on
-  those and the loop would otherwise edit and push a branch nothing can
-  merge. A draft is surfaced (workable, not mergeable) rather than stopped.
+Check the number before resolving the repo over the network. A leading `#` is not part of the number; strip it before filling the slot. For a URL, take the number from the link and keep the repo-resolution lines even without `--repo-root` (bind the invoking checkout as `repo_root`). Before the PR lookup, compare the supplied URL's host and repository with `repo_url` from `gh repo view --json url`. Refuse a mismatch and tell the operator to pass the checkout of the URL's repository as `--repo-root`; do not reinterpret the link as a number in this repository.
+
+```bash
+pr='<PR number>'
+case "$pr" in ''|*[!0123456789]*) printf 'work-pr: invalid PR number: %s\n' "$pr" >&2; exit 1 ;; esac
+repo_root='<repo-root directory>'
+origin="$(git -C "$repo_root" remote get-url origin)" || exit 1
+repo_url="$(gh repo view "$origin" --json url -q .url)" || exit 1
+repo="${repo_url#*://}" # HOST/OWNER/REPO, so gh keeps the resolved host
+# For a PR URL, check the host and repo as described above before running the lookup.
+gh pr view "$pr" --repo "$repo" --json state,isDraft
+```
+
+- **The repo:** with `--repo-root` or a PR URL, keep every `git`/`gh` command below scoped
+  to that checkout or its resolved GitHub repo, as in the block. A bare `gh` resolves the PR
+  number in the invoking repo; if both repos have that number, even the later head
+  verification checks the wrong PR against itself. Scope that verification to the same repo.
+  Never build the GitHub name from a folder name: an AI workspace's folder and its GitHub
+  repo often differ. If there is no flag and no URL, use the invoking checkout: leave out the
+  `repo_root=` through `repo=` and `--repo "$repo"`. Not inside a git repo and no flag → say so
+  and stop. This is the one gap judgment cannot bridge.
+- **The PR exists and is OPEN:** stop on a failed lookup — a typo'd number fails here, not
+  three steps in. Stop on a closed or merged PR before checkout or edits: `gh pr view`
+  succeeds on those, and the loop would otherwise edit and push a branch nothing can merge.
+  A draft is surfaced (workable, not mergeable).
 - **Clean tree:** a dirty target repo means someone's work is in the blast
   radius of your fixes — say what is dirty and stop until the operator
   commits, stashes, or cleans. Never stash on their behalf.

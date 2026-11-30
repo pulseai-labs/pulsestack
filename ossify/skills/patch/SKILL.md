@@ -19,13 +19,28 @@ release close finds them in git (`close/references/release-close.md` §6).
 
 ## 1. Is this a patch? Refuse the wrong lane, loudly, with the route
 
-Read the input — issue numbers (`gh issue view <n> --repo "<owner/repo>" --json number,title,body,labels,url`)
-or the described defect — and place it in exactly one lane. An issue number belongs
-to the repo the fix goes into, so pass that repo explicitly: a bare `gh issue view`
+Read the input — issue numbers, issue URLs or the described defect — and place it in exactly one lane.
+For each issue, take the number from the argument or the issue URL; a leading `#` is not part of the number, so strip it before filling the slot. Run this guard once per number. Refuse and name a bad number before any state write or network call. Do not resolve the repo or start any `gh issue view` until **every** number has passed.
+
+```bash
+issue='<issue number>'
+case "$issue" in ''|*[!0123456789]*) printf 'patch: invalid issue number: %s\n' "$issue" >&2; exit 1 ;; esac
+```
+
+Resolve the target repository as below. For an issue URL, use its checked number only if its host and repository match the target (`gh repo view` on the target's origin with `--json url -q .url`); otherwise refuse and tell the operator to run `/ossify:patch` from the URL's repository checkout or name that repository explicitly.
+For each checked number, bind `issue` to that value in the lookup shell and read the issue:
+
+```bash
+gh issue view "$issue" --repo '<owner/repo>' --json number,title,body,labels,url
+```
+
+An issue number belongs to the repo the fix goes into, so pass that repo
+explicitly: a bare `gh issue view`
 resolves against whatever checkout this session is in, which may be the AI
 workspace or another project. If the invocation does not say which repo, ask.
 Every later `gh` call on the issue (§3's AC comment, §6's adoption comment) uses
-the same `--repo`. `<owner/repo>` is the repository the call targets, read from its own checkout: `gh repo view "$(git -C "<repo-root>" remote get-url origin)" --json nameWithOwner -q .nameWithOwner`. `<repo-root>` is that repository's checkout, not the directory you are in: a PR lives in the canonical even when you run from the AI workspace. On an ossify project, `oss repo_root canonical` (or `ai_workspace`) gives it. Never build the name from a folder name: an AI workspace's folder and its GitHub repo often differ.
+the same `--repo`. `<owner/repo>` is the repository the call targets, read from its own checkout: `gh repo view "$(git -C '<repo-root>' remote get-url origin)" --json nameWithOwner -q .nameWithOwner`. `<repo-root>` is that repository's checkout, not the directory you are in: a PR lives in the canonical even when you run from the AI workspace. On an ossify project, `oss repo_root canonical` (or `ai_workspace`) gives it. Never build the name from a folder name: an AI workspace's folder and its GitHub repo often differ.
+When the target is on a different host, include that host in the selector (`HOST/OWNER/REPO`), using the target's canonical URL.
 
 | The work | Lane |
 |---|---|
@@ -97,17 +112,17 @@ checkout. If the repo's checkout is parked on a spine or work-item branch, or is
 dirty, do not switch it or stash it — a running spine owns it. Cut the branch in
 a separate worktree. This lane, like merge-bar, expects the repo's remote to be
 named `origin` and to be on GitHub, because §5's PR and §6's tag go through `gh`.
-If `git -C "<repo-root>" remote` lists no `origin`, or
-`gh repo view "$(git -C "<repo-root>" remote get-url origin)" --json url`
+If `git -C '<repo-root>' remote` lists no `origin`, or
+`gh repo view "$(git -C '<repo-root>' remote get-url origin)" --json url`
 does not resolve it, say so and stop before cutting anything. Push URLs can
 differ from the fetch URL, so run the same `gh repo view` on every URL
-`git -C "<repo-root>" remote get-url --push --all origin` prints, and stop the same
+`git -C '<repo-root>' remote get-url --push --all origin` prints, and stop the same
 way unless each resolves to the same `url` as the fetch URL, host included. The remedy is the
 operator's: add or rename the remote, or land the fix by hand outside this lane.
 
 ```bash
-git -C "<repo-root>" fetch origin "<default-branch>"
-git -C "<repo-root>" worktree add -b "fix/<plugin-or-project>-<version>" "<new-worktree-path>" "origin/<default-branch>"
+git -C '<repo-root>' fetch origin "<default-branch>"
+git -C '<repo-root>' worktree add -b "fix/<plugin-or-project>-<version>" "<new-worktree-path>" "origin/<default-branch>"
 ```
 
 Bump the **patch** version on every surface the project carries it. Find them with
@@ -131,11 +146,11 @@ branch and `HEAD`, so never from a checkout a spine is parked on.
 **Otherwise**, write the seven-field body from ossify's copy of that template,
 `../work-pr/references/pr-body.md`: its headings in order, and
 its Merge bar block word for word. Push the branch first —
-`git -C "<new-worktree-path>" push -u origin "fix/<plugin-or-project>-<version>"` —
+`git -C '<new-worktree-path>' push -u origin "fix/<plugin-or-project>-<version>"` —
 because `gh pr create --head` does no pushing of its own. Then open it:
 
 ```bash
-gh pr create --repo "<owner/repo>" --base "<default-branch>" --head "fix/<plugin-or-project>-<version>" --title "<title>" --body-file "<body-file>"
+gh pr create --repo '<owner/repo>' --base "<default-branch>" --head "fix/<plugin-or-project>-<version>" --title '<title>' --body-file "<body-file>"
 ```
 
 Then work it by `../work-pr/references/loop.md` (on Claude Code,
@@ -155,13 +170,13 @@ Where `working-a-pr` runs, a patch is a one-way door (§6 tags it), so it goes t
 
 After the merge, confirm the merge commit's tree carries the new
 version, then tag that commit the way the project tags its releases. Read
-`git -C "<repo-root>" tag --sort=-creatordate` for the convention (annotated or
+`git -C '<repo-root>' tag --sort=-creatordate` for the convention (annotated or
 not, the prefix, the version form) and follow it:
 
 ```bash
-git -C "<repo-root>" fetch origin "<default-branch>"
-git -C "<repo-root>" tag -a "<tag>" -F "<tag-message-file>" "<merge-commit>"
-git -C "<repo-root>" push origin "<tag>"
+git -C '<repo-root>' fetch origin "<default-branch>"
+git -C '<repo-root>' tag -a "<tag>" -F "<tag-message-file>" "<merge-commit>"
+git -C '<repo-root>' push origin "<tag>"
 ```
 
 Report the tag, the PR URL and the issues it closed. On each issue another
@@ -190,3 +205,4 @@ adopt it.
 invocation (`Skill()`), or a natural-language request, read the literal tokens
 from the invocation or request. **Never write a dollar-digit positional.** With no
 argument, ask which issues or which defect; never pick one.
+Treat argument text as data: fill each issue number, repository selector and PR title as one single-quoted word with each `'` written `'\''`, never inside double quotes. Run §1's number guard for issue input.

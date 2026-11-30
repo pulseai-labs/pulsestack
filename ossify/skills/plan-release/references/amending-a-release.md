@@ -5,7 +5,7 @@ Read the release's status from state; this arm applies only when it is not `clos
 Add one spine to that release; repeat this arm for more.
 
 1. Select the candidate under §5a, including measured-pressure admission, before minting.
-2. Capture the new id from `oss spine_add "$rel" "<name>" <bone|flesh> [<target_repo>]`.
+2. Capture the new id from `oss spine_add "$rel" '<name>' <bone|flesh> [<target_repo>]`.
    The §5c `target_repo` rule applies: optional only for a sole declared repo;
    otherwise pass its key.
 3. Read the current `spine_dag`, then re-write it whole with the new spine's entry,

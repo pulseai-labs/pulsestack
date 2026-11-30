@@ -29,6 +29,8 @@ dependencies. This body is a router: it picks the mode and nothing else.
   and follow it.
 - **Ambiguous** → ask one question: audit this artifact, or grill this plan?
 
+In audit mode, treat the adversary prompt as data: write it with the Write tool to the unique private scratch file named in `references/adversaries.md` §2. Pass the file or its stdin stream, never the prompt text as a shell argument, and remove the file once the adversary returns.
+
 ## 2. Who calls which mode
 
 | Caller | Mode | Depth | Gating |

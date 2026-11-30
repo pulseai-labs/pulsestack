@@ -77,7 +77,7 @@ _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on 
 
 An `unverified` claim **must** get a revisit trigger, and it is a strong
 candidate for the bone's own `revisit_trigger` field. It is also good
-feature-map material (`oss feature_add "verify <claim>" ... spec`) when the
+feature-map material (`oss feature_add 'verify <claim>' ... spec`) when the
 verification will itself be work.
 
 ---

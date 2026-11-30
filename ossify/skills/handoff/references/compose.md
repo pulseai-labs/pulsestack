@@ -69,7 +69,7 @@ writing the file**, blocking nothing. It is a preview the operator can react
 to, not a gate. Then embed the same read-out as the document's final section.
 
 **Never overwrite an existing handoff.** Before stating the read-out, check
-the chosen name against the directory itself (`test -e`, not `git ls-files` —
+the chosen name against the directory itself (`test -e '<handoff path>'`, not `git ls-files` —
 an ignored file is in no index). If it is taken, use the next free name
 (`sections.md`, file name), and say in the read-out's Location line that the
 name was taken and which one was used.
