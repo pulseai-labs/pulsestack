@@ -64,13 +64,18 @@ REQUEST_SITES
 
 # Reject unsafe copies next to the good templates. Scope the patterns to the
 # request fields on these verbs, not fixed class, path or checked-id fields.
-while IFS=$'\t' read -r file forbidden; do
-  FORBIDDEN="$forbidden" awk '
+# A line ending in `\` is joined to the next, so a continued command's later
+# arguments are matched with its verb. Exit 0 when the pattern matches.
+forbidden_hit() { # file, ERE
+  FORBIDDEN="$2" awk '
     { $0 = continued $0; continued = "" }
     sub(/\\$/, "") { continued = $0; next }
     $0 ~ ENVIRON["FORBIDDEN"] { hit = 1 }
     END { exit !hit }
-  ' "$ROOT/$file"
+  ' "$1"
+}
+while IFS=$'\t' read -r file forbidden; do
+  forbidden_hit "$ROOT/$file" "$forbidden"
   t_assert_eq 1 "$?" "$file: no double-quoted request placeholder on the listed verbs"
 done <<'ABSENCE'
 ossify/skills/patch/SKILL.md	gh issue view "<[^>]+>"|gh (issue view|pr create).*--repo[ =]"<[^>]+>"|gh pr create.*--title[ =]"<[^>]+>"|git -C "<(repo-root|new-worktree-path)>"|issue="<issue number>"
@@ -86,13 +91,27 @@ ossify/skills/start/SKILL.md	oss feature_add.*"<(name|one-line user value)>"|oss
 ossify/skills/start/references/journey-map.md	oss feature_add.*"<(name|one-line user value)>"
 ossify/skills/start/references/spike-contract.md	oss feature_add.*"<(name|value)>"
 ossify/skills/start/references/smoke-test-pass.md	oss feature_add.*"verify <claim>"
-ossify/skills/start/references/risk-gates.md	oss risk_gate_(add|set_controls|set_touch).*"<(name|touch-glob-csv|controls-csv|touch-csv)>"|oss risk_gate_add[[:blank:]]+"
-ossify/skills/start/references/risk-gates.md	oss risk_gate_add[[:blank:]]+'live-order-execution'[[:blank:]]+(('[^']*'\\')*'[^']*'[[:blank:]]+)?"
-ossify/skills/start/references/risk-gates.md	oss risk_gate_add[[:blank:]]+'user-data-deletion'[[:blank:]]+(('[^']*'\\')*'[^']*'[[:blank:]]+)?"
+ossify/skills/start/references/risk-gates.md	oss risk_gate_(add|set_controls|set_touch).*"<(name|touch-glob-csv|controls-csv|touch-csv)>"
+ossify/skills/start/references/risk-gates.md	oss risk_gate_add([[:blank:]]+('[^']*'\\')*'[^']*')*[[:blank:]]+"
 crew/skills/orchestrate/references/layers/orca.md	orca terminal create.*--title[ =]"seat: <role> \(<agent>\)"
 crew/skills/orchestrate/references/layers/herdr.md	herdr tab rename.*"<seat label>"|"<seat label>" --no-focus
 crew/skills/orchestrate/references/briefs.md	--title[ =]"<title>" --body-file
 ABSENCE
+
+# Controls for the joined match: a double-quoted argument on a continuation
+# line must be found, and an all-single-quoted continued command must not.
+# `risk_add` is the risk-gates `risk_gate_add` row above, in shell quoting.
+risk_add='oss risk_gate_add([[:blank:]]+('"'"'[^'"'"']*'"'"'\\'"'"')*'"'"'[^'"'"']*'"'"')*[[:blank:]]+"'
+while IFS='|' read -r expected fixture; do
+  printf '%s\n' "${fixture//;/$'\n'}" | forbidden_hit /dev/stdin "$risk_add"
+  t_assert_eq "$expected" "$?" "absence control: $fixture"
+done <<'JOINED'
+0|oss risk_gate_add 'g' \;  "a,b" \;  'c'
+0|oss risk_gate_add 'g' \;  'a,b' \;  "c"
+0|oss risk_gate_add "g" \;  'a,b' \;  'c'
+1|oss risk_gate_add 'g' \;  'a,b' \;  'c'
+1|oss risk_gate_add 'it'\''s' \;  'a\, b' \;  'c'
+JOINED
 
 # The tail pins the file/stdin transport. For the Codex and Devin recipes,
 # the preceding command lines may only contain known option fragments; do not
