@@ -180,7 +180,7 @@ here without one.
 `--body-file -` — so no scratch file lands in the operator's working tree.
 In the claim and record calls below, `$MAP` and `$TICKET` are numeric issue ids.
 For a number from the invocation, use the checked value from `SKILL.md` §1.
-For a map name, use `gh issue list -R "$OWNER_REPO" --state all --label wayfinder:map --search='<map name>' --limit 1000 --json number,title`; take the number of the unique exact title match, or ask if it does not resolve uniquely.
+For a map name, list the labelled maps and compare titles locally: `gh issue list -R "$OWNER_REPO" --state all --label wayfinder:map --limit 1000 --json number,title | jq --arg name '<map name>' '[.[] | select(.title == $name) | .number]'`. Never pass the name to `--search`: GitHub reads qualifiers such as `is:closed` inside it, and a valid map whose title holds one would be missed. Take the single number, or ask if the list is empty or holds more than one.
 For a map URL, verify it names an issue on the resolved tracker, then get its number with `gh issue view -R "$OWNER_REPO" --json number -- '<map URL>'`.
 Resolve a ticket name against the unfiltered frontier nodes (§1). `$TICKET` is the session's own ticket: the one chosen and claimed in step 2 or, for a specified ticket, the one the frontier query returned. Keep the resolved ids for later calls; they are never re-asked for and never how either is referred to in conversation. When a fresh shell needs a binding, use the checked or resolved number, not the original name or URL.
 

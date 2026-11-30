@@ -40,7 +40,7 @@ ossify/skills/work-pr/references/loop.md	work-pr: PR lookup uses the checked num
 ossify/skills/wayfinder/SKILL.md	wayfinder: map number binding is literal	map_number='<map number>'
 ossify/skills/wayfinder/SKILL.md	wayfinder: ticket number binding is literal	ticket_number='<ticket number>'
 ossify/skills/wayfinder/SKILL.md	wayfinder: resolve the tracker only after numeric guards	Resolve the tracker first, either way, after any numeric argument has passed its guard:
-ossify/skills/wayfinder/references/working.md	wayfinder: map name is one shell literal	--search='<map name>'
+ossify/skills/wayfinder/references/working.md	wayfinder: map name is one jq argument, compared locally	jq --arg name '<map name>' '[.[] | select(.title == $name) | .number]'
 ossify/skills/wayfinder/references/working.md	wayfinder: map URL is one shell literal	-- '<map URL>'
 ossify/skills/handoff/references/compose.md	handoff: the collision probe gets a literal path	test -e '<handoff path>'
 ossify/skills/plan-release/SKILL.md	plan-release: spine name is one shell literal	oss spine_add "$rel" '<spine name>'
@@ -58,8 +58,9 @@ crew/skills/orchestrate/references/layers/orca.md	crew: Orca terminal title is o
 crew/skills/orchestrate/references/layers/herdr.md	crew: herdr rename label is one shell literal	herdr tab rename <tab> '<seat label>'
 crew/skills/orchestrate/references/layers/herdr.md	crew: herdr tab-create label is one shell literal	'<seat label>' --no-focus`; its pane
 crew/skills/orchestrate/references/layers/herdr.md	crew: herdr worktree label is one shell literal	--label '<seat label>' --no-focus` — in place
-crew/skills/orchestrate/references/briefs.md	crew: planned PR title is one shell literal	<owner/repo> --base <base-branch> --head <branch> --title '<title>' --body-file <that file>
-crew/skills/orchestrate/references/briefs.md	crew: fast PR title is one shell literal	<base-branch> --head <branch> --title '<title>' --body-file <that file>` |
+crew/skills/orchestrate/references/briefs.md	crew: planned PR title is one shell literal	<owner/repo> --base <base-branch> --head <branch> --title '<title>' --body-file <that file>`,
+crew/skills/orchestrate/references/briefs.md	crew: planned PR title escapes its apostrophes	writing each `'` in the title as `'\''`.
+crew/skills/orchestrate/references/briefs.md	crew: fast PR title is one shell literal	<base-branch> --head <branch> --title '<title>' --body-file <that file>`, writing each `'` in the title as `'\''` |
 REQUEST_SITES
 
 # Reject unsafe copies next to the good templates. Scope the patterns to the
@@ -81,7 +82,7 @@ done <<'ABSENCE'
 ossify/skills/patch/SKILL.md	gh issue view "<[^>]+>"|gh (issue view|pr create).*--repo[ =]"<[^>]+>"|gh pr create.*--title[ =]"<[^>]+>"|git -C "<(repo-root|new-worktree-path)>"|issue="<issue number>"
 ossify/skills/work-pr/references/loop.md	pr="<PR number>"|repo_root="<repo-root directory>"|gh pr view "<PR number>"|git -C "<repo-root directory>"
 ossify/skills/wayfinder/SKILL.md	map_number="<map number>"|ticket_number="<ticket number>"
-ossify/skills/wayfinder/references/working.md	gh issue list.*--search[ =]"<map name>"|gh issue view.*"<map URL>"
+ossify/skills/wayfinder/references/working.md	gh issue list[^`]*--search|gh issue view.*"<map URL>"|--arg name "<map name>"
 ossify/skills/handoff/references/compose.md	test -e "<handoff path>"
 ossify/skills/plan-release/SKILL.md	oss spine_add.*"<spine name>"
 ossify/skills/plan-release/references/amending-a-release.md	oss spine_add.*"<name>"
