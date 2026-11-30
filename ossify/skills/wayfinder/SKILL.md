@@ -14,9 +14,22 @@ tracker and picks a mode, and nothing else.
 
 ## 1. Route
 
-Resolve the tracker first, either way — read
-`skills/wayfinder/references/tracker.md` (relative to the plugin root) §1 and follow
-its ladder before doing anything else.
+Treat argument text as data: pass a map name or URL as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+For a number supplied as a map or ticket identifier, strip a leading `#` (it is not part of the number) before filling the slot. Run the applicable guard below before resolving the tracker, making any network call, or writing state; refuse and name rejected input instead of guessing another route.
+
+```bash
+map_number='<map number>'
+case "$map_number" in ''|*[!0123456789]*) printf 'wayfinder: invalid map number: %s\n' "$map_number" >&2; exit 1 ;; esac
+MAP="$map_number"
+```
+
+```bash
+ticket_number='<ticket number>'
+case "$ticket_number" in ''|*[!0123456789]*) printf 'wayfinder: invalid ticket number: %s\n' "$ticket_number" >&2; exit 1 ;; esac
+TICKET="$ticket_number"
+```
+
+Resolve the tracker first, either way, after any numeric argument has passed its guard: follow §1 of `skills/wayfinder/references/tracker.md` (relative to the plugin root) before doing anything else.
 
 - **No argument, or a loose idea** → **chart mode.** The operator has a
   question, not yet a map: turn it into a map ticket plus its first tickets,

@@ -106,7 +106,7 @@ template first, if it has one, kept and filled; then PR_BODY_TEMPLATE's headings
 the Merge bar block word for word, each field filled as its "Filling each field" line says,
 Evidence only from commands you ran (where it is `none`: what changed and the test commands
 with their results) — and open the PR from the worktree with `gh pr create --repo
-<owner/repo> --base <base-branch> --head <branch> --title "<title>" --body-file <that file>`.
+<owner/repo> --base <base-branch> --head <branch> --title '<title>' --body-file <that file>`.
 Then write your report file with this body:
   Changed: <commit SHAs and the count of files touched>
   Evidence: <each test command with its pass and fail counts; full output in the report>
@@ -149,7 +149,7 @@ first, if it has one, kept and filled; then PR_BODY_TEMPLATE's headings in order
 bar block word for word, each field filled as its "Filling each field" line says, Evidence only
 from commands you ran (where it is `none`: what changed and the test commands with their
 results) — and open the PR from the worktree with `gh pr create --repo <owner/repo> --base
-<base-branch> --head <branch> --title "<title>" --body-file <that file>` | push to the existing
+<base-branch> --head <branch> --title '<title>' --body-file <that file>` | push to the existing
 PR>. Then write your report file with this body:
   Changed / Evidence / PR / Open / Files as ids, SHAs, counts and a report path.
 

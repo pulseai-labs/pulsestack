@@ -2925,8 +2925,8 @@ pin "$_HR" '(step 1'"'"'s precondition is gone, or the target is a work order, �
 # #195 item 5: a taken file name is never overwritten (data loss under gitignored precedent).
 pin "$_HC" '**Never overwrite an existing handoff.** Before stating the read-out, check' \
   "compose.md does not forbid overwriting an existing handoff, or checks after the read-out is stated (#195)"
-pin "$_HC" 'the chosen name against the directory itself (`test -e`, not `git ls-files` —' \
-  "compose.md does not check the name against the directory, so an ignored handoff is overwritten (#195)"
+pin "$_HC" "\`test -e '<handoff path>'\`, not \`git ls-files\`" \
+  "compose.md does not check the candidate path on disk rather than in the git index (#195)"
 pin "$_HC" 'an ignored file is in no index). If it is taken, use the next free name' \
   "compose.md does not say to use the next free name when the name is taken (#195)"
 pin "$_HC" '(`sections.md`, file name), and say in the read-out'"'"'s Location line that the' \
@@ -3135,7 +3135,6 @@ pin_prose "$_b15_spine/SKILL.md" 'For a spine not yet declared in an open releas
 pin_prose "$HERE/../commands/plan-spine.md" 'with the spine id from the arguments, if any (`r1.s2` is the shape); with none, the skill lists planned spines and asks which one.' 'B15-M5 the command distinguishes an optional argument from an example id'
 pin_prose "$_b15_amend" 'Read the release'"'"'s status from state; this arm applies only when it is not `closed`.' 'B15-M6 closed releases cannot be amended'
 pin_prose "$_b15_amend" 'Add one spine to that release; repeat this arm for more.' 'B15-M7 amendment scope is one spine'
-pin_prose "$_b15_amend" '`oss spine_add "$rel" "<name>" <bone|flesh> [<target_repo>]`' 'B15-M8 amendment uses the existing spine_add signature'
 pin_prose "$_b15_amend" 'The §5c `target_repo` rule applies: optional only for a sole declared repo; otherwise pass its key.' 'B15-M9 amended spines obey the target repo rule'
 pin_prose "$_b15_amend" 'Select the candidate under §5a, including measured-pressure admission, before minting.' 'B15-M10 amendments screen deployment pressure before minting'
 pin_prose "$_b15_amend" 'Run §7 in full for the new spine only: §7a class ladder, §7b bone-touch judge, §7c critic veto.' 'B15-M11 amendments cannot skip any new-spine judgment'

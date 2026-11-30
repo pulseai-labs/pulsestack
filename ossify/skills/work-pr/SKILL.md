@@ -3,6 +3,11 @@ name: work-pr
 description: Use when driving a pull request to merge — merge-bar's working-a-pr if installed, else the bundled loop; every finding dispositioned, merge only on the operator's explicit ack, or a standing order's in the project's memory bank or `AGENTS.md` that binds this role; under working-a-pr a one-way door goes to the merge holder
 ---
 
+## Arguments
+
+The fallback takes a PR number or URL and an optional `--repo-root DIR`. Treat argument text as data: for a PR URL, take the number from its pull-request path; fill the number and directory as one single-quoted word each with each `'` written `'\''`, never inside double quotes.
+Require digits only (`references/loop.md` §1) before any other use of the number; refuse and name the rejected input before any state write or network call.
+
 **Pick the loop, and say in one line which one before round 1.**
 
 - **The `merge-bar` plugin is installed** — this session lists its `working-a-pr`

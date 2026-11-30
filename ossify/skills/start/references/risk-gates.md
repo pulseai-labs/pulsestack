@@ -57,7 +57,7 @@ the column is ceremony inflation.
 _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on Claude Code, Codex and OMP, so `oss` resolves in every Bash call; a variable set in one call is gone in the next._
 
 ```bash
-oss risk_gate_add "<name>" "<touch-glob-csv>" "<controls-csv>"   # refuses a duplicate name (#305); refuses a contaminated or multi-line list at rc 2
+oss risk_gate_add '<name>' '<touch-glob-csv>' '<controls-csv>'   # refuses a duplicate name (#305); refuses a contaminated or multi-line list at rc 2
 ```
 
 Both lists are **one** argument each: quote them. This verb is fixed arity, so a
@@ -96,7 +96,7 @@ gate would never fire. A gate minted before you knew the grammar is
 repaired NOT by editing state but by a corrective append:
 
 ```bash
-oss risk_gate_set_controls "<name>" "<controls-csv>"   # refuses unknown names; refuses duplicate names (#305); refuses an empty, contaminated or multi-line list at rc 2 (risk-gates §6)
+oss risk_gate_set_controls '<name>' '<controls-csv>'   # refuses unknown names; refuses duplicate names (#305); refuses an empty, contaminated or multi-line list at rc 2 (risk-gates §6)
 ```
 
 **Repointing a gate's touch surface.** When the code a gate covers moves, its
@@ -106,7 +106,7 @@ never fires. Re-point it the same way — a corrective append that **replaces**
 the whole touch list and leaves the controls alone:
 
 ```bash
-oss risk_gate_set_touch "<name>" "<touch-csv>"   # refuses unknown and duplicate names (#305), a list with no glob in it, and a contaminated or multi-line list at rc 2
+oss risk_gate_set_touch '<name>' '<touch-csv>'   # refuses unknown and duplicate names (#305), a list with no glob in it, and a contaminated or multi-line list at rc 2
 ```
 
 Same caveat as a bone's (`bones-registry.md`): the verb applies the correction

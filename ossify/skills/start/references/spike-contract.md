@@ -88,7 +88,7 @@ _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on 
    the decision, the evidence links.
 6. **Delete the code.** Fold the decision into the bone's ADR (and, if it
    changed the plan, into the lean MASTER-SPEC).
-7. If the spike surfaced work, `oss feature_add "<name>" "<value>" "<class>" spec`.
+7. If the spike surfaced work, `oss feature_add '<name>' '<value>' "<class>" spec`.
 
 ### Where the contract and the note are written
 

@@ -158,7 +158,7 @@ developer with a debugger.
 candidate spine:
 
 ```bash
-oss feature_add "<name>" "<one-line user value>" "<bone|flesh>" journey-map
+oss feature_add '<name>' '<one-line user value>' "<bone|flesh>" journey-map
 ```
 
 Full grammar + worked example in `references/journey-map.md`.
@@ -233,7 +233,7 @@ Record each hazard whose harm a test failure cannot undo — **money**,
 touch surface and **the controls its family attaches**:
 
 ```bash
-oss risk_gate_add "<name>" "<touch-glob-csv>" "<controls-csv>"
+oss risk_gate_add '<name>' '<touch-glob-csv>' '<controls-csv>'
 ```
 
 Control menu: paper/sandbox env · human confirm (naming the concrete effect) ·
@@ -439,7 +439,7 @@ For `/start`, read the argument text after `Project name:` in the command prompt
 **Never write a dollar-digit positional**: Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the name from the invocation or request.
-Treat the name as data, not a command: pass it to `oss init` as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+Treat the project name, feature names and values, and risk-gate wording as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
 
 The only argument is an optional project name, passed to `oss init`. When it is
 absent, ask for it before initializing — the name is the project's identity in

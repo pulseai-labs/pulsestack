@@ -178,10 +178,11 @@ always bound by the time this section runs — §1 stops rather than reaching
 here without one.
 `$RESOLUTION` is the answer this session is recording, fed on **stdin** —
 `--body-file -` — so no scratch file lands in the operator's working tree.
-In the claim and record calls below, `$MAP` and `$TICKET` are the map's and
-the session's own ticket — the one chosen and claimed in step 2 — resolved
-once from the name the operator gave or the frontier query returned, never
-re-asked for and never how either is referred to in conversation.
+In the claim and record calls below, `$MAP` and `$TICKET` are numeric issue ids.
+For a number from the invocation, use the checked value from `SKILL.md` §1.
+For a map name, use `gh issue list -R "$OWNER_REPO" --state all --label wayfinder:map --search='<map name>' --limit 1000 --json number,title`; take the number of the unique exact title match, or ask if it does not resolve uniquely.
+For a map URL, verify it names an issue on the resolved tracker, then get its number with `gh issue view -R "$OWNER_REPO" --json number -- '<map URL>'`.
+Resolve a ticket name against the unfiltered frontier nodes (§1). `$TICKET` is the session's own ticket: the one chosen and claimed in step 2 or, for a specified ticket, the one the frontier query returned. Keep the resolved ids for later calls; they are never re-asked for and never how either is referred to in conversation. When a fresh shell needs a binding, use the checked or resolved number, not the original name or URL.
 
 ```bash
 # load the map low-res: its body is the whole index, tickets are a separate

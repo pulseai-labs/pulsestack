@@ -9,6 +9,10 @@ The 1.24.0 entry's parenthesis about adopt and a marked stub, added in 1.35.0, s
 Some versions have no entry. The GitHub releases tagged `ossify-v*` carry notes for the versions
 they cover.
 
+## 1.45.13
+
+Since 1.45.13 (#1271), `patch`, the bundled `work-pr` loop and `wayfinder` check numeric selectors before lookup. Patch checks all numbers before looking up any issue, and patch and work-pr refuse issue or PR URLs outside the target repository. Repository paths, patch PR titles, map names and URLs, handoff collision checks, and the updated release and start templates pass open text as literal shell arguments. Challenge sends the prompt to Codex and Claude on stdin or to Devin through `--prompt-file`, then removes the private scratch prompt file.
+
 ## 1.45.12
 
 Since 1.45.12 (#1269), ossify's skills treat invocation text as data even when the host skips the slash-command file. Close, plan-spine and run-spine check the id's scope before using it; doctor matches its surface against the routing table and still runs the full sweep on an unknown token. Init and release creation pass names and goals as literal arguments, and handoff, verdict and audit paths are read as files. `/ossify:challenge`, `/ossify:run-spine` and `/ossify:work-item` drop `Bash(bash:*)` because their skill recipes do not call `bash` explicitly. `/ossify:close` and `/ossify:doctor` keep it for explicit Bash calls. An operator may run `ossify:doctor` from an adopt, plan-release, plan-spine or start session. Doctor's sweep calls `bash`, so those four commands keep `Bash(bash:*)`; removing the grant from those sessions was not measured.

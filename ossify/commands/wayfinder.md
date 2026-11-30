@@ -9,8 +9,8 @@ Invoke the wayfinder skill with: $ARGUMENTS
 **Read `${CLAUDE_PLUGIN_ROOT}/skills/wayfinder/SKILL.md` (in OMP: `skill://wayfinder`) end to end and follow
 it** — with the parsed argument, if any. The skill body owns the routing: no
 argument or a loose idea is chart mode, a map name/number/URL is work mode,
-a map plus a ticket is work mode on that ticket. Either way it resolves the
-tracker first.
+a map plus a ticket is work mode on that ticket. The skill checks supplied
+numbers before resolving the tracker; tracker resolution precedes issue work.
 
 This is a decision-ticket map on the issue tracker, not release or spine
 planning — `/ossify:plan-release` and `/ossify:plan-spine` own the

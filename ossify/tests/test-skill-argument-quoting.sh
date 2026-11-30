@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# #1269: a closed list of shipped argument templates, never executed by this pin.
+# #1269 and #1271: a closed list of shipped argument templates, never executed by this pin.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SKILLS="$HERE/../skills"
+ROOT="$HERE/../.."
 . "$HERE/harness.sh"
 . "$HERE/lib/pin.sh"
 
@@ -24,6 +25,102 @@ work-item/references/round-orchestration.md	round: hosting repositories use the 
 work-item/references/round-orchestration.md	round: execution-evidence read uses the checked binding	get '[.work_items[] | select(.spine=="'"$spine_id"'")
 work-item/references/round-orchestration.md	round: fresh cut uses the checked binding	get '.work_items[] | select(.spine=="'"$spine_id"'" and .status != "abandoned")
 SITES
+
+while IFS=$'\t' read -r file label needle; do
+  pin "$ROOT/$file" "$needle" "$label"
+done <<'REQUEST_SITES'
+ossify/skills/patch/SKILL.md	patch: issue binding is literal	issue='<issue number>'
+ossify/skills/patch/SKILL.md	patch: issue lookup uses a literal repo	gh issue view "$issue" --repo '<owner/repo>'
+ossify/skills/patch/SKILL.md	patch: PR creation uses a literal repo	gh pr create --repo '<owner/repo>'
+ossify/skills/patch/SKILL.md	patch: PR title is one shell literal	--title '<title>' --body-file "<body-file>"
+ossify/skills/work-pr/references/loop.md	work-pr: PR binding is literal	pr='<PR number>'
+ossify/skills/work-pr/references/loop.md	work-pr: repo-root binding is literal	repo_root='<repo-root directory>'
+ossify/skills/work-pr/references/loop.md	work-pr: git uses the literal binding	git -C "$repo_root" remote get-url origin
+ossify/skills/work-pr/references/loop.md	work-pr: PR lookup uses the checked number	gh pr view "$pr"
+ossify/skills/wayfinder/SKILL.md	wayfinder: map number binding is literal	map_number='<map number>'
+ossify/skills/wayfinder/SKILL.md	wayfinder: ticket number binding is literal	ticket_number='<ticket number>'
+ossify/skills/wayfinder/SKILL.md	wayfinder: resolve the tracker only after numeric guards	Resolve the tracker first, either way, after any numeric argument has passed its guard:
+ossify/skills/wayfinder/references/working.md	wayfinder: map name is one shell literal	--search='<map name>'
+ossify/skills/wayfinder/references/working.md	wayfinder: map URL is one shell literal	-- '<map URL>'
+ossify/skills/handoff/references/compose.md	handoff: the collision probe gets a literal path	test -e '<handoff path>'
+ossify/skills/plan-release/SKILL.md	plan-release: spine name is one shell literal	oss spine_add "$rel" '<spine name>'
+ossify/skills/plan-release/references/amending-a-release.md	plan-release: amended spine name is literal and existing arguments are preserved	`oss spine_add "$rel" '<name>' <bone|flesh> [<target_repo>]`
+ossify/skills/plan-release/references/class-declaration.md	plan-release: renamed spine name is one shell literal	oss spine_rename "$sid" '[internal] <name>'
+ossify/skills/start/SKILL.md	start: feature name and value are shell literals	oss feature_add '<name>' '<one-line user value>' "<bone|flesh>" journey-map
+ossify/skills/start/references/journey-map.md	start: detailed journey template takes literal wording	oss feature_add '<name>' '<one-line user value>' "<bone|flesh>" journey-map
+ossify/skills/start/references/spike-contract.md	start: spike feature name and value are shell literals	oss feature_add '<name>' '<value>' "<class>" spec
+ossify/skills/start/references/smoke-test-pass.md	start: verification feature name is one shell literal	oss feature_add 'verify <claim>' ... spec
+ossify/skills/start/SKILL.md	start: risk gate wording is literal	oss risk_gate_add '<name>' '<touch-glob-csv>' '<controls-csv>'
+ossify/skills/start/references/risk-gates.md	start: detailed risk gate example takes literal wording	oss risk_gate_add '<name>' '<touch-glob-csv>' '<controls-csv>'
+ossify/skills/start/references/risk-gates.md	start: risk gate controls update takes literal wording	oss risk_gate_set_controls '<name>' '<controls-csv>'
+ossify/skills/start/references/risk-gates.md	start: risk gate touch update takes literal wording	oss risk_gate_set_touch '<name>' '<touch-csv>'
+crew/skills/orchestrate/references/layers/orca.md	crew: Orca terminal title is one shell literal	--title 'seat: <role> (<agent>)'
+crew/skills/orchestrate/references/layers/herdr.md	crew: herdr rename label is one shell literal	herdr tab rename <tab> '<seat label>'
+crew/skills/orchestrate/references/layers/herdr.md	crew: herdr tab-create label is one shell literal	'<seat label>' --no-focus`; its pane
+crew/skills/orchestrate/references/layers/herdr.md	crew: herdr worktree label is one shell literal	--label '<seat label>' --no-focus` — in place
+crew/skills/orchestrate/references/briefs.md	crew: planned PR title is one shell literal	<owner/repo> --base <base-branch> --head <branch> --title '<title>' --body-file <that file>
+crew/skills/orchestrate/references/briefs.md	crew: fast PR title is one shell literal	<base-branch> --head <branch> --title '<title>' --body-file <that file>` |
+REQUEST_SITES
+
+# Reject unsafe copies next to the good templates. Scope the patterns to the
+# request fields on these verbs, not fixed class, path or checked-id fields.
+while IFS=$'\t' read -r file forbidden; do
+  grep -Eq -- "$forbidden" "$ROOT/$file"
+  t_assert_eq 1 "$?" "$file: no double-quoted request placeholder on the listed verbs"
+done <<'ABSENCE'
+ossify/skills/patch/SKILL.md	gh issue view "<[^>]+>"|gh (issue view|pr create).*--repo[ =]"<[^>]+>"|gh pr create.*--title[ =]"<[^>]+>"|git -C "<(repo-root|new-worktree-path)>"|issue="<issue number>"
+ossify/skills/work-pr/references/loop.md	pr="<PR number>"|repo_root="<repo-root directory>"|gh pr view "<PR number>"|git -C "<repo-root directory>"
+ossify/skills/wayfinder/SKILL.md	map_number="<map number>"|ticket_number="<ticket number>"
+ossify/skills/wayfinder/references/working.md	gh issue list.*--search[ =]"<map name>"|gh issue view.*"<map URL>"
+ossify/skills/handoff/references/compose.md	test -e "<handoff path>"
+ossify/skills/plan-release/SKILL.md	oss spine_add.*"<spine name>"
+ossify/skills/plan-release/references/amending-a-release.md	oss spine_add.*"<name>"
+ossify/skills/plan-release/references/class-declaration.md	oss spine_rename.*"\[internal\] <name>"
+ossify/skills/start/SKILL.md	oss feature_add.*"<(name|one-line user value)>"|oss risk_gate_add.*"<(name|touch-glob-csv|controls-csv)>"
+ossify/skills/start/references/journey-map.md	oss feature_add.*"<(name|one-line user value)>"
+ossify/skills/start/references/spike-contract.md	oss feature_add.*"<(name|value)>"
+ossify/skills/start/references/smoke-test-pass.md	oss feature_add.*"verify <claim>"
+ossify/skills/start/references/risk-gates.md	oss risk_gate_(add|set_controls|set_touch).*"<(name|touch-glob-csv|controls-csv|touch-csv)>"
+crew/skills/orchestrate/references/layers/orca.md	orca terminal create.*--title[ =]"seat: <role> \(<agent>\)"
+crew/skills/orchestrate/references/layers/herdr.md	herdr tab rename.*"<seat label>"|"<seat label>" --no-focus
+crew/skills/orchestrate/references/briefs.md	--title[ =]"<title>" --body-file
+ABSENCE
+
+# Check the tail of each named Bash recipe and reject the old inline slot
+# anywhere inside it, even if the file redirection is also present.
+prompt_recipe() { # file, command anchor, complete last line
+  COMMAND="$2" PROMPT_LINE="$3" awk '
+    $0 == "```bash" { fenced = 1; active = inline = 0; next }
+    fenced && $0 == "```" {
+      if (active && !inline && last == ENVIRON["PROMPT_LINE"]) good++
+      fenced = 0; next
+    }
+    fenced && index($0, ENVIRON["COMMAND"]) == 1 { hits++; active = 1 }
+    fenced && index($0, "<prompt>") { inline = 1 }
+    fenced { last = $0 }
+    END { exit !(hits == 1 && good == 1) }
+  ' "$1"
+}
+while IFS=$'\t' read -r cmd line; do
+  prompt_recipe "$SKILLS/challenge/references/adversaries.md" "$cmd" "$line"
+  t_assert_eq 0 "$?" "challenge: $cmd passes the prompt by stdin or file"
+done <<'PROMPTS'
+codex exec --json	  - < "$prompt_file"
+claude --print	  < "$prompt_file"
+  devin -p	    ${OSSIFY_ADVERSARY_MODEL:+--model "$OSSIFY_ADVERSARY_MODEL"} --prompt-file "$prompt_file" </dev/null )
+PROMPTS
+
+for row in \
+  '0|```bash,codex exec,  - < "$prompt_file",```' \
+  '1|```text,codex exec,  - < "$prompt_file",```' \
+  '1|```bash,other exec,  - < "$prompt_file",```' \
+  '1|```bash,codex exec "<prompt>",  - < "$prompt_file",```' \
+  '1|```bash,codex exec,  - < "$prompt_file" "<prompt>",```' \
+  '1|```bash,codex exec,  - < "$prompt_file",```,```bash,codex exec,  - < "$prompt_file",```'; do
+  IFS='|' read -r expected fixture <<< "$row"
+  printf '%s\n' "${fixture//,/$'\n'}" | prompt_recipe /dev/stdin 'codex exec' '  - < "$prompt_file"'
+  t_assert_eq "$expected" "$?" "prompt recipe control: $fixture"
+done
 
 # Pin the no-id directive as prose before the Bash fence that binds the id.
 while IFS=$'\t' read -r file bind instruction; do
@@ -74,6 +171,16 @@ plan-spine/SKILL.md	spine=	class="$(oss get	if ! parts="$(oss id_parse "$spine")
 run-spine/SKILL.md	spine_id=	Now load the lane contract	if ! parts="$(oss id_parse "$spine_id")" || [ "${parts%% *}" != spine ]; then	  printf 'run-spine: %s is not an ossify spine id (expected r1.s2)\n' "$spine_id" >&2	  exit 1	fi
 GATES
 
+while IFS=$'\t' read -r file bind use guard; do
+  checked_first "$SKILLS/$file" "$bind" "$guard" "$use"
+  t_assert_eq 0 "$?" "${file%%/*}: ${bind%=} digit guard precedes first use"
+done <<'NUMBER_GATES'
+patch/SKILL.md	issue=	gh issue view "$issue"	case "$issue" in ''|*[!0123456789]*) printf 'patch: invalid issue number: %s\n' "$issue" >&2; exit 1 ;; esac
+work-pr/references/loop.md	pr=	origin=	case "$pr" in ''|*[!0123456789]*) printf 'work-pr: invalid PR number: %s\n' "$pr" >&2; exit 1 ;; esac
+wayfinder/SKILL.md	map_number=	MAP="$map_number"	case "$map_number" in ''|*[!0123456789]*) printf 'wayfinder: invalid map number: %s\n' "$map_number" >&2; exit 1 ;; esac
+wayfinder/SKILL.md	ticket_number=	TICKET="$ticket_number"	case "$ticket_number" in ''|*[!0123456789]*) printf 'wayfinder: invalid ticket number: %s\n' "$ticket_number" >&2; exit 1 ;; esac
+NUMBER_GATES
+
 # Fixture controls are silent on success; each row supplies its expected guard.
 for row in \
   '0|guard|id=literal,guard,use' \
@@ -99,6 +206,14 @@ for row in \
   IFS='|' read -r expected guard fixture <<< "$row"
   printf '%s\n' "${fixture//,/$'\n'}" | checked_first /dev/stdin id= "$guard" use
   t_assert_eq "$expected" "$?" "order control: $fixture"
+done
+
+for row in \
+  '0|pr=17,guard,origin=$(git -C "$repo_root" remote get-url origin),gh repo view "$origin"' \
+  '1|pr=17,origin=$(git -C "$repo_root" remote get-url origin),guard,gh repo view "$origin"'; do
+  IFS='|' read -r expected fixture <<< "$row"
+  printf '%s\n' "${fixture//,/$'\n'}" | checked_first /dev/stdin pr= guard origin=
+  t_assert_eq "$expected" "$?" "repo lookup order control: $fixture"
 done
 
 t_summary
