@@ -224,7 +224,7 @@ An **admitted** internal-enabler is therefore recorded under its structural clas
 spine's name and its RELEASE.md line:
 
 ```bash
-sid="$(oss spine_add "$rel" "[internal] event-store schema" bone)"
+sid="$(oss spine_add "$rel" '[internal] event-store schema' bone)"
 oss class_set "$sid" bone "internal-enabler admitted: consumed by r1.s4 (MVP); creates a bone (data ownership)"
 ```
 

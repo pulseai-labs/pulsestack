@@ -2925,7 +2925,7 @@ pin "$_HR" '(step 1'"'"'s precondition is gone, or the target is a work order, Â
 # #195 item 5: a taken file name is never overwritten (data loss under gitignored precedent).
 pin "$_HC" '**Never overwrite an existing handoff.** Before stating the read-out, check' \
   "compose.md does not forbid overwriting an existing handoff, or checks after the read-out is stated (#195)"
-pin "$_HC" "\`test -e '<handoff path>'\`, not \`git ls-files\`" \
+pin "$_HC" "against the directory itself (\`test -e '<handoff path>'\`, not \`git ls-files\`" \
   "compose.md does not check the candidate path on disk rather than in the git index (#195)"
 pin "$_HC" 'an ignored file is in no index). If it is taken, use the next free name' \
   "compose.md does not say to use the next free name when the name is taken (#195)"

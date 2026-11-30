@@ -27,7 +27,7 @@ issue='<issue number>'
 case "$issue" in ''|*[!0123456789]*) printf 'patch: invalid issue number: %s\n' "$issue" >&2; exit 1 ;; esac
 ```
 
-Resolve the target repository as below. For an issue URL, use its checked number only if its host and repository match the target (`gh repo view` on the target's origin with `--json url -q .url`); otherwise refuse rather than look up the number in the wrong repo.
+Resolve the target repository as below. For an issue URL, use its checked number only if its host and repository match the target (`gh repo view` on the target's origin with `--json url -q .url`); otherwise refuse and tell the operator to run `/ossify:patch` from the URL's repository checkout or name that repository explicitly.
 For each checked number, bind `issue` to that value in the lookup shell and read the issue:
 
 ```bash

@@ -65,7 +65,12 @@ REQUEST_SITES
 # Reject unsafe copies next to the good templates. Scope the patterns to the
 # request fields on these verbs, not fixed class, path or checked-id fields.
 while IFS=$'\t' read -r file forbidden; do
-  grep -Eq -- "$forbidden" "$ROOT/$file"
+  FORBIDDEN="$forbidden" awk '
+    { $0 = continued $0; continued = "" }
+    sub(/\\$/, "") { continued = $0; next }
+    $0 ~ ENVIRON["FORBIDDEN"] { hit = 1 }
+    END { exit !hit }
+  ' "$ROOT/$file"
   t_assert_eq 1 "$?" "$file: no double-quoted request placeholder on the listed verbs"
 done <<'ABSENCE'
 ossify/skills/patch/SKILL.md	gh issue view "<[^>]+>"|gh (issue view|pr create).*--repo[ =]"<[^>]+>"|gh pr create.*--title[ =]"<[^>]+>"|git -C "<(repo-root|new-worktree-path)>"|issue="<issue number>"
@@ -76,28 +81,48 @@ ossify/skills/handoff/references/compose.md	test -e "<handoff path>"
 ossify/skills/plan-release/SKILL.md	oss spine_add.*"<spine name>"
 ossify/skills/plan-release/references/amending-a-release.md	oss spine_add.*"<name>"
 ossify/skills/plan-release/references/class-declaration.md	oss spine_rename.*"\[internal\] <name>"
+ossify/skills/plan-release/references/class-declaration.md	oss spine_add[[:blank:]]+[^[:blank:]]+[[:blank:]]+"
 ossify/skills/start/SKILL.md	oss feature_add.*"<(name|one-line user value)>"|oss risk_gate_add.*"<(name|touch-glob-csv|controls-csv)>"
 ossify/skills/start/references/journey-map.md	oss feature_add.*"<(name|one-line user value)>"
 ossify/skills/start/references/spike-contract.md	oss feature_add.*"<(name|value)>"
 ossify/skills/start/references/smoke-test-pass.md	oss feature_add.*"verify <claim>"
-ossify/skills/start/references/risk-gates.md	oss risk_gate_(add|set_controls|set_touch).*"<(name|touch-glob-csv|controls-csv|touch-csv)>"
+ossify/skills/start/references/risk-gates.md	oss risk_gate_(add|set_controls|set_touch).*"<(name|touch-glob-csv|controls-csv|touch-csv)>"|oss risk_gate_add[[:blank:]]+"
+ossify/skills/start/references/risk-gates.md	oss risk_gate_add[[:blank:]]+'live-order-execution'[[:blank:]]+(('[^']*'\\')*'[^']*'[[:blank:]]+)?"
+ossify/skills/start/references/risk-gates.md	oss risk_gate_add[[:blank:]]+'user-data-deletion'[[:blank:]]+(('[^']*'\\')*'[^']*'[[:blank:]]+)?"
 crew/skills/orchestrate/references/layers/orca.md	orca terminal create.*--title[ =]"seat: <role> \(<agent>\)"
 crew/skills/orchestrate/references/layers/herdr.md	herdr tab rename.*"<seat label>"|"<seat label>" --no-focus
 crew/skills/orchestrate/references/briefs.md	--title[ =]"<title>" --body-file
 ABSENCE
 
-# Check the tail of each named Bash recipe and reject the old inline slot
-# anywhere inside it, even if the file redirection is also present.
+# The tail pins the file/stdin transport. For the Codex and Devin recipes,
+# the preceding command lines may only contain known option fragments; do not
+# execute the fence or try to parse arbitrary shell quoting.
 prompt_recipe() { # file, command anchor, complete last line
-  COMMAND="$2" PROMPT_LINE="$3" awk '
+  local options=''
+  case "$2" in
+    'codex exec --json') options='--output-schema "\$schema"|--output-last-message "<tmpdir>/codex-audit-<id>[.]json"|--ignore-user-config|--ignore-rules|--skip-git-repo-check' ;;
+    '  devin -p') options='--permission-mode auto|--respect-workspace-trust false' ;;
+  esac
+  COMMAND="$2" PROMPT_LINE="$3" OPTIONS="$options" awk '
+    function option_line(line) {
+      return sub(/\\$/, "", line) && line ~ option_pattern
+    }
+    BEGIN {
+      command = ENVIRON["COMMAND"]
+      options = ENVIRON["OPTIONS"]
+      option_pattern = "^([[:blank:]]+(" options "))*[[:blank:]]*$"
+    }
     $0 == "```bash" { fenced = 1; active = inline = 0; next }
     fenced && $0 == "```" {
       if (active && !inline && last == ENVIRON["PROMPT_LINE"]) good++
       fenced = 0; next
     }
-    fenced && index($0, ENVIRON["COMMAND"]) == 1 { hits++; active = 1 }
-    fenced && index($0, "<prompt>") { inline = 1 }
-    fenced { last = $0 }
+    fenced {
+      if (active && options != "" && !option_line(args)) inline = 1
+      args = last = $0
+      if (index($0, command) == 1) { hits++; active = 1; args = substr($0, length(command) + 1) }
+      if (index($0, "<prompt>")) inline = 1
+    }
     END { exit !(hits == 1 && good == 1) }
   ' "$1"
 }
@@ -111,16 +136,30 @@ claude --print	  < "$prompt_file"
 PROMPTS
 
 for row in \
-  '0|```bash,codex exec,  - < "$prompt_file",```' \
-  '1|```text,codex exec,  - < "$prompt_file",```' \
-  '1|```bash,other exec,  - < "$prompt_file",```' \
-  '1|```bash,codex exec "<prompt>",  - < "$prompt_file",```' \
-  '1|```bash,codex exec,  - < "$prompt_file" "<prompt>",```' \
-  '1|```bash,codex exec,  - < "$prompt_file",```,```bash,codex exec,  - < "$prompt_file",```'; do
+  '0|```bash,codex exec --json \,  - < "$prompt_file",```' \
+  '1|```text,codex exec --json \,  - < "$prompt_file",```' \
+  '1|```bash,other exec \,  - < "$prompt_file",```' \
+  '1|```bash,codex exec --json "<prompt>" \,  - < "$prompt_file",```' \
+  '1|```bash,codex exec --json \,  - < "$prompt_file" "<prompt>",```' \
+  '1|```bash,codex exec --json \,  - < "$prompt_file",```,```bash,codex exec --json \,  - < "$prompt_file",```'; do
   IFS='|' read -r expected fixture <<< "$row"
-  printf '%s\n' "${fixture//,/$'\n'}" | prompt_recipe /dev/stdin 'codex exec' '  - < "$prompt_file"'
+  printf '%s\n' "${fixture//,/$'\n'}" | prompt_recipe /dev/stdin 'codex exec --json' '  - < "$prompt_file"'
   t_assert_eq "$expected" "$?" "prompt recipe control: $fixture"
 done
+
+# These controls keep the expected file/stdin tail in place. Only the
+# separate positional word should invalidate the invocation.
+while IFS='|' read -r expected cmd middle tail; do
+  printf '%s\n' '```bash' "$cmd \\" "$middle" "$tail" '```' | prompt_recipe /dev/stdin "$cmd" "$tail"
+  t_assert_eq "$expected" "$?" "prompt recipe positional control: $cmd / $middle"
+done <<'POSITIONALS'
+0|codex exec --json|  --skip-git-repo-check \|  - < "$prompt_file"
+1|codex exec --json|  --skip-git-repo-check "$(cat "$prompt_file")" \|  - < "$prompt_file"
+1|codex exec --json|  --skip-git-repo-check unexpected \|  - < "$prompt_file"
+0|  devin -p|    --respect-workspace-trust false \|    ${OSSIFY_ADVERSARY_MODEL:+--model "$OSSIFY_ADVERSARY_MODEL"} --prompt-file "$prompt_file" </dev/null )
+1|  devin -p|    -- "$(cat "$prompt_file")" \|    ${OSSIFY_ADVERSARY_MODEL:+--model "$OSSIFY_ADVERSARY_MODEL"} --prompt-file "$prompt_file" </dev/null )
+1|  devin -p|    --respect-workspace-trust false 'unexpected prompt' \|    ${OSSIFY_ADVERSARY_MODEL:+--model "$OSSIFY_ADVERSARY_MODEL"} --prompt-file "$prompt_file" </dev/null )
+POSITIONALS
 
 # Pin the no-id directive as prose before the Bash fence that binds the id.
 while IFS=$'\t' read -r file bind instruction; do

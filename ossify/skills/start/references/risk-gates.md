@@ -71,13 +71,13 @@ phrase that matches nothing real, leaving the gate silently blind.
 Worked example:
 
 ```bash
-oss risk_gate_add "live-order-execution" \
-  "src/exec/**,src/broker/**" \
-  "paper env,human confirm,kill switch,audit trail: record symbol\, side\, qty and outcome per order,progressive exposure"
+oss risk_gate_add 'live-order-execution' \
+  'src/exec/**,src/broker/**' \
+  'paper env,human confirm,kill switch,audit trail: record symbol\, side\, qty and outcome per order,progressive exposure'
 
-oss risk_gate_add "user-data-deletion" \
-  "src/admin/purge.rs" \
-  "paper env,human confirm,audit trail,progressive exposure"
+oss risk_gate_add 'user-data-deletion' \
+  'src/admin/purge.rs' \
+  'paper env,human confirm,audit trail,progressive exposure'
 ```
 
 Touch surfaces use the same `case`-glob semantics as bones — see
