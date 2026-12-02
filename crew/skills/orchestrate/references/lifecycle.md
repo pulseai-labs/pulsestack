@@ -57,8 +57,8 @@ Every command's syntax comes from the layer's guide.
    the child templates it will construct, verbatim as `briefs.md`'s
    dispatch matrix lists them for a work-PR session: steps 8-12 are that session's loop,
    and you relay the merge word to it rather than merging yourself — except that a
-   `handed off: one-way <OID>` return makes you the merge holder, merging it by step 12's
-   one-way rule pinned to that OID, with no word relayed back. Once every returned
+   `handed off: one-way <OID>` return makes you the merge holder. Require exactly 40 lowercase hex characters (`[0-9a-f]`) in a returned OID before using it; on failure, stop and ask the seat for the full head SHA (`git rev-parse HEAD`).
+   Merge by step 12's one-way rule pinned to that OID, with no word relayed back. Once every returned
    PR has merged, dispatch the record pass — a second close, marked `coordinator` before
    its command (the layer's `Seat marking`) — and only then tear down:
    **step 12's worker release and branch deletion wait for that pass** — the work-PR
@@ -135,9 +135,9 @@ Every command's syntax comes from the layer's guide.
 6. **Implementer finishes.** Its report file carries the completion body its
    brief defined — the commit SHAs and file count, each test command's pass and
    fail counts with the full output, the PR it opened with
-   its head SHA, and any open ids. `<owner/repo>` is the repository the call targets, read from its own checkout: `gh repo view "$(git -C "<repo-root>" remote get-url origin)" --json nameWithOwner -q .nameWithOwner`. `<repo-root>` is that repository's checkout, not the directory you are in: a PR lives in the canonical even when you run from the AI workspace. Never build the name from a folder name: an AI workspace's folder and its GitHub repo often differ. Check the PR with one
-   `gh pr view <number> --repo <owner/repo>` and read CI from
-   `commits/<sha>/check-runs` plus the commit statuses when the repo's CI reports
+   its head SHA, and any open ids. `<owner/repo>` is the repository the call targets, read from its own checkout: `gh repo view "$(git -C '<repo-root>' remote get-url origin)" --json nameWithOwner -q .nameWithOwner`. `<repo-root>` is that repository's checkout, not the directory you are in: a PR lives in the canonical even when you run from the AI workspace. Never build the name from a folder name: an AI workspace's folder and its GitHub repo often differ. Take the number from the report, stripping a leading `#`, and stop if it is empty or contains anything but digits. Check the PR with one
+   `gh pr view '<number>' --repo <owner/repo>`. Before using the head SHA from the report, require exactly 40 lowercase hex characters (`[0-9a-f]`); on failure, stop and ask the seat for the full head SHA (`git rev-parse HEAD`). Read CI from
+   `'commits/<checked-sha>/check-runs'` plus the commit statuses when the repo's CI reports
    through the Status API instead of Checks, never the status rollup, both fetched
    against `--repo <owner/repo>`. These reads are the floor's PR-gate probes — identity
    and state from the first, CI for the named SHA from the rest — and anything beyond
@@ -151,12 +151,13 @@ Every command's syntax comes from the layer's guide.
    On a fail, attach a fix task to the retained implementer by sending it the
    fast-implementer brief with the verifier's claims for a TASK (`briefs.md`;
    the layer file says how), wait for its report file
-   naming the new head SHA, read that SHA's check-runs, then re-check on the retained
+   naming the new head SHA. Require exactly 40 lowercase hex characters (`[0-9a-f]`) in the fix report's new head SHA; on failure, stop and ask the seat for the full head SHA (`git rev-parse HEAD`).
+   Read that SHA's check-runs using step 6's single-quoted endpoint, then re-check on the retained
    verifier — its brief sent again, every slot refilled (`briefs.md`); a second fail on the
    same item goes to the operator. The verifier is released only at pass or escalation.
    A calibration fixture — a seeded defect the verifier must report `fail` — is the top's
    own worktree mutation, never a worker's task and never on the PR branch: a detached
-   worktree at the item head, seeded only by `git checkout <base> -- <path>` on a path the
+   worktree at the item head, seeded only by `git checkout <base> -- '<path>'` on a path the
    implementer's report names, re-checked without saying what was seeded, then removed.
    Its `fail` is the expected answer, never counted toward a second fail; the item passes
    only on a re-check of its real head after it.
@@ -234,13 +235,14 @@ Every command's syntax comes from the layer's guide.
     body with `Door: one-way` or no `Door:` line — follows merge-bar's
     `skills/working-a-pr/references/one-way-door.md` under either word, `standing` included: its
     reads and its clean install are a verifier dispatch, and the merge below is pinned to that OID.
+    Before the one-way reads, check a returned OID as in step 1b.
     With `operator`, the ask says that this run's brief or the operator set an operator merge gate:
     ask for the merge word naming that SHA. Under either word, a dispatch whose
     merge executor is the operator (`MERGE_EXECUTOR=operator`) still goes to the operator: tell them the word and the
     SHA, and they land it.
     Merge only on that word, as a merge commit, never a squash, bound to that
     SHA: re-fetch the same full gate set for that SHA once more, then
-    `gh pr merge <number> --repo <owner/repo> --merge --match-head-commit <sha>` —
+    `gh pr merge '<number>' --repo <owner/repo> --merge --match-head-commit '<checked-sha>'` —
     the orchestrator often sits outside the PR's repository, so every
     read and the merge name the repo. The read and merge are two
     operations — a signal can still land between them: the ruleset

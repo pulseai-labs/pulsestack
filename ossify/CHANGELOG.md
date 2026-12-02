@@ -9,6 +9,10 @@ The 1.24.0 entry's parenthesis about adopt and a marked stub, added in 1.35.0, s
 Some versions have no entry. The GitHub releases tagged `ossify-v*` carry notes for the versions
 they cover.
 
+## 1.45.14
+
+Since 1.45.14 (#1275), `handoff-resume` passes handoff paths and tracker references as literal shell arguments. `plan-spine` quotes cited paths, signatures, debt-ledger paths, intake feature wording, admitted spine names and verbatim adoption seeds. These path checks expand a leading `~` before quoting. Retiring a tech-debt ledger line checks each file the entry names; a glob or brace entry is never retired by the lookup: it is kept and the operator asked. The shared intake and ledger reference states its own quoting rule, so release planning and `/ossify:patch` follow it too. `close` quotes the patch repository key, operator wording, veto reasons, due and expiry releases, the declared demo escape clause, and the audit file path and touch CSV repair operand. It checks recorded audit SHAs and intake issue numbers before use. The bundled `work-pr` checks URL repositories against `gh`'s base repository in the target checkout and requires the checked PR number in later commands.
+
 ## 1.45.13
 
 Since 1.45.13 (#1271), `patch`, the bundled `work-pr` loop and `wayfinder` check numeric selectors before lookup. Patch checks all numbers before looking up any issue, and patch and work-pr refuse issue or PR URLs outside the target repository. Repository paths, patch PR titles, map names and URLs, handoff collision checks, and the updated release and start templates pass open text as literal shell arguments. Challenge sends the prompt to Codex and Claude on stdin or to Devin through `--prompt-file`, then removes the private scratch prompt file.

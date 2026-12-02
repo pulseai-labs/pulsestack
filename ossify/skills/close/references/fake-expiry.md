@@ -177,7 +177,7 @@ that is strong evidence the fake needs replacing rather than renewing.
 
 ```bash
 oss fake_status "<boundary>" replaced "<what landed, and where>"
-oss fake_status "<boundary>" renewed  "<why it is still needed>" "<new-expiry-release>"
+oss fake_status "<boundary>" renewed  '<why it is still needed>' '<new-expiry-release>'
 ```
 
 **Replace** — the real boundary landed. The fake entry is never deleted, the same

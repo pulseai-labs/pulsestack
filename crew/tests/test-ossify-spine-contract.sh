@@ -1786,7 +1786,7 @@ pin "$GENERIC_BRIEFS_MD" 'a revert that changes no file is `cannot determine`, n
 # 0.8.1 (#953): a calibration fixture has an owner and a place.
 pin "$LIFECYCLE_MD" 'is the top'"'"'s own worktree mutation, never a worker'"'"'s task and never on the PR branch' \
   "a calibration fixture is the top's, never a worker's, never on the PR branch" flat
-pin "$LIFECYCLE_MD" 'seeded only by `git checkout <base> -- <path>` on a path the implementer'"'"'s report names' \
+pin "$LIFECYCLE_MD" 'seeded only by `git checkout <base> -- '"'"'<path>'"'"'` on a path the implementer'"'"'s report names' \
   "a calibration fixture is seeded only by a base checkout of a reported path" flat
 pin "$SKILL_MD" 'worktree (a calibration fixture'"'"'s included, `lifecycle.md` step 7)' \
   "the delegation floor admits the calibration fixture's worktree" flat

@@ -111,7 +111,7 @@ PING_SEND=<the layer's Send, filled by the dispatcher: how one line reaches a pa
 PING: after every report rename — plan, question, escalation, late finding, final report — one send, no `--wait`, no retry, and only when NOTIFY_RUN is not `none`: read `jq -r '"\(.run.orchestrator.pane) \(.run.orchestrator.machine)"' <NOTIFY_RUN>` at that moment — one line, the pane then the machine; only when that machine equals NOTIFY_MACHINE, `<PING_SEND> '[crew report coordinator] <task id> <kind> <path>'`, one single-quoted literal argument (a single quote in it is written `'\''`; `$` and backticks stay literal). A failed read or another machine skips the send. The report file is the contract; a failed send is left as it is. A skipped or failed send is never an answer: after a plan or a question, wait at that gate as if it had been delivered (#810).
 RUN_JSON=<abs path of the run.json you write and own — never the top's>
 MECHANICS=<the directory this session read the orchestrate skill's SKILL.md from>/references/layers/<layer>.md
-PR_REPO=<owner/repo>, which the dispatcher fills by `gh repo view "$(git -C "<the PR repository's checkout>" remote get-url origin)" --json nameWithOwner -q .nameWithOwner`, never from a folder name
+PR_REPO=<owner/repo>, which the dispatcher fills by `gh repo view "$(git -C '<repo-root>' remote get-url origin)" --json nameWithOwner -q .nameWithOwner`, with <repo-root> the PR repository's checkout, never deriving the repo name from a folder name
 PR_NUMBER=<number>
 REPO_ROOT=<abs path of this seat's worktree>
 WORKPR_COMMAND=<the command this seat was launched with, from its machine entry> — a record of your own launch: you are already that seat, never run it
@@ -226,7 +226,7 @@ whether the delegated review ran, its reviewed head, its clean/findings state an
 summary, the fix rounds run, and the durable ledger/comment references — the next
 fresh work-PR dispatch receives it as PRIOR_REVIEW in a fresh brief, the review
 state reused. All three settle this dispatch; on the open shape the top does not advance to the record
-pass — a later merge is a new work-PR dispatch, not a resumption of this one. Then:
+pass — a later merge is a new work-PR dispatch, not a resumption of this one. Use the full 40-character head SHA in either unmerged outcome. Then:
 Changed / Evidence / Open / Files as ids, SHAs, counts and a report path.
 
 MOLT: if molt warns you, send one ping, `<PING_SEND> '[crew molt coordinator] <pct> <task id>'` (read as PING says; never when NOTIFY_RUN is `none`), and return `open:` at the next fix-round boundary, or, with no fix round in hand, return `open:` at once; molt never clears this session. If molt's handoff command arrives mid-round, still finish the round: a round molt's block cuts short is relayed to the operator by your parent. End the reply that writes `open:` with `MOLT-HANDOFF: <REPORT_PATH>`. A wake or message after that write is added to your report verbatim, never acted on.

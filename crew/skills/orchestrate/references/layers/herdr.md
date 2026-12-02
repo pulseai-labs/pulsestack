@@ -24,20 +24,20 @@ whether a pane still exists, the stand-down read (`lifecycle.md`). This server's
 
 ## Run workspace
 
-`herdr workspace create --cwd <a path that already exists> --label 'run: <objective>'
+`herdr workspace create --cwd '<a path that already exists>' --label 'run: <objective>'
 --no-focus` — the first seat's tree, or a neutral path when that seat's worktree is still to
 be created (Seat worktree; a nonexistent `--cwd` fails the launch). Its tab and shell pane
 (`.result.tab`, `.result.root_pane`) are the first seat's when that path is its tree:
 `herdr tab rename <tab> '<seat label>'`, not a second tab beside an empty one; a
 seat on another machine needs its own, `--machine <label>` — ids are server-scoped.
 `herdr workspace list` shows what a run still holds, and Teardown reads the same list to
-confirm what closed.
+confirm what closed. Expand a leading `~` to the home directory in `--cwd` and `--path` slots here and under Seat worktree. Fill each `--cwd` path, `--path` path, `--label` text and tab rename label as one single-quoted word with each `'` written `'\''`.
 
 ## Seat worktree
 
-**One tab per further seat.** `herdr tab create --workspace <id> --cwd <the seat's tree> --label
+**One tab per further seat.** `herdr tab create --workspace <id> --cwd '<the seat'\''s tree>' --label
 '<seat label>' --no-focus`; its pane is `.result.root_pane`. A seat that needs a new worktree uses
-`herdr worktree create` — `--cwd <the source repo> --path <the new tree> --branch <b>
+`herdr worktree create` — `--cwd '<the source repo>' --path '<the new tree>' --branch <b>
 --base <base-branch> --label '<seat label>' --no-focus` — in place of this step, never the workspace
 step: it opens **two** workspaces, the worktree's own and the **source repository's** checkout
 (`is_linked_worktree: false`). Its `--label` names the worktree's **workspace**, so the seat's tab

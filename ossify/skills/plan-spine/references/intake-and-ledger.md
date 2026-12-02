@@ -6,6 +6,8 @@ paths. One procedure, three callers. The issue tracker is the queue, and the
 ledger is a file in the AI workspace. The one state write is the feature-map
 entry a release-level pull-in adds, which carries the request's issue number.
 
+Fill each single-quoted slot in this file (a feature name or value, the ledger path, a ledger entry's `ls-files` path) as one single-quoted word, with each `'` written `'\''`; for a path, expand a leading `~` to the home directory first. This holds for every skill that runs any section of this file, release planning and `/ossify:patch` included.
+
 ---
 
 ## 1. The intake queue
@@ -62,7 +64,7 @@ For each other open request, record exactly one disposition:
 - **pulled in** — into this spine, as a named work item or an AC, only while the
   spine's first round has not started (SKILL.md §2). At release planning,
   pulled in means onto the feature map, with the request's issue number:
-  `oss feature_add "<name>" "<value>" "<bone|flesh>" intake <issue-number>`.
+  `oss feature_add '<name>' '<value>' "<bone|flesh>" intake <issue-number>`.
 - **deferred** — with the reason, and what would admit it later.
 - **routed to `/ossify:patch`** — a defect in shipped behaviour, or a small
   request the requester cannot fake (`plan-spine/references/fake-ledger-discipline.md` §1).
@@ -103,7 +105,7 @@ directory whose `.workspace/pairing.json` names this repo as canonical, commonly
 PR-reference forms are `working-a-pr` §5's.
 
 ```bash
-grep -n -E '^- \[(KL|TD)\] ' "<memory-bank>/tech-debt.md"
+grep -n -E '^- \[(KL|TD)\] ' '<memory-bank>/tech-debt.md'
 ```
 
 The **surface** is what is being planned. At plan-spine pre-flight, it is the
@@ -121,8 +123,9 @@ For each overlapping line, record exactly one disposition:
 - **still accepted** — with the reason. Say whether its `revisit when` trigger
   has fired; a fired trigger is the reason to pull it in, so accepting it anyway
   needs its own reason.
-- **retired** — the code it names is gone. Only an unsuffixed line or one naming the planned repo (`PR #N` for the workspace's canonical, otherwise `PR <owner>/<repo>#N`) can be retired. Show the evidence
-  (`git -C "<repo>" ls-files <path>` prints nothing, and the commit that removed
+- **retired** — the code it names is gone. Only an unsuffixed line or one naming the planned repo (`PR #N` for the workspace's canonical, otherwise `PR <owner>/<repo>#N`) can be retired.
+  Retirement is checked file by file: name each file the entry covers, and run the check below on each. An entry that is a pattern rather than named files (a glob or a brace list) is never retired here: keep the line and ask the operator. Show the evidence
+  (`git -C "<repo>" ls-files -- '<path>'` prints nothing, and the commit that removed
   it), delete the line from `tech-debt.md`, and note the retirement in `SPINE.md` — for a
   patch, which has no `SPINE.md` and never writes another spine's, in the PR's Evidence.
   This is the only write this section makes, and it is in the AI workspace.

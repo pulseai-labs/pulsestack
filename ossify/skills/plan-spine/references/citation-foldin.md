@@ -34,11 +34,12 @@ Two kinds, and only the first is a command:
 _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on Claude Code, Codex and OMP, so `oss` resolves in every Bash call; a variable set in one call is gone in the next._
 
 **Mechanical** — the path exists, the ADR id exists, the quoted signature matches:
+Expand a leading `~` to the home directory before filling a citation path slot in either check.
 
 ```bash
 oss get '[.bones[].adr]'                                  # the ADR ids that exist
-test -f src/app/orders.rs                                 # the path exists
-grep -n 'fn submit_order' src/app/orders.rs || true       # the signature is still there
+test -f 'src/app/orders.rs'                               # the path exists
+grep -n -- 'fn submit_order' 'src/app/orders.rs' || true  # the signature is still there
 ```
 
 Guard the grep with `|| true` — a no-match must report a citation miss, not abort

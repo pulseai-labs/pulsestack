@@ -100,7 +100,7 @@ Mint each remaining candidate that binds under F5 (§6) `active`, since it tests
 surface that already ships:
 
 ```bash
-oss ledger_add_auto "$spine" "[adoption-seed] <the candidate, verbatim>" "<its command>" "<its expected>" active
+oss ledger_add_auto "$spine" '[adoption-seed] <the candidate, verbatim>' '<its command>' '<its expected>' active
 ```
 
 For a candidate that cannot state a runnable command and expected, this spine
@@ -280,7 +280,7 @@ name marker and the reason string are the only durable carriers of this fact —
 `internal-enabler` with exit 2, so an admitted enabler is stored under its
 structural class). A spine that looks internal *here* but carries neither marker
 nor admission reason is a planning miss: surface it, do not quietly re-label it.
-Once the operator confirms the admission, `oss spine_rename "$spine" "[internal] <name>"`
+Once the operator confirms the admission, `oss spine_rename "$spine" '[internal] <name>'`
 adds the marker (name only, since 1.22.0).
 
 **Judgment 2 — is it admitted?** Admitted **only if** it names:

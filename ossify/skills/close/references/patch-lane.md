@@ -137,7 +137,7 @@ repo the patch actually targets:**
 # SAME key to patch_add below (§5b). There is no state field naming a patch's
 # repo ahead of time - a patch is not a work item, so nothing records one for
 # you to read back.
-repo_key="<the repo this patch targets>"
+repo_key='<the repo this patch targets>'
 repo_root="$(oss repo_root "$repo_key")" \
   || { echo "halt: '$repo_key' is not a declared repo"; exit 1; }
 # The project's integration branch. There is no state field for it in v0.2, so

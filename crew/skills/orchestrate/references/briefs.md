@@ -75,7 +75,7 @@ filled into its brief by the coordinator, and `ossify-briefs.md` does not restat
 
 ## Planned implementer
 
-`<owner/repo>` is the repository the call targets, read from its own checkout: `gh repo view "$(git -C "<repo-root>" remote get-url origin)" --json nameWithOwner -q .nameWithOwner`. `<repo-root>` is that repository's checkout, not the directory you are in: a PR lives in the canonical even when you run from the AI workspace. Never build the name from a folder name: an AI workspace's folder and its GitHub repo often differ.
+`<owner/repo>` is the repository the call targets, read from its own checkout: `gh repo view "$(git -C '<repo-root>' remote get-url origin)" --json nameWithOwner -q .nameWithOwner`. `<repo-root>` is that repository's checkout, not the directory you are in: a PR lives in the canonical even when you run from the AI workspace. Never build the name from a folder name: an AI workspace's folder and its GitHub repo often differ.
 
 ```text
 PROHIBITIONS: every seat-mods denial and narrower task limit wins. Design/spec/release gates, product choices, credential values and Molt handoff remain operator-owned; a worker's implementation plan is the top's to approve, and the merge follows run.merge_word. No delete, branch-delete, force-push, no-verify, AI-trailer or guarded-merge exception is granted.
@@ -111,7 +111,7 @@ writing each `'` in the title as `'\''`.
 Then write your report file with this body:
   Changed: <commit SHAs and the count of files touched>
   Evidence: <each test command with its pass and fail counts; full output in the report>
-  PR: <number and head SHA>
+  PR: <number and full 40-character head SHA>
   Open: <issue or finding ids, one per line>
   Files: <paths touched, plus any separate file holding longer narrative>
 
@@ -152,7 +152,7 @@ from commands you ran (where it is `none`: what changed and the test commands wi
 results) — and open the PR from the worktree with `gh pr create --repo <owner/repo> --base
 <base-branch> --head <branch> --title '<title>' --body-file <that file>`, writing each `'` in the title as `'\''` | push to
 the existing PR>. Then write your report file with this body:
-  Changed / Evidence / PR / Open / Files as ids, SHAs, counts and a report path.
+  Changed / Evidence / PR / Open / Files as ids, SHAs, counts and a report path. For PR, give the number and full 40-character head SHA.
 
 MOLT: if molt warns you, send one ping, `<PING_SEND> '[crew molt implementer] <pct> <task id>'` (read as PING says; never when NOTIFY_RUN is `none`), finish this unit and start nothing new. Only on molt's handoff command mid-unit: write your handoff by hand to `<REPORT_PATH>.molt.md` — the one file besides your report your NEVER line lets you write; never with `/ossify:handoff`, never in a repository, never committed — write `handoff: <that path>` as your report, ping as PING says, end that reply with `MOLT-HANDOFF: <that path>`, and stop. A wake or message after that is added to the handoff verbatim, never acted on.
 NEVER: merge, delete a branch, force-push, edit files outside the worktree, or run any
@@ -186,7 +186,7 @@ Let the review finish, then write your report file carrying, in this order:
 then, in either case:
   Reviewed head: <sha>
   Summary: <two sentences>
-The head line is not optional on a clean review: nothing ties a verdict to a SHA
+The head line must use the full 40-character SHA. It is not optional on a clean review: nothing ties a verdict to a SHA
 without it. When REVIEW_INVOCATION is `/merge-bar:review-pr`, your report file is instead
 that command's report, whole, in merge-bar's `skills/reviewing-a-pr/references/report.md`
 shape; its `Head:` line is the reviewed head.
@@ -295,7 +295,7 @@ report file and wait, resolving it only once the orchestrator's answer arrives.
 
 DONE: commit with a message written to a file under SCRATCH_DIR and `git commit -F`; push to the PR's
 branch. Then write your report file with this body:
-  Changed / Evidence / PR / Open / Files as ids, SHAs, counts and a report path.
+  Changed / Evidence / PR / Open / Files as ids, SHAs, counts and a report path. For PR, give the number and full 40-character new head SHA.
 
 MOLT: if molt warns you, send one ping, `<PING_SEND> '[crew molt implementer] <pct> <task id>'` (read as PING says; never when NOTIFY_RUN is `none`), finish this unit and start nothing new. Only on molt's handoff command mid-unit: write your handoff by hand to `<REPORT_PATH>.molt.md` — the one file besides your report your NEVER line lets you write; never with `/ossify:handoff`, never in a repository, never committed — write `handoff: <that path>` as your report, ping as PING says, end that reply with `MOLT-HANDOFF: <that path>`, and stop. A wake or message after that is added to the handoff verbatim, never acted on.
 NEVER: merge, delete a branch, force-push, edit files outside the worktree, or run any

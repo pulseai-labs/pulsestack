@@ -310,7 +310,7 @@ is how a sibling's regression gets a passing report. Report the count and move o
 **A `user:` line the operator cannot walk now is deferred, not skipped.**
 
 ```bash
-oss ledger_defer "<line>" "$spine_id" "<the operator's words, quoted>" "<release it is due at>"
+oss ledger_defer "<line>" "$spine_id" '<the operator'\''s words, quoted>' '<release it is due at>'
 ```
 
 The reason is **the operator's own words**, and a session never supplies them: a
@@ -327,7 +327,7 @@ the operator's words.
 `SPINE.md` declared the time-box escape at plan time:
 
 ```bash
-oss ledger_escape "<line>" "$spine_id" "<escape clause quoted from SPINE.md>" "<the operator's ruling, quoted>"
+oss ledger_escape "<line>" "$spine_id" '<escape clause quoted from SPINE.md>' '<the operator'\''s ruling, quoted>'
 ```
 
 The clause is quoted from that declaration — recorded at plan time in `SPINE.md`'s

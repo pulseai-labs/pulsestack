@@ -2190,7 +2190,7 @@ pin "$_DA" 'A seed line never counts toward this spine'"'"'s F1, F3 or F6' \
   "demo-authoring.md: seed lines are excluded from the minting spine's floors (#293)"
 pin "$_DA" 'records it under its `SPINE.md` demo contribution as unmintable, with the reason' \
   "demo-authoring.md: an unmintable seed candidate goes to SPINE.md, not RELEASE.md (#293)"
-pin "$_DA" '"[adoption-seed] <the candidate, verbatim>"' \
+pin "$_DA" '[adoption-seed] <the candidate, verbatim>' \
   "demo-authoring.md: seed lines carry the [adoption-seed] text prefix (#293)"
 pin "$_DA" 'F1 counts neither `[community-edition]` nor `[adoption-seed]` lines' \
   "demo-authoring.md §2: the read-out's F1 count excludes standing lines (#293)"
@@ -2210,7 +2210,7 @@ pin "$SKILLS/adopt/SKILL.md" 'Record what the pass did as the adoption record'"'
 
 # #631 (1.23.0): the feature entry carries its intake issue, so spine planning
 # reads the request from the entry; a release-level pull-in records the issue.
-pin "$SKILLS/plan-spine/references/intake-and-ledger.md" '`oss feature_add "<name>" "<value>" "<bone|flesh>" intake <issue-number>`' \
+pin "$SKILLS/plan-spine/references/intake-and-ledger.md" '`oss feature_add '"'"'<name>'"'"' '"'"'<value>'"'"' "<bone|flesh>" intake <issue-number>`' \
   "a release-level pull-in records the request's issue on the feature entry (#631)"
 pin "$SKILLS/plan-spine/references/intake-and-ledger.md" 'never by matching titles' \
   "spine planning reads the request from the feature entry's issue (#631)"

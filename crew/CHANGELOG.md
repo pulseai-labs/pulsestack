@@ -2,6 +2,10 @@
 
 All notable changes to the `crew` plugin.
 
+## 0.13.11
+
+**Crew passes repository checkout paths as literal shell arguments (#1275).** The implementer and work-PR briefs, lifecycle and herdr launch commands quote checkout paths. The lifecycle checks the reported PR number and requires a full 40-character lowercase hexadecimal head SHA in initial, fix and one-way handoff reports. It passes the reported calibration path as one literal operand.
+
 ## 0.13.10
 
 **Crew passes seat labels, terminal titles and implementer PR titles as literal shell arguments (#1271).** The herdr and Orca layer recipes and both implementer briefs use single-quoted words, with embedded apostrophes escaped.
