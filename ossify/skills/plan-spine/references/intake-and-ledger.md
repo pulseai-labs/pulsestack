@@ -101,7 +101,7 @@ project. Outside one, use the paired workspace next to the repo — a sibling
 directory whose `.workspace/pairing.json` names this repo as canonical, commonly
 `<repo>-ai`. Resolve the bank as `close/references/harvest.md`, "Where the bank is", says; the line shapes and
 PR-reference forms are `working-a-pr` §5's.
-Expand a leading `~` to the home directory before filling the ledger path below or a ledger entry's `ls-files` path slot.
+Fill each single-quoted slot in this file (the ledger path, a ledger entry's `ls-files` path, a feature name or value) as one single-quoted word, with each `'` written `'\''`; for a path, expand a leading `~` to the home directory first. This holds for every skill that runs this file, `/ossify:patch` included.
 
 ```bash
 grep -n -E '^- \[(KL|TD)\] ' '<memory-bank>/tech-debt.md'
@@ -123,7 +123,7 @@ For each overlapping line, record exactly one disposition:
   has fired; a fired trigger is the reason to pull it in, so accepting it anyway
   needs its own reason.
 - **retired** — the code it names is gone. Only an unsuffixed line or one naming the planned repo (`PR #N` for the workspace's canonical, otherwise `PR <owner>/<repo>#N`) can be retired.
-  Never retire a line on empty `ls-files` output for a path containing `{`, `*`, `?` or `[`: expand the entry into explicit paths first, or keep the line and ask the operator. Show the evidence
+  `git ls-files` matches `*`, `?` and `[` itself but never expands `{…}`: never retire a line on empty output for a path containing `{`; expand the entry into explicit paths first and check each. Show the evidence
   (`git -C "<repo>" ls-files -- '<path>'` prints nothing, and the commit that removed
   it), delete the line from `tech-debt.md`, and note the retirement in `SPINE.md` — for a
   patch, which has no `SPINE.md` and never writes another spine's, in the PR's Evidence.
