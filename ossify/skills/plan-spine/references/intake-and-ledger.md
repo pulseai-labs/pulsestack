@@ -62,7 +62,7 @@ For each other open request, record exactly one disposition:
 - **pulled in** — into this spine, as a named work item or an AC, only while the
   spine's first round has not started (SKILL.md §2). At release planning,
   pulled in means onto the feature map, with the request's issue number:
-  `oss feature_add "<name>" "<value>" "<bone|flesh>" intake <issue-number>`.
+  `oss feature_add '<name>' '<value>' "<bone|flesh>" intake <issue-number>`.
 - **deferred** — with the reason, and what would admit it later.
 - **routed to `/ossify:patch`** — a defect in shipped behaviour, or a small
   request the requester cannot fake (`plan-spine/references/fake-ledger-discipline.md` §1).
@@ -122,7 +122,7 @@ For each overlapping line, record exactly one disposition:
   has fired; a fired trigger is the reason to pull it in, so accepting it anyway
   needs its own reason.
 - **retired** — the code it names is gone. Only an unsuffixed line or one naming the planned repo (`PR #N` for the workspace's canonical, otherwise `PR <owner>/<repo>#N`) can be retired. Show the evidence
-  (`git -C "<repo>" ls-files <path>` prints nothing, and the commit that removed
+  (`git -C "<repo>" ls-files -- '<path>'` prints nothing, and the commit that removed
   it), delete the line from `tech-debt.md`, and note the retirement in `SPINE.md` — for a
   patch, which has no `SPINE.md` and never writes another spine's, in the PR's Evidence.
   This is the only write this section makes, and it is in the AI workspace.

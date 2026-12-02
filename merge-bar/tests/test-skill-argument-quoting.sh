@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# #1275: inspect the closed set of shipped templates; never execute them.
+set -u
+HERE="$(cd "$(dirname "$0")" && pwd)"
+. "$HERE/_helpers.sh"
+
+work=skills/working-a-pr/SKILL.md
+bind="pr='<PR number>'"
+# Read the printf format verbatim, including its backslash.
+read -r guard <<'GUARD'
+case "$pr" in ''|*[!0123456789]*) printf 'work-pr: invalid PR number: %s\n' "$pr" >&2; exit 1 ;; esac
+GUARD
+preflight='## 1. Preflight — resolve the target, stop early, stop loudly'
+checked_first() {
+  BIND="$bind" GUARD="$guard" PREFLIGHT="$preflight" awk '
+    $0 == ENVIRON["PREFLIGHT"] { section = 1; next }
+    section && /^## / { exit }
+    section && $0 == "```bash" {
+      if ((getline) > 0 && $0 == ENVIRON["BIND"] &&
+          (getline) > 0 && $0 == ENVIRON["GUARD"]) good = 1
+      exit
+    }
+    END { exit !good }
+  ' "$1"
+}
+
+# Avoid set -e: every failed assertion must still reach the summary.
+expect() {
+  if [ "$1" -eq "$2" ]; then pass "$3"; else fail "$3" "wanted rc $1, got $2"; fi
+}
+checked_first "$HERE/../$work"
+expect 0 "$?" 'working-a-pr: first preflight fence starts with the literal PR binding and digit guard'
+# These fixtures are text, not commands.
+# shellcheck disable=SC2016
+git_line='origin="$(git -C "$repo_root" remote get-url origin)"'
+# shellcheck disable=SC2016
+gh_line='repo_url="$(gh repo view "$origin" --json url -q .url)"'
+for first in "$guard" "$git_line" "$gh_line"; do
+  expected=1
+  [ "$first" != "$guard" ] || expected=0
+  printf '%s\n' "$preflight" '```bash' "$bind" "$first" "$guard" '```' | checked_first /dev/stdin
+  expect "$expected" "$?" "preflight order control: $first"
+done
+
+literal_hit() {
+  NEEDLE="$2" awk 'index($0, ENVIRON["NEEDLE"]) { hit = 1 } END { exit !hit }' "$1"
+}
+while IFS=$'\t' read -r file label needle; do
+  literal_hit "$HERE/../$file" "$needle"
+  expect 0 "$?" "$label"
+  printf '%s\n' "$needle" | literal_hit /dev/stdin "$needle"
+  expect 0 "$?" "$label: match control"
+  printf '%s\n' 'unrelated text' | literal_hit /dev/stdin "$needle"
+  expect 1 "$?" "$label: no-match control"
+done <<'SITES'
+skills/working-a-pr/SKILL.md	working-a-pr: repo-root is one literal	repo_root='<repo-root directory>'
+skills/working-a-pr/SKILL.md	working-a-pr: origin lookup uses the bound path	git -C "$repo_root" remote get-url origin
+skills/working-a-pr/SKILL.md	working-a-pr: URL host and repo are checked	compare the supplied URL's host and repository with `repo_url` from `gh repo view --json url`
+skills/working-a-pr/SKILL.md	working-a-pr: require digits before repo resolution	Refuse an empty number or one containing anything but digits before resolving the repo or making any network call.
+skills/working-a-pr/SKILL.md	working-a-pr: strip the leading #	A leading `#` is not part of the number; strip it before filling the slot.
+skills/working-a-pr/SKILL.md	working-a-pr: pause a URL run before PR lookup	run the block only through `repo=` first and read the resolved `repo_url`.
+skills/working-a-pr/SKILL.md	working-a-pr: reuse only the checked number in later shells	Use only the checked number for every later PR command. In a fresh shell, bind `pr` to that checked number again and rebind the resolved repo and checkout when needed; never fill a later command with the original PR argument.
+skills/working-a-pr/SKILL.md	working-a-pr: scope mb via GH_REPO	Scope `mb` with `GH_REPO="$repo"`; its own `--repo` takes `OWNER/REPO` only.
+skills/working-a-pr/SKILL.md	working-a-pr: mismatched URL names the route	Refuse a mismatch and tell the operator to pass the checkout of the URL's repository as `--repo-root`
+skills/working-a-pr/SKILL.md	working-a-pr: only the checked number reaches lookup	gh pr view "$pr" --repo "$repo" --json state,isDraft
+skills/reviewing-a-pr/SKILL.md	reviewing-a-pr: strip # and check digits without widening the grant	Strip a leading `#` or take the number from the PR URL, then refuse an empty number or one containing anything but digits before any lookup.
+skills/reviewing-a-pr/SKILL.md	reviewing-a-pr: allowed lookup takes one literal PR number	gh pr view '<PR number>' --json body,headRefOid,baseRefName,files
+skills/reviewing-a-pr/SKILL.md	reviewing-a-pr: allowed URL lookup uses a literal repo selector	--repo '<host/owner/repo>'
+skills/reviewing-a-pr/SKILL.md	reviewing-a-pr: run is one literal mktemp operand	mktemp -d '<run>/axis.XXXXXX'
+skills/opening-a-pr/SKILL.md	opening-a-pr: fetch takes a literal base after --	git fetch origin -- '<base>'
+skills/opening-a-pr/SKILL.md	opening-a-pr: the revision range is one literal	git diff --stat 'origin/<base>...HEAD'
+skills/opening-a-pr/SKILL.md	opening-a-pr: PR creation takes a literal base	gh pr create --base '<base>'
+skills/opening-a-pr/SKILL.md	opening-a-pr: PR title is one literal	--title '<title>'
+SITES
+
+# Join continued lines and soft wraps before matching shell templates. Every
+# negative and silent control exercises the exact ERE used against its file.
+forbidden_hit() {
+  FORBIDDEN="$2" awk '
+    { line = line $0; if (sub(/\\$/, "", line)) next; line = line " " }
+    END { exit !(line ~ ENVIRON["FORBIDDEN"]) }
+  ' "$1"
+}
+while IFS=$'\t' read -r file pattern unsafe safe; do
+  forbidden_hit "$HERE/../$file" "$pattern"
+  expect 1 "$?" "$file: no unsafe $unsafe template"
+  printf '%s\n' "${unsafe//;/$'\n'}" | forbidden_hit /dev/stdin "$pattern"
+  expect 0 "$?" "absence control detects $unsafe"
+  printf '%s\n' "$safe" | forbidden_hit /dev/stdin "$pattern"
+  expect 1 "$?" "absence control ignores $safe"
+done <<'ABSENCE'
+skills/working-a-pr/SKILL.md	pr=("<PR number>"|<PR number>)	pr="<PR number>"	pr='<PR number>'
+skills/working-a-pr/SKILL.md	repo_root=("<repo-root directory>"|<repo-root directory>)	repo_root="<repo-root directory>"	repo_root='<repo-root directory>'
+skills/working-a-pr/SKILL.md	git -C[[:blank:]]+"?<(dir|repo-root|repo-root directory)>	git -C <dir>	git -C "$repo_root"
+skills/working-a-pr/SKILL.md	gh pr (view|edit|checkout|checks|merge)[[:blank:]]+["']?<(PR|PR number|PR URL)>	gh pr view <PR URL> --comments	gh pr view "$pr"
+skills/working-a-pr/SKILL.md	mb (checks|threads|blockers|wait)[[:blank:]]+["']?<(PR|PR number)>	mb wait <PR>	mb wait "$pr"
+skills/working-a-pr/SKILL.md	pulls/<(PR|PR number|PR URL)>/comments	repos/{owner}/{repo}/pulls/<PR>/comments	repos/{owner}/{repo}/pulls/$pr/comments
+skills/reviewing-a-pr/SKILL.md	gh pr view[[:blank:]]+"?<(PR|PR number|PR URL)>	gh pr view <PR>	gh pr view '<PR number>'
+skills/reviewing-a-pr/SKILL.md	gh pr view[[:blank:]]+'<(PR|PR URL)>'	gh pr view '<PR URL>'	gh pr view '<PR number>'
+skills/reviewing-a-pr/SKILL.md	--repo[ =]"?<host/owner/repo>	--repo "<host/owner/repo>"	--repo '<host/owner/repo>'
+skills/reviewing-a-pr/SKILL.md	mktemp -d[[:blank:]]+"?<run>/axis[.]XXXXXX	mktemp -d "<run>/axis.XXXXXX"	mktemp -d '<run>/axis.XXXXXX'
+skills/opening-a-pr/SKILL.md	git fetch origin[[:blank:]]+(--[[:blank:]]+)?"?<base>	git fetch origin <base>	git fetch origin -- '<base>'
+skills/opening-a-pr/SKILL.md	git fetch origin[[:blank:]]+'<base>'	git fetch origin '<base>'	git fetch origin -- '<base>'
+skills/opening-a-pr/SKILL.md	git diff --stat[[:blank:]]+"?origin/<base>[.][.][.]HEAD	git diff --stat origin/<base>...HEAD	git diff --stat 'origin/<base>...HEAD'
+skills/opening-a-pr/SKILL.md	gh pr create[[:blank:]]+--base[ =]"?<base>	gh pr create \;  --base "<base>"	gh pr create --base '<base>'
+skills/opening-a-pr/SKILL.md	--title[ =]"?<title>	--title "<title>"	--title '<title>'
+ABSENCE
+
+report

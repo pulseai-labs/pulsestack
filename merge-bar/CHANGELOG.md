@@ -2,6 +2,10 @@
 
 All notable changes to the `merge-bar` plugin.
 
+## 0.11.4
+
+**Merge-bar treats PR arguments as data (#1275).** `working-a-pr` checks the PR number before resolving the checkout or calling GitHub, and rejects URLs whose host or repository differs from the target. `reviewing-a-pr` checks the number before its single-quoted lookup without widening the command's tool grant. Supplied checkout paths, review scratch paths, base branches and PR titles are passed as literal shell arguments. The opener puts `--` before the fetched base so Git treats it as a refspec, not an option.
+
 ## 0.11.3
 
 **`review-pr` pre-approves only `gh pr view` (#1205).** The report-only command used to pre-approve every `git`, `gh` and `rg` command, so a verb that writes a file (`git log --output`), runs a program (`rg --pre`) or posts (`gh api -X POST`, `gh pr comment`) ran with no prompt. It now keeps `gh pr view`, which reads the PR (its one other effect, `--web`, opens a browser), and its file-reading, report-writing and agent tools. Every other shell command goes through Claude Code's normal permission checks.

@@ -128,7 +128,7 @@ D	skills/close/references/release-close.md	1	#710	the Step 4b deferral-gate bloc
 O	skills/close/references/release-close.md	git tag	tests/test-close.sh	the #339 release-tag block, round 2 (T1/T2/T8): per hosting repo via oss repo_root + the recovered base branch, remote resolved never assumed origin, annotated always, resumable only when an existing tag matches the base tip locally AND on the remote (R1-R3 in test-close.sh), and an EMPTY tag set halts rather than tagging nothing (F18/R8), with a route out that reopens the item's closed parent spine instead of re-tagging a repo whose work never landed
 I	skills/close/references/release-close.md	6	single-verb calls: demo_user_lines, ledger_retire, release goal read, feature_list, release_status, release_dir (the retro destination became a release_dir call - the verb is test-worktree.sh's)
 O	skills/close/references/patch-lane.md	touch_check	tests/test-close.sh	a patch touching a bone surface must escalate out of the patch lane
-D	skills/close/references/patch-lane.md	1	#138	the patch commit's branch placement block - CL-1 says the target branch is unspecified, so executing it needs the design decision first. #272/#310 Task 9 keyed the block to a `repo_key` (any declared repo, not only canonical); the underlying CL-1 gap is unchanged
+D	skills/close/references/patch-lane.md	1	#138	the patch commit's branch placement block - CL-1 says the target branch is unspecified, so executing it needs the design decision first. #272/#310 Task 9 keyed the block to a `repo_key` (any declared repo, not only canonical); the underlying CL-1 gap is unchanged. #1275 pins the operator-supplied key's quoting without executing the block.
 I	skills/close/references/patch-lane.md	1	single patch_add call with <placeholder> args
 O	skills/close/references/work-item-close.md	abbrev-ref	tests/test-close.sh	W1: the merge guard fires when the item's own repo (target_repo, not always canonical since #272/#310 Task 9) is parked on the wrong branch
 O	skills/close/references/work-item-close.md	verifier identity:	tests/test-close.sh	#951 D5: the before/after worktree fingerprint around the verifier dispatch - an unrestored staged edit, an edit to a partly-staged file and a stray file each halt
@@ -184,7 +184,7 @@ D	skills/plan-spine/references/demo-authoring.md	2	#138	the posture read that ga
 I	skills/plan-spine/references/demo-authoring.md	9	worked ledger_add_auto examples and single-verb reads (the two #293 seed-line blocks are one of each)
 I	skills/plan-spine/references/demo-amendments.md	3	single-verb calls: supersede, ledger read, quarantine
 I	skills/plan-spine/references/fake-ledger-discipline.md	3	single-verb calls: fake_add, fake_status, feature_add
-I	skills/plan-spine/references/citation-foldin.md	2	two ADR reads used to check citations by eye
+I	skills/plan-spine/references/citation-foldin.md	2	two ADR reads used to check citations by eye; #1275 pins the quoted path and signature in the worked example without executing it
 D	skills/plan-spine/references/intake-and-ledger.md	1	#138	the intake-queue listing (gh issue list --state open --limit 1000 --json labels, filtered by the from: label PREFIX because gh matches --label literally and a 'from:*' wildcard returns an empty list at rc 0) - its result branches the step (empty, truncated at the limit, or dispositioned one by one) and no suite executes it against a tracker
 I	skills/plan-spine/references/intake-and-ledger.md	1	a single grep over the AI workspace's tech-debt.md for [KL]/[TD] lines
 D	skills/patch/SKILL.md	2	#138	the patch-branch cut (fetch the default branch, THEN worktree add -b fix/<name>-<version> from origin/<default>, never switching a checkout a spine is parked on) and the post-merge tag (fetch, annotated tag on the merge commit, push the tag) - ordered git sequences where a skipped fetch cuts or tags from a stale ref; executed by no suite
@@ -217,11 +217,11 @@ H	skills/adopt/SKILL.md	3508802419-191
 H	skills/challenge/references/adversaries.md	3573028508-1355
 H	skills/close/SKILL.md	2158470761-488
 H	skills/close/references/code-review.md	16902604-1788
-H	skills/close/references/cumulative-demo.md	1386295077-7995
-H	skills/close/references/fake-expiry.md	3542365026-715
+H	skills/close/references/cumulative-demo.md	494197820-8001
+H	skills/close/references/fake-expiry.md	2481357341-715
 H	skills/close/references/harvest.md	373146049-692
 H	skills/close/references/impl-check.md	3364110005-836
-H	skills/close/references/patch-lane.md	3173812713-2590
+H	skills/close/references/patch-lane.md	2295936050-2590
 H	skills/close/references/release-close.md	143548614-14087
 H	skills/close/references/retrospective.md	3602587869-249
 H	skills/close/references/routing.md	3914993866-143
@@ -242,11 +242,11 @@ H	skills/plan-release/references/release-md-emission.md	3198314590-173
 H	skills/plan-release/references/rolling-wave.md	767614811-211
 H	skills/plan-release/references/spine-sequencing-dag.md	3469132072-141
 H	skills/plan-spine/SKILL.md	1035971245-2820
-H	skills/plan-spine/references/citation-foldin.md	3602525984-347
+H	skills/plan-spine/references/citation-foldin.md	2863778214-347
 H	skills/plan-spine/references/cross-repo.md	760526739-899
 H	skills/plan-spine/references/decomposition.md	904324617-642
 H	skills/plan-spine/references/demo-amendments.md	3004605912-329
-H	skills/plan-spine/references/demo-authoring.md	1720411663-1884
+H	skills/plan-spine/references/demo-authoring.md	1652815881-1884
 H	skills/plan-spine/references/fake-ledger-discipline.md	3569334562-372
 H	skills/plan-spine/references/intake-and-ledger.md	4213089783-268
 H	skills/patch/SKILL.md	1536026071-811

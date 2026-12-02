@@ -22,9 +22,11 @@ GitHub's; on any other forge skip them — take the base from the caller or
 `git ls-remote --symref origin HEAD`, the title from the base's recent history — and end
 at §5's printed title and body.
 
+Treat argument text as data: fill the base (including the whole revision range) and PR title as one single-quoted word each, with each `'` written `'\''`, never inside double quotes.
+
 1. **Read the diff.** The base is the branch the caller names, else the repository default
-   (`gh repo view --json defaultBranchRef`). Run `git fetch origin <base>` and
-   `git diff --stat origin/<base>...HEAD`, then read the changes themselves.
+   (`gh repo view --json defaultBranchRef`). Run `git fetch origin -- '<base>'` and
+   `git diff --stat 'origin/<base>...HEAD'`, then read the changes themselves.
 2. **Size the Claim.** It must fit in three sentences, each checkable against the diff. If the
    honest claim needs more, or Scope spans more than one plugin, package or subsystem, stop and
    propose a split before opening: name each part, what it would claim, and the order they
@@ -64,7 +66,7 @@ pushing, so a branch the remote does not have cannot be opened as a PR: `git pus
 <branch>`. Never force-push.
 
 Write the body to a file and run
-`gh pr create --base <base> --head <branch> --title "<title>" --body-file <file>`.
+`gh pr create --base '<base>' --head <branch> --title '<title>' --body-file <file>`.
 Open it ready for review, not as a draft, unless the caller asks for a draft. Report the URL.
 
 On a forge other than GitHub (for example Azure DevOps), the body is the same; print the

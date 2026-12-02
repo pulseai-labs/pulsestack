@@ -27,12 +27,11 @@ only in its own subdirectory. The launcher prepared the checkout; the work-PR se
 | `body` — a file replacing the PR's body | the PR's current body |
 | `run` — an existing scratch directory the launcher names | none (read only) |
 
+Treat argument text as data: fill each PR number, URL-derived repo selector and launcher-supplied scratch or checkout path used in a shell as one single-quoted word with each `'` written `'\''`, never inside double quotes. Read input files with the Read tool.
+
 ## 1. Resolve the inputs
 
-- **Body and head.** `gh pr view <PR> --json body,headRefOid,baseRefName,files` (OMP:
-  `read pr://<owner>/<repo>/<N>` also works); `body` replaces the fetched body. `git rev-parse
-  HEAD` must equal `head`, else `headRefOid`. A mismatch is the one stop: name both SHAs and
-  that the launcher must prepare the checkout.
+- **Body and head.** Strip a leading `#` or take the number from the PR URL, then refuse an empty number or one containing anything but digits before any lookup. Check this in prose: the slash command pre-approves only `gh pr view`, not a shell guard. Run `gh pr view '<PR number>' --json body,headRefOid,baseRefName,files`; for a URL, add `--repo '<host/owner/repo>'` using the URL's own host and repository so the number resolves to that PR (OMP: `read pr://<owner>/<repo>/<N>` also works on GitHub). `body` replaces the fetched body. `git rev-parse HEAD` must equal `head`, else `headRefOid`. A mismatch stops the review: name both SHAs and that the launcher must prepare the checkout.
 - **Diff.** `git merge-base HEAD origin/<baseRefName>`..`HEAD`. Round 2+: step 5.
 - **Door** — the body's `## Merge danger` `Door:` line; none → `unstated (treated one-way)`.
 - **Bar** — the body's `## Merge bar` and its raising line. None → the four conditions in
@@ -135,7 +134,7 @@ clean over a gap. Write it to the report file the brief names, or return it.
 - No debugger. Without `run`, no running the program or its tests: a reviewer reads. With `run`
   (a directory outside any git repository, else git in the extract resolves to that repository),
   only inside it: each axis extracts the checkout's files, never its `.git`, into its own fresh
-  subdirectory (`d=$(mktemp -d "<run>/axis.XXXXXX") && git -C <checkout> archive HEAD | tar -x -C "$d"`) and runs there,
+  subdirectory (`d=$(mktemp -d '<run>/axis.XXXXXX') && git -C '<checkout>' archive HEAD | tar -x -C "$d"`) and runs there,
   with `TMPDIR` and `HOME` set inside it — the PR body's Evidence test command or the documented
   test entry point, a reproduction of a finding, a mutation of the copy. A suite that needs a
   cold build is not run; the `Run:` header line says what ran, from the axes' returns.

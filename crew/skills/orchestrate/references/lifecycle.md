@@ -135,9 +135,9 @@ Every command's syntax comes from the layer's guide.
 6. **Implementer finishes.** Its report file carries the completion body its
    brief defined — the commit SHAs and file count, each test command's pass and
    fail counts with the full output, the PR it opened with
-   its head SHA, and any open ids. `<owner/repo>` is the repository the call targets, read from its own checkout: `gh repo view "$(git -C "<repo-root>" remote get-url origin)" --json nameWithOwner -q .nameWithOwner`. `<repo-root>` is that repository's checkout, not the directory you are in: a PR lives in the canonical even when you run from the AI workspace. Never build the name from a folder name: an AI workspace's folder and its GitHub repo often differ. Check the PR with one
-   `gh pr view <number> --repo <owner/repo>` and read CI from
-   `commits/<sha>/check-runs` plus the commit statuses when the repo's CI reports
+   its head SHA, and any open ids. `<owner/repo>` is the repository the call targets, read from its own checkout: `gh repo view "$(git -C '<repo-root>' remote get-url origin)" --json nameWithOwner -q .nameWithOwner`. `<repo-root>` is that repository's checkout, not the directory you are in: a PR lives in the canonical even when you run from the AI workspace. Never build the name from a folder name: an AI workspace's folder and its GitHub repo often differ. Take the number from the report, stripping a leading `#`, and stop if it is empty or contains anything but digits. Check the PR with one
+   `gh pr view '<number>' --repo <owner/repo>`. Before using the head SHA from the report, stop unless it is exactly 40 hexadecimal characters. Read CI from
+   `commits/<checked-sha>/check-runs` plus the commit statuses when the repo's CI reports
    through the Status API instead of Checks, never the status rollup, both fetched
    against `--repo <owner/repo>`. These reads are the floor's PR-gate probes — identity
    and state from the first, CI for the named SHA from the rest — and anything beyond
@@ -156,7 +156,7 @@ Every command's syntax comes from the layer's guide.
    same item goes to the operator. The verifier is released only at pass or escalation.
    A calibration fixture — a seeded defect the verifier must report `fail` — is the top's
    own worktree mutation, never a worker's task and never on the PR branch: a detached
-   worktree at the item head, seeded only by `git checkout <base> -- <path>` on a path the
+   worktree at the item head, seeded only by `git checkout <base> -- '<path>'` on a path the
    implementer's report names, re-checked without saying what was seeded, then removed.
    Its `fail` is the expected answer, never counted toward a second fail; the item passes
    only on a re-check of its real head after it.
@@ -240,7 +240,7 @@ Every command's syntax comes from the layer's guide.
     SHA, and they land it.
     Merge only on that word, as a merge commit, never a squash, bound to that
     SHA: re-fetch the same full gate set for that SHA once more, then
-    `gh pr merge <number> --repo <owner/repo> --merge --match-head-commit <sha>` —
+    `gh pr merge '<number>' --repo <owner/repo> --merge --match-head-commit <sha>` —
     the orchestrator often sits outside the PR's repository, so every
     read and the merge name the repo. The read and merge are two
     operations — a signal can still land between them: the ruleset

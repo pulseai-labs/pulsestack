@@ -100,7 +100,7 @@ Mint each remaining candidate that binds under F5 (§6) `active`, since it tests
 surface that already ships:
 
 ```bash
-oss ledger_add_auto "$spine" "[adoption-seed] <the candidate, verbatim>" "<its command>" "<its expected>" active
+oss ledger_add_auto "$spine" '[adoption-seed] <the candidate, verbatim>' '<its command>' '<its expected>' active
 ```
 
 For a candidate that cannot state a runnable command and expected, this spine

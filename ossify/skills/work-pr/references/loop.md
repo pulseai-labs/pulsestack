@@ -13,7 +13,7 @@ where it is, merge-bar's `working-a-pr` runs instead (the router is `../SKILL.md
 
 ## 1. Preflight — resolve the target, stop early, stop loudly
 
-Check the number before resolving the repo over the network. A leading `#` is not part of the number; strip it before filling the slot. For a URL, take the number from the link and keep the repo-resolution lines even without `--repo-root` (bind the invoking checkout as `repo_root`). Before the PR lookup, compare the supplied URL's host and repository with `repo_url` from `gh repo view --json url`. Refuse a mismatch and tell the operator to pass the checkout of the URL's repository as `--repo-root`; do not reinterpret the link as a number in this repository.
+Check the number before resolving the repo over the network. A leading `#` is not part of the number; strip it before filling the slot. For a URL, take the number from the link and keep the repo-resolution lines even without `--repo-root` (bind the invoking checkout as `repo_root`). For that input, run the block only through `repo=` first and read the resolved `repo_url`. Before the PR lookup, compare the supplied URL's host and repository with `repo_url` from `gh repo view --json url`. Refuse a mismatch and tell the operator to pass the checkout of the URL's repository as `--repo-root`; do not reinterpret the link as a number in this repository.
 
 ```bash
 pr='<PR number>'
@@ -46,6 +46,8 @@ gh pr view "$pr" --repo "$repo" --json state,isDraft
   view --json headRefName,headRefOid` against `git rev-parse`). Editing the
   wrong branch writes fixes nowhere the PR can see; a mismatch is a stop, said
   plainly.
+
+Use only the checked number for every later PR command. In a fresh shell, bind `pr` to that checked number again and rebind the resolved repo and checkout when needed; never fill a later command with the original PR argument.
 
 Each stop names what failed and what would unblock it. None of them is a
 refusal to work the PR — they are the order that keeps fixes attributable.

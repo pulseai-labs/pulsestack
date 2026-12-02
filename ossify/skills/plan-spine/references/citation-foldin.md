@@ -37,8 +37,8 @@ _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on 
 
 ```bash
 oss get '[.bones[].adr]'                                  # the ADR ids that exist
-test -f src/app/orders.rs                                 # the path exists
-grep -n 'fn submit_order' src/app/orders.rs || true       # the signature is still there
+test -f 'src/app/orders.rs'                               # the path exists
+grep -n -- 'fn submit_order' 'src/app/orders.rs' || true  # the signature is still there
 ```
 
 Guard the grep with `|| true` — a no-match must report a citation miss, not abort

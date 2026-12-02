@@ -1029,7 +1029,7 @@ close:
 
 - **It covers the exact surface recorded, and the row carries whatever makes
   "exact" checkable.** For a tracked file: the path plus a verifiable pin —
-  the content hash (`git -C "<root>" hash-object -- "<path>"`) and the commit
+  the content hash (`git -C "<root>" hash-object -- '<path>'`) and the commit
   the audit read it at. For a surface that has no file — an untracked path, or
   an accepted degradation — whatever makes it re-identifiable instead: the path
   and its pattern, or the tool and the failure mode. Otherwise an override

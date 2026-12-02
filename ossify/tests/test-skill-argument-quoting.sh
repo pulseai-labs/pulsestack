@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# #1269 and #1271: a closed list of shipped argument templates, never executed by this pin.
+# #1269, #1271 and #1275: a closed list of shipped argument templates, never executed by this pin.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SKILLS="$HERE/../skills"
 ROOT="$HERE/../.."
@@ -93,7 +93,6 @@ ossify/skills/start/references/journey-map.md	oss feature_add.*"<(name|one-line 
 ossify/skills/start/references/spike-contract.md	oss feature_add.*"<(name|value)>"
 ossify/skills/start/references/smoke-test-pass.md	oss feature_add.*"verify <claim>"
 ossify/skills/start/references/risk-gates.md	oss risk_gate_(add|set_controls|set_touch).*"<(name|touch-glob-csv|controls-csv|touch-csv)>"
-ossify/skills/start/references/risk-gates.md	oss risk_gate_add([[:blank:]]+('[^']*'\\')*'[^']*')*[[:blank:]]+"
 crew/skills/orchestrate/references/layers/orca.md	orca terminal create.*--title[ =]"seat: <role> \(<agent>\)"
 crew/skills/orchestrate/references/layers/herdr.md	herdr tab rename.*"<seat label>"|"<seat label>" --no-focus
 crew/skills/orchestrate/references/briefs.md	--title[ =]"<title>" --body-file
@@ -101,8 +100,10 @@ ABSENCE
 
 # Controls for the joined match: a double-quoted argument on a continuation
 # line must be found, and an all-single-quoted continued command must not.
-# `risk_add` is the risk-gates `risk_gate_add` row above, in shell quoting.
+# Use the same pattern for the real file and its controls.
 risk_add='oss risk_gate_add([[:blank:]]+('"'"'[^'"'"']*'"'"'\\'"'"')*'"'"'[^'"'"']*'"'"')*[[:blank:]]+"'
+forbidden_hit "$SKILLS/start/references/risk-gates.md" "$risk_add"
+t_assert_eq 1 "$?" 'start/references/risk-gates.md: no double-quoted risk_gate_add argument'
 while IFS='|' read -r expected fixture; do
   printf '%s\n' "${fixture//;/$'\n'}" | forbidden_hit /dev/stdin "$risk_add"
   t_assert_eq "$expected" "$?" "absence control: $fixture"
@@ -113,6 +114,63 @@ done <<'JOINED'
 1|oss risk_gate_add 'g' \;  'a,b' \;  'c'
 1|oss risk_gate_add 'it'\''s' \;  'a\, b' \;  'c'
 JOINED
+
+# Each row pins its literal and rejects an unsafe copy even if the good form
+# remains. Both adjacent controls use the exact matcher inputs for that row.
+literal_present() {
+  local T_PASS=0 T_FAIL=0
+  pin "$1" "$2" 'literal fixture' >/dev/null
+  [ "$T_PASS" -eq 1 ] && [ "$T_FAIL" -eq 0 ]
+}
+while IFS=$'\t' read -r file label literal forbidden unsafe; do
+  pin "$ROOT/$file" "$literal" "$label"
+  printf '%s\n' 'unrelated text' | literal_present /dev/stdin "$literal"
+  t_assert_eq 1 "$?" "$label: missing-literal control"
+  printf '%s\n' "$literal" | literal_present /dev/stdin "$literal"
+  t_assert_eq 0 "$?" "$label: present-literal control"
+  forbidden_hit "$ROOT/$file" "$forbidden"
+  t_assert_eq 1 "$?" "$label: no unsafe copy"
+  printf '%s\n' "${unsafe//;/$'\n'}" | forbidden_hit /dev/stdin "$forbidden"
+  t_assert_eq 0 "$?" "$label: unsafe control"
+  printf '%s\n' "$literal" | forbidden_hit /dev/stdin "$forbidden"
+  t_assert_eq 1 "$?" "$label: silent control"
+done <<'BOUNDARIES'
+ossify/skills/close/references/cumulative-demo.md	close: the deferral reason is the operator's literal wording	oss ledger_defer "<line>" "$spine_id" '<the operator'\''s words, quoted>' "<release it is due at>"	oss ledger_defer.*[[:blank:]]"?<the operator's words, quoted>	oss ledger_defer "<line>" "$spine_id" "<the operator's words, quoted>" "<release it is due at>"
+ossify/skills/close/references/cumulative-demo.md	close: the escape clause and ruling are literal	oss ledger_escape "<line>" "$spine_id" '<escape clause quoted from SPINE.md>' '<the operator'\''s ruling, quoted>'	oss ledger_escape.*[[:blank:]]"?<(escape clause quoted from SPINE[.]md|the operator's ruling, quoted)>	oss ledger_escape "<line>" "$spine_id" '<escape clause quoted from SPINE.md>' "<the operator's ruling, quoted>"
+ossify/skills/close/references/fake-expiry.md	close: fake renewal reason is literal	oss fake_status "<boundary>" renewed  '<why it is still needed>' "<new-expiry-release>"	oss fake_status.*renewed[[:blank:]]+"?<why it is still needed>	oss fake_status "<boundary>" renewed "<why it is still needed>" "<new-expiry-release>"
+ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: intake feature wording is literal	oss feature_add '<name>' '<value>' "<bone|flesh>" intake <issue-number>	oss feature_add.*[[:blank:]]"?<(name|value)>.*intake	oss feature_add '<name>' "<value>" "<bone|flesh>" intake <issue-number>
+ossify/skills/plan-spine/references/demo-authoring.md	plan-spine: adoption seed text, command and expected are literal	oss ledger_add_auto "$spine" '[adoption-seed] <the candidate, verbatim>' '<its command>' '<its expected>' active	oss ledger_add_auto.*[[:blank:]]("?\[adoption-seed\] <the candidate, verbatim>|"?<(its command|its expected)>)	oss ledger_add_auto "$spine" '[adoption-seed] <the candidate, verbatim>' "<its command>" '<its expected>' active
+crew/skills/orchestrate/references/lifecycle.md	crew: reported head SHA is checked before use	Before using the head SHA from the report, stop unless it is exactly 40 hexadecimal characters.	commits/<sha>/check-runs	commits/<sha>/check-runs
+crew/skills/orchestrate/references/lifecycle.md	crew: calibration path is one operand after --	git checkout <base> -- '<path>'	git checkout <base>[[:blank:]]+(--[[:blank:]]+)?"?<path>	git checkout <base> -- <path>
+ossify/skills/close/references/boundary-audit.md	close: tracked audit path is one hash-object operand	hash-object -- '<path>'	hash-object[[:blank:]]+(--[[:blank:]]+)?"?<path>	hash-object -- "<path>"
+crew/skills/orchestrate/references/briefs.md	crew: implementer repo checkout is literal	git -C '<repo-root>' remote get-url origin	git -C[[:blank:]]+"?<(repo-root|checkout)>	git -C "<checkout>" remote get-url origin
+crew/skills/orchestrate/references/lifecycle.md	crew: lifecycle repo checkout is literal	git -C '<repo-root>' remote get-url origin	git -C[[:blank:]]+"?<repo-root>	git -C "<repo-root>" remote get-url origin
+crew/skills/orchestrate/references/lifecycle.md	crew: reported PR lookup number is literal	gh pr view '<number>' --repo <owner/repo>	gh pr view[[:blank:]]+"?<number>	gh pr view <number> --repo <owner/repo>
+crew/skills/orchestrate/references/lifecycle.md	crew: reported PR merge number is literal	gh pr merge '<number>' --repo <owner/repo>	gh pr merge[[:blank:]]+"?<number>	gh pr merge "<number>" --repo <owner/repo>
+crew/skills/orchestrate/references/ossify-pr-briefs.md	crew: dispatcher repo checkout is literal	git -C '<repo-root>' remote get-url origin	git -C[[:blank:]]+"?<(repo-root|the PR repository's checkout)>	git -C "<the PR repository's checkout>" remote get-url origin
+ossify/skills/handoff-resume/references/resume.md	resume: handoff reference path is literal	test -e '<reference path>'	test -e[[:blank:]]+"?<(reference path|path)>	test -e <path>
+ossify/skills/handoff-resume/references/resume.md	resume: handoff issue reference is one operand	gh issue view -- '<issue reference>'	gh issue view([[:blank:]]+--)?[[:blank:]]+"?<issue reference>	gh issue view -- "<issue reference>"
+ossify/skills/handoff-resume/references/resume.md	resume: handoff PR reference is one operand	gh pr view -- '<PR reference>'	gh pr view([[:blank:]]+--)?[[:blank:]]+"?<PR reference>	gh pr view -- "<PR reference>"
+ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: ledger path is one ls-files operand	ls-files -- '<path>'	ls-files([[:blank:]]+--)?[[:blank:]]+"?<path>	ls-files \;  -- "<path>"
+ossify/skills/plan-spine/references/citation-foldin.md	plan-spine: cited path is literal in existence probe	test -f 'src/app/orders.rs'	test -f[[:blank:]]+"?(src/app/orders[.]rs|<cited path>)	test -f src/app/orders.rs
+ossify/skills/plan-spine/references/citation-foldin.md	plan-spine: cited path and signature are literal in grep	grep -n -- 'fn submit_order' 'src/app/orders.rs'	grep -n.*("fn submit_order"|"src/app/orders[.]rs"|'fn submit_order'[[:blank:]]+src/app/orders[.]rs)	grep -n -- 'fn submit_order' "src/app/orders.rs"
+ossify/skills/close/references/patch-lane.md	close: patch repo key is literal	repo_key='<the repo this patch targets>'	repo_key="?<the repo this patch targets>	repo_key="<the repo this patch targets>"
+ossify/skills/close/references/spine-close.md	close: intake comment number is literal	gh issue comment '<n>' --repo	gh issue comment[[:blank:]]+"?<n>	gh issue comment <n>
+ossify/skills/close/references/spine-close.md	close: intake lookup number is literal	gh issue view '<n>' --repo	gh issue view[[:blank:]]+"?<n>	gh issue view <n>
+BOUNDARIES
+
+while IFS=$'\t' read -r file label literal; do
+  pin "$ROOT/$file" "$literal" "$label"
+  printf '%s\n' 'unrelated text' | literal_present /dev/stdin "$literal"
+  t_assert_eq 1 "$?" "$label: missing-literal control"
+  printf '%s\n' "$literal" | literal_present /dev/stdin "$literal"
+  t_assert_eq 0 "$?" "$label: present-literal control"
+done <<'CHECKED_PROSE'
+crew/skills/orchestrate/references/lifecycle.md	crew: strip # and check the report number	Take the number from the report, stripping a leading `#`, and stop if it is empty or contains anything but digits.
+ossify/skills/close/references/spine-close.md	close: strip # and skip invalid intake numbers	For each request, take the issue number from the spine plan (strip a leading `#`; skip and report an empty or non-digit number before commenting or looking it up),
+ossify/skills/work-pr/references/loop.md	work-pr: pause a URL run before PR lookup	run the block only through `repo=` first and read the resolved `repo_url`.
+ossify/skills/work-pr/references/loop.md	work-pr: reuse only the checked number in later shells	Use only the checked number for every later PR command. In a fresh shell, bind `pr` to that checked number again and rebind the resolved repo and checkout when needed; never fill a later command with the original PR argument.
+CHECKED_PROSE
 
 # The tail pins the file/stdin transport. For the Codex and Devin recipes,
 # the preceding command lines may only contain known option fragments; do not
