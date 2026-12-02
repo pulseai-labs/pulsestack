@@ -623,8 +623,9 @@ and not one branch.
 **What the row covers is what the recorded commit reaches, and nothing else** —
 and the check that it is still current is deliberately **one cheap local
 comparison, not an enumeration**. Ask whether the ref this close audited is
-reachable from the recorded commit:
-`git -C "<root>" merge-base --is-ancestor "<audited ref>" "<recorded>"`. **If it
+reachable from the recorded commit. Require 7–40 hex characters in the recorded commit before running the comparison;
+if the value is invalid, stop and ask for the recorded commit SHA. Then run
+`git -C "<root>" merge-base --is-ancestor "<audited ref>" '<recorded>'`. **If it
 is not, commits have landed since and a further pass is owed — incremental is
 enough**, the range between the two.
 

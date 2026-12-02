@@ -4,7 +4,7 @@ All notable changes to the `merge-bar` plugin.
 
 ## 0.11.4
 
-**Merge-bar treats PR arguments as data (#1275).** `working-a-pr` checks the PR number before resolving the checkout or calling GitHub, and rejects URLs whose host or repository differs from the target. `reviewing-a-pr` checks the number before its single-quoted lookup without widening the command's tool grant. Supplied checkout paths, review scratch paths, base branches and PR titles are passed as literal shell arguments. The opener puts `--` before the fetched base so Git treats it as a refspec, not an option.
+**Merge-bar treats PR arguments as data (#1275).** `working-a-pr` checks the PR number before resolving the checkout or calling GitHub, rejects URLs outside `gh`'s base repository for the checkout, and requires the checked number in later commands. `reviewing-a-pr` checks the number before its single-quoted lookup without widening the command's tool grant. Supplied checkout and review scratch paths expand a leading `~` before quoting; base branches and PR titles are also passed as literal shell arguments. The opener puts `--` before the fetched base so Git treats it as a refspec, not an option.
 
 ## 0.11.3
 

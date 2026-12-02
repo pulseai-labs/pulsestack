@@ -101,9 +101,10 @@ project. Outside one, use the paired workspace next to the repo — a sibling
 directory whose `.workspace/pairing.json` names this repo as canonical, commonly
 `<repo>-ai`. Resolve the bank as `close/references/harvest.md`, "Where the bank is", says; the line shapes and
 PR-reference forms are `working-a-pr` §5's.
+Expand a leading `~` to the home directory before filling the ledger path below or a ledger entry's `ls-files` path slot.
 
 ```bash
-grep -n -E '^- \[(KL|TD)\] ' "<memory-bank>/tech-debt.md"
+grep -n -E '^- \[(KL|TD)\] ' '<memory-bank>/tech-debt.md'
 ```
 
 The **surface** is what is being planned. At plan-spine pre-flight, it is the

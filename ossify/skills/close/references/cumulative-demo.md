@@ -310,7 +310,7 @@ is how a sibling's regression gets a passing report. Report the count and move o
 **A `user:` line the operator cannot walk now is deferred, not skipped.**
 
 ```bash
-oss ledger_defer "<line>" "$spine_id" '<the operator'\''s words, quoted>' "<release it is due at>"
+oss ledger_defer "<line>" "$spine_id" '<the operator'\''s words, quoted>' '<release it is due at>'
 ```
 
 The reason is **the operator's own words**, and a session never supplies them: a

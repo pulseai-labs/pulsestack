@@ -1107,7 +1107,7 @@ EOF3
         continue
       fi
       echo "close: bone $reg_ref is already registered and the plan's row differs from the registry's -$diffs
-  Nothing was written. Where the SURFACE differs, repair the registry with 'oss bone_set_touch \"$reg_ref\" \"<touch-csv>\"'; where the title or the trigger differs, correct SPINE.md. Which of the two is right is the operator's call, never this step's - halt"
+  Nothing was written. Where the SURFACE differs, repair the registry with: oss bone_set_touch \"$reg_ref\" '<touch-csv>'; where the title or the trigger differs, correct SPINE.md. Which of the two is right is the operator's call, never this step's - halt"
       exit 1
     fi
 
@@ -1340,7 +1340,8 @@ That verb returns a **relative** path, so prefix it with
 The findings come back as **disposition rows**, and this is where spec §6.1's
 triage policy applies: spec-aligned recommendations auto-apply, and only
 load-bearing escalations reach the user. Record a class-moving disposition with
-`oss veto_add "$spine_id" "<finding>" auto-bone|override|escalate "<reason>"`.
+`oss veto_add "$spine_id" "<finding>" override '<reason>'`; use `auto-bone` or
+`escalate` in place of `override` for those dispositions.
 
 ---
 

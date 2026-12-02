@@ -134,7 +134,7 @@ pin_prose "$retro" '1. The workspace'"'"'s `review-ledger.md`, lines for this re
 pin_prose "$retro" 'Give the covered-still-recurring, check-not-run-in-CI and reviewer-noise lines here.' 'B17-08b the read-out carries the CI-not-run line'
 pin_prose "$review" '**Round 2 reviews only the fix diff** unless the bar or Claim changed (§5)' 'B17-20c the design rule keeps the changed-bar exception'
 pin_prose "$work" 'A report with no `Bar:` line records no ruling for its classes.' 'B17-19f never infers a ruling from a missing Bar'
-pin_prose "$work" 'The date is the merge date from `gh pr view "$pr" --json mergedAt`, in UTC;' 'B17-19g records UTC merge date'
+pin_prose "$work" 'The date is the merge date from `gh pr view "${pr:?}" --json mergedAt`, in UTC;' 'B17-19g records UTC merge date'
 pin_prose "$work" 'If a round changes the body'"'"'s `## Merge bar` or `## Claim` (beyond adding Known-limits lines or Evidence), start the next review as above and tell it the bar or Claim changed: it then reviews the whole PR as round 1 (`reviewing-a-pr` §5). The round count continues.' 'B17-20a actor launches a whole-PR round after a changed contract'
 pin_prose "$review" 'Told the bar or Claim changed since the previous report, review the whole PR as round 1 against the body now and say why in the header.' 'B17-20b reviewer resets to whole-PR round one when told'
 pin_prose bin/mb '# Skill-first question 2: mechanical, closed input — fixed `gh` calls with a PR number and a head SHA.' 'B17-21 names the helper skill-first question'

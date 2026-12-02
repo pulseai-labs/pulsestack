@@ -11,7 +11,7 @@ they cover.
 
 ## 1.45.14
 
-Since 1.45.14 (#1275), `handoff-resume` passes paths and tracker references read from a handoff as literal shell arguments. `plan-spine` quotes cited paths, signatures, debt-ledger paths, intake feature wording and verbatim adoption seeds. `close` quotes the patch repository key, operator wording, the declared demo escape clause and the audit's tracked file path, and checks issue numbers read from the spine plan before looking up or commenting on intake requests. The bundled `work-pr` checks the URL's repo before looking up the PR and reuses only the checked number in later commands.
+Since 1.45.14 (#1275), `handoff-resume` passes handoff paths and tracker references as literal shell arguments. `plan-spine` quotes cited paths, signatures, debt-ledger paths, intake feature wording, admitted spine names and verbatim adoption seeds. These path checks expand a leading `~` before quoting. `close` quotes the patch repository key, operator wording, due and expiry releases, the declared demo escape clause, and the audit file path and touch CSV repair operand. It checks recorded audit SHAs and intake issue numbers before use. The bundled `work-pr` and `patch` check URL repositories against `gh`'s base repository in the target checkout, and `work-pr` requires the checked PR number in later commands.
 
 ## 1.45.13
 

@@ -23,7 +23,7 @@ orchestrator does not bind a worker or PR-lane seat that reads the same file. Wi
 ask below stays.
 
 **No Merge bar in the body?** Before round 1, add the seven fields from
-`../opening-a-pr/references/pr-body.md` to the body (`gh pr edit "$pr" --body-file <file>`),
+`../opening-a-pr/references/pr-body.md` to the body (`gh pr edit "${pr:?}" --body-file <file>`),
 keeping everything already there, and tell the operator you did. A bar written before the
 first disposition is a bar; one written after is a rationalisation.
 
@@ -34,14 +34,15 @@ is such a bar: §3.5 decides when rounds stop, never the body.
 ## 1. Preflight — resolve the target, stop early, stop loudly
 
 Treat argument text as data: fill the PR number and `--repo-root` directory as one single-quoted word each, with each `'` written `'\''`, never inside double quotes.
+Expand a leading `~` to the home directory before filling the `--repo-root` path slot.
 Refuse an empty number or one containing anything but digits before resolving the repo or making any network call. A leading `#` is not part of the number; strip it before filling the slot. For a URL, take the number from the link and keep the repo-resolution lines even without `--repo-root` (bind the invoking checkout as `repo_root`). For that input, run the block only through `repo=` first and read the resolved `repo_url`. Before the PR lookup, compare the supplied URL's host and repository with `repo_url` from `gh repo view --json url`. Refuse a mismatch and tell the operator to pass the checkout of the URL's repository as `--repo-root`; do not reinterpret the link as a number in this repository.
+Run that resolution inside the checkout so `gh` uses the same base repository as a bare `gh pr view`, honoring `gh repo set-default` and an `upstream` remote rather than assuming `origin`. If a fork checkout resolves to the wrong repo, set its `gh` default to the PR's repository before retrying.
 
 ```bash
 pr='<PR number>'
 case "$pr" in ''|*[!0123456789]*) printf 'work-pr: invalid PR number: %s\n' "$pr" >&2; exit 1 ;; esac
 repo_root='<repo-root directory>'
-origin="$(git -C "$repo_root" remote get-url origin)" || exit 1
-repo_url="$(gh repo view "$origin" --json url -q .url)" || exit 1
+repo_url="$(cd "$repo_root" && gh repo view --json url -q .url)" || exit 1
 repo="${repo_url#*://}" # HOST/OWNER/REPO, so gh keeps the resolved host
 # For a PR URL, check the host and repo as described above before running the lookup.
 gh pr view "$pr" --repo "$repo" --json state,isDraft
@@ -64,9 +65,9 @@ gh pr view "$pr" --repo "$repo" --json state,isDraft
 - **Clean tree:** a dirty target repo means someone's work is in the blast
   radius of your fixes — say what is dirty and stop until the operator
   commits, stashes, or cleans. Never stash on their behalf.
-- **The head you will edit:** check out the PR branch (`gh pr checkout "$pr"`) and
+- **The head you will edit:** check out the PR branch (`gh pr checkout "${pr:?}"`) and
   confirm the branch and commit you landed on are the PR's own head
-  (`gh pr view "$pr" --json headRefName,headRefOid` against `git rev-parse`). Editing the
+  (`gh pr view "${pr:?}" --json headRefName,headRefOid` against `git rev-parse`). Editing the
   wrong branch writes fixes nowhere the PR can see; a mismatch is a stop, said
   plainly.
   Run `gh pr checkout` in the target checkout itself; the repo selector alone does
@@ -83,12 +84,12 @@ Reviewers leave findings in two places, and each alone misses what the other
 carries; a third is the report of the `reviewing-a-pr` reviewer:
 
 - the **review + conversation stream** — review summaries, CI rollup, top-level
-  comments (`gh pr view "$pr" --comments`, `mb checks "$pr"`, review listings — the
+  comments (`gh pr view "${pr:?}" --comments`, `mb checks "${pr:?}"`, review listings — the
   `--comments` flag matters: the bare view omits top-level comments, and a
   finding that lives only there would silently miss the ledger);
 - the **inline line-level comments** — where review bots put nearly everything
-  (`mb threads "$pr"` lists the unresolved threads with their ids; or
-  `gh api --paginate "repos/{owner}/{repo}/pulls/$pr/comments"` — paginated, because a second page of findings that never loads
+  (`mb threads "${pr:?}"` lists the unresolved threads with their ids; or
+  `gh api --paginate "repos/{owner}/{repo}/pulls/${pr:?}/comments"` — paginated, because a second page of findings that never loads
   is a ledger hole wearing a clean look);
 - the **review report** (`reviewing-a-pr`, in the shape of its `references/report.md`) — a
   crew reviewer seat returns it; without crew, start it as a fresh-context subagent on a
@@ -165,7 +166,7 @@ Every ledger line ends in exactly one of these five dispositions:
   Known limit, quote the body line. A reviewer that does not read the PR body repeats
   Known limits: answer them, never fix them.
 - **`limit — [KL]`** — a non-blocking finding that names a real edge case of this PR worth
-  recording. Add a line to the body's `## Known limits` (`gh pr edit "$pr" --body-file <file>`)
+  recording. Add a line to the body's `## Known limits` (`gh pr edit "${pr:?}" --body-file <file>`)
   and say so in the thread; §5 writes it to the ledger after the merge. A finding that meets condition 1 cannot be a limit, whatever it is labelled — by the reviewer, by the PR body, or by the operator.
 - **`outside scope → #N`** — a real defect on a path this PR does not touch. At most one issue per PR, created with `gh issue create` and listing every such finding with its file, line
   and a link to the review comment; a later one is added to that issue as a comment. §5
@@ -253,9 +254,9 @@ Then, in one place, give the operator:
 - the full disposition ledger,
 - CI state and per-reviewer status (ran / skipped / pending / stale),
 - a mergeability verdict: clean to merge, or exactly what still blocks —
-  **grounded in GitHub's own answer, fetched here** (`mb blockers "$pr"`, with `mb rules` for the
+  **grounded in GitHub's own answer, fetched here** (`mb blockers "${pr:?}"`, with `mb rules` for the
   base's merge methods and up-to-date rule; else
-  `gh pr view "$pr" --json mergeable,mergeStateStatus,isDraft`): a draft, a conflict with the base, a
+  `gh pr view "${pr:?}" --json mergeable,mergeStateStatus,isDraft`): a draft, a conflict with the base, a
   branch the ruleset calls BEHIND, or a blocked review state each falsifies
   "clean to merge" however green CI and the reviewers look; found only after
   the ack, it solicited an impossible merge.
@@ -270,7 +271,7 @@ merge, whoever merged writes the §5 lines per §5, or prints them.
 Otherwise **ask**: merge, wait, or leave open — or, under a standing order (see **Standing orders**) that binds this role
 and grants merge authority, treat a clean verdict as the ack and say which order
 gave it. The ack covers **the head the ledger describes**: pass the reviewed OID
-(`gh pr merge "$pr" --match-head-commit <oid>`, with the repo's merge convention —
+(`gh pr merge "${pr:?}" --match-head-commit <oid>`, with the repo's merge convention —
 ask if the convention is not evident from the repo's history or settings), so
 a head that moved between the report and the answer refuses and re-enters §2
 instead of merging unreviewed commits. The pin guards **commits, not
@@ -280,7 +281,7 @@ before merging, re-fetch every finding signal and the checks once more;
 any new finding re-enters §2 instead of merging. On a branch governed
 by a merge queue, required checks must be **finished** before accepting the
 ack — with checks still pending, `gh pr merge` does not merge, it *enables
-auto-merge*, and this lane never auto-merges. To wait for CI: `mb wait "$pr" --head <oid>`, as a
+auto-merge*, and this lane never auto-merges. To wait for CI: `mb wait "${pr:?}" --head <oid>`, as a
 background command where the harness has one, then end the turn; it reads checks only. Exit 0 is the
 only pass; 1 a check failed, 3 head moved, 4 no run appeared, 75 limit reached (run it again). Never merge over an unresolved
 blocking finding, a stale or incomplete reviewer signal, or a red gate. If the operator
@@ -289,7 +290,7 @@ report the PR URL and stop — the loop does not poll.
 
 ## 5. After the merge — write the ledger
 
-Only after the merge has succeeded: `gh pr view "$pr" --json state` reads `MERGED`. Under a
+Only after the merge has succeeded: `gh pr view "${pr:?}" --json state` reads `MERGED`. Under a
 merge queue `gh pr merge` returns once the PR is queued, not merged. Not `MERGED` → write
 nothing; print the lines below and where they belong, for the operator to add once it merges
 (a later run cannot: §1 stops on a merged PR). Collect every line of the final body's
@@ -324,7 +325,7 @@ same bank (same match, none-or-several rule, uncommitted):
 ```
 A PR in the workspace's canonical repo stays `PR #N`; any other repo uses `PR <owner>/<repo>#N`
 in the ledger line and the parenthesized suffix above. The date is the merge date from
-`gh pr view "$pr" --json mergedAt`, in UTC; a line printed before the merge carries `<merge date>`.
+`gh pr view "${pr:?}" --json mergedAt`, in UTC; a line printed before the merge carries `<merge date>`.
 The `answered:` field lists every non-blocking class with its disposition in parentheses:
 `(answered)`, `(fixed)`, `(invalid)`, `(limit)` or `(→ #N)`.
 

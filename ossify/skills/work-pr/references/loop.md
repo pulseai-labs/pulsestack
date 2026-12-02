@@ -13,14 +13,15 @@ where it is, merge-bar's `working-a-pr` runs instead (the router is `../SKILL.md
 
 ## 1. Preflight — resolve the target, stop early, stop loudly
 
+Expand a leading `~` to the home directory before filling the `--repo-root` path slot.
 Check the number before resolving the repo over the network. A leading `#` is not part of the number; strip it before filling the slot. For a URL, take the number from the link and keep the repo-resolution lines even without `--repo-root` (bind the invoking checkout as `repo_root`). For that input, run the block only through `repo=` first and read the resolved `repo_url`. Before the PR lookup, compare the supplied URL's host and repository with `repo_url` from `gh repo view --json url`. Refuse a mismatch and tell the operator to pass the checkout of the URL's repository as `--repo-root`; do not reinterpret the link as a number in this repository.
+Run that resolution inside the checkout so `gh` uses the same base repository as a bare `gh pr view`, honoring `gh repo set-default` and an `upstream` remote rather than assuming `origin`. If a fork checkout resolves to the wrong repo, set its `gh` default to the PR's repository before retrying.
 
 ```bash
 pr='<PR number>'
 case "$pr" in ''|*[!0123456789]*) printf 'work-pr: invalid PR number: %s\n' "$pr" >&2; exit 1 ;; esac
 repo_root='<repo-root directory>'
-origin="$(git -C "$repo_root" remote get-url origin)" || exit 1
-repo_url="$(gh repo view "$origin" --json url -q .url)" || exit 1
+repo_url="$(cd "$repo_root" && gh repo view --json url -q .url)" || exit 1
 repo="${repo_url#*://}" # HOST/OWNER/REPO, so gh keeps the resolved host
 # For a PR URL, check the host and repo as described above before running the lookup.
 gh pr view "$pr" --repo "$repo" --json state,isDraft
@@ -41,9 +42,9 @@ gh pr view "$pr" --repo "$repo" --json state,isDraft
 - **Clean tree:** a dirty target repo means someone's work is in the blast
   radius of your fixes — say what is dirty and stop until the operator
   commits, stashes, or cleans. Never stash on their behalf.
-- **The head you will edit:** check out the PR branch (`gh pr checkout`) and
-  confirm the branch and commit you landed on are the PR's own head (`gh pr
-  view --json headRefName,headRefOid` against `git rev-parse`). Editing the
+- **The head you will edit:** check out the PR branch (`gh pr checkout "${pr:?}"`) and
+  confirm the branch and commit you landed on are the PR's own head
+  (`gh pr view "${pr:?}" --json headRefName,headRefOid` against `git rev-parse`). Editing the
   wrong branch writes fixes nowhere the PR can see; a mismatch is a stop, said
   plainly.
 
@@ -58,11 +59,11 @@ Reviewers leave findings in two places, and each alone misses what the other
 carries:
 
 - the **review + conversation stream** — review summaries, CI rollup, top-level
-  comments (`gh pr view --comments`, `gh pr checks`, review listings — the
+  comments (`gh pr view "${pr:?}" --comments`, `gh pr checks "${pr:?}"`, review listings — the
   `--comments` flag matters: the bare view omits top-level comments, and a
   finding that lives only there would silently miss the ledger);
 - the **inline line-level comments** — where review bots put nearly everything
-  (`gh api --paginate repos/{owner}/{repo}/pulls/{n}/comments`, or the
+  (`gh api --paginate "repos/{owner}/{repo}/pulls/${pr:?}/comments"`, or the
   equivalent — paginated, because a second page of findings that never loads
   is a ledger hole wearing a clean look).
 
@@ -200,8 +201,7 @@ In one place, give the operator:
 - the full disposition ledger,
 - CI state and per-reviewer status (ran / skipped / pending / stale),
 - a mergeability verdict: clean to merge, or exactly what still blocks —
-  **grounded in GitHub's own answer, fetched here** (`gh pr view --json
-  mergeable,mergeStateStatus,isDraft`): a draft, a conflict with the base, a
+  **grounded in GitHub's own answer, fetched here** (`gh pr view "${pr:?}" --json mergeable,mergeStateStatus,isDraft`): a draft, a conflict with the base, a
   branch the ruleset calls BEHIND, or a blocked review state each falsifies
   "clean to merge" however green CI and the reviewers look, and discovering
   that only after the operator acks is the loop soliciting an impossible
@@ -209,7 +209,7 @@ In one place, give the operator:
 
 Then **ask**: merge, wait, or leave open — or, under a standing order in the project's memory bank or `AGENTS.md` that binds this role and grants merge authority, treat a clean verdict as the ack and say which order gave it.
 The ack covers **the head the ledger describes**: pass the reviewed OID
-(`gh pr merge --match-head-commit <oid>`, with the repo's merge convention —
+(`gh pr merge "${pr:?}" --match-head-commit <oid>`, with the repo's merge convention —
 ask if the convention is not evident from the repo's history or settings), so
 a head that moved between the report and the answer refuses and re-enters §2
 instead of merging unreviewed commits. The pin guards **commits, not

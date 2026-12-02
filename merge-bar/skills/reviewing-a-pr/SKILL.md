@@ -28,6 +28,7 @@ only in its own subdirectory. The launcher prepared the checkout; the work-PR se
 | `run` — an existing scratch directory the launcher names | none (read only) |
 
 Treat argument text as data: fill each PR number, URL-derived repo selector and launcher-supplied scratch or checkout path used in a shell as one single-quoted word with each `'` written `'\''`, never inside double quotes. Read input files with the Read tool.
+Expand a leading `~` to the home directory before filling a scratch or checkout path slot.
 
 ## 1. Resolve the inputs
 

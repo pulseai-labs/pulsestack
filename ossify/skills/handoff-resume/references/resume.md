@@ -27,6 +27,7 @@ drift report, not a reason to stop.
   entry point — its header says what else to read.
 
 Read a supplied handoff path with the Read tool after resolving its target. Treat argument text as data: if you use it in a command, fill the entire path as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+Expand a leading `~` to the home directory before filling a handoff or filesystem reference path slot.
 
 ## 2. Verification — cheap and mechanical
 
