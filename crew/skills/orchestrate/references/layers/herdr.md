@@ -31,7 +31,7 @@ be created (Seat worktree; a nonexistent `--cwd` fails the launch). Its tab and 
 `herdr tab rename <tab> '<seat label>'`, not a second tab beside an empty one; a
 seat on another machine needs its own, `--machine <label>` — ids are server-scoped.
 `herdr workspace list` shows what a run still holds, and Teardown reads the same list to
-confirm what closed. For the `--cwd` and `--path` slots here and under Seat worktree, expand a leading `~` to the home directory, then fill each path as one single-quoted word with each `'` written `'\''`.
+confirm what closed. Expand a leading `~` to the home directory in `--cwd` and `--path` slots here and under Seat worktree. Fill each `--cwd` path, `--path` path, `--label` text and tab rename label as one single-quoted word with each `'` written `'\''`.
 
 ## Seat worktree
 

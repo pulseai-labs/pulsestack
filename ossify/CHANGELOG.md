@@ -11,7 +11,7 @@ they cover.
 
 ## 1.45.14
 
-Since 1.45.14 (#1275), `handoff-resume` passes handoff paths and tracker references as literal shell arguments. `plan-spine` quotes cited paths, signatures, debt-ledger paths, intake feature wording, admitted spine names and verbatim adoption seeds. These path checks expand a leading `~` before quoting. `close` quotes the patch repository key, operator wording, due and expiry releases, the declared demo escape clause, and the audit file path and touch CSV repair operand. It checks recorded audit SHAs and intake issue numbers before use. The bundled `work-pr` and `patch` check URL repositories against `gh`'s base repository in the target checkout, and `work-pr` requires the checked PR number in later commands.
+Since 1.45.14 (#1275), `handoff-resume` passes handoff paths and tracker references as literal shell arguments. `plan-spine` quotes cited paths, signatures, debt-ledger paths, intake feature wording, admitted spine names and verbatim adoption seeds. These path checks expand a leading `~` before quoting. For ledger entries with glob characters, empty `ls-files` output alone is not retirement evidence. `close` quotes the patch repository key, operator wording, veto reasons, due and expiry releases, the declared demo escape clause, and the audit file path and touch CSV repair operand. It checks recorded audit SHAs and intake issue numbers before use. The bundled `work-pr` checks URL repositories against `gh`'s base repository in the target checkout and requires the checked PR number in later commands.
 
 ## 1.45.13
 

@@ -42,7 +42,7 @@ Run that resolution inside the checkout so `gh` uses the same base repository as
 pr='<PR number>'
 case "$pr" in ''|*[!0123456789]*) printf 'work-pr: invalid PR number: %s\n' "$pr" >&2; exit 1 ;; esac
 repo_root='<repo-root directory>'
-repo_url="$(cd "$repo_root" && gh repo view --json url -q .url)" || exit 1
+repo_url="$(CDPATH= cd -- "$repo_root" && gh repo view --json url -q .url)" || exit 1
 repo="${repo_url#*://}" # HOST/OWNER/REPO, so gh keeps the resolved host
 # For a PR URL, check the host and repo as described above before running the lookup.
 gh pr view "$pr" --repo "$repo" --json state,isDraft

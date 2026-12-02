@@ -34,7 +34,7 @@ expect 0 "$?" 'working-a-pr: first preflight fence starts with the literal PR bi
 # shellcheck disable=SC2016
 git_line='origin="$(git -C "$repo_root" remote get-url origin)"'
 # shellcheck disable=SC2016
-gh_line='repo_url="$(cd "$repo_root" && gh repo view --json url -q .url)"'
+gh_line='repo_url="$(CDPATH= cd -- "$repo_root" && gh repo view --json url -q .url)"'
 for first in "$guard" "$git_line" "$gh_line"; do
   expected=1
   [ "$first" != "$guard" ] || expected=0
@@ -59,6 +59,13 @@ literal_hit() {
     END { exit !(hits == 1) }
   ' "$1"
 }
+# Reject an empty needle before opening the input. The invalid path makes a
+# missing guard observable without entering awk's zero-length match loop.
+empty_result=$(literal_hit "$HERE/_helpers.sh/not-a-file" '' 2>&1)
+empty_rc=$?
+[ "$empty_rc" -eq 1 ] && [ -z "$empty_result" ]
+expect 0 "$?" 'empty literal needle is rejected without reading input'
+
 while IFS=$'\t' read -r file label needle; do
   literal_hit "$HERE/../$file" "$needle"
   expect 0 "$?" "$label"
@@ -72,8 +79,11 @@ while IFS=$'\t' read -r file label needle; do
   expect 1 "$?" "$label: duplicate-on-one-line control"
 done <<'SITES'
 skills/working-a-pr/SKILL.md	working-a-pr: repo-root is one literal	repo_root='<repo-root directory>'
-skills/working-a-pr/SKILL.md	working-a-pr: resolve gh base repo from the bound checkout	repo_url="$(cd "$repo_root" && gh repo view --json url -q .url)" || exit 1
+skills/working-a-pr/SKILL.md	working-a-pr: resolve gh base repo from the bound checkout	repo_url="$(CDPATH= cd -- "$repo_root" && gh repo view --json url -q .url)" || exit 1
 skills/working-a-pr/SKILL.md	working-a-pr: URL host and repo are checked	compare the supplied URL's host and repository with `repo_url` from `gh repo view --json url`
+skills/working-a-pr/SKILL.md	working-a-pr: expand home-relative checkout paths	Expand a leading `~` to the home directory before filling the `--repo-root` path slot.
+skills/working-a-pr/SKILL.md	working-a-pr: use gh base repository selection	Run that resolution inside the checkout so `gh` uses the same base repository as a bare `gh pr view`, honoring `gh repo set-default` and an `upstream` remote rather than assuming `origin`.
+skills/working-a-pr/SKILL.md	working-a-pr: name the wrong fork default remedy	If a fork checkout resolves to the wrong repo, set its `gh` default to the PR's repository before retrying.
 skills/working-a-pr/SKILL.md	working-a-pr: require digits before repo resolution	Refuse an empty number or one containing anything but digits before resolving the repo or making any network call.
 skills/working-a-pr/SKILL.md	working-a-pr: strip the leading #	A leading `#` is not part of the number; strip it before filling the slot.
 skills/working-a-pr/SKILL.md	working-a-pr: pause a URL run before PR lookup	run the block only through `repo=` first and read the resolved `repo_url`.
@@ -104,6 +114,7 @@ skills/opening-a-pr/SKILL.md	opening-a-pr: fetch takes a literal base after --	g
 skills/opening-a-pr/SKILL.md	opening-a-pr: the revision range is one literal	git diff --stat 'origin/<base>...HEAD'
 skills/opening-a-pr/SKILL.md	opening-a-pr: PR creation takes a literal base	gh pr create --base '<base>'
 skills/opening-a-pr/SKILL.md	opening-a-pr: PR title is one literal	--title '<title>'
+skills/reviewing-a-pr/SKILL.md	reviewing-a-pr: expand home-relative review paths	Expand a leading `~` to the home directory before filling a scratch or checkout path slot.
 SITES
 
 # Join continued lines and soft wraps before matching shell templates. Every
@@ -114,18 +125,33 @@ forbidden_hit() {
     END { exit !(line ~ ENVIRON["FORBIDDEN"]) }
   ' "$1"
 }
-while IFS=$'\t' read -r file pattern unsafe safe; do
-  forbidden_hit "$HERE/../$file" "$pattern"
-  expect 1 "$?" "$file: no unsafe $unsafe template"
-  IFS='~' read -r -a unsafe_cases <<< "$unsafe"
-  IFS='~' read -r -a safe_cases <<< "$safe"
-  expect "${#unsafe_cases[@]}" "${#safe_cases[@]}" "$file: paired absence controls for $pattern"
+absence_controls() { # ERE, unsafe cases, safe cases (tilde-separated)
+  local pattern="$1" i
+  local -a unsafe_cases safe_cases
+  IFS='~' read -r -a unsafe_cases <<< "$2"
+  IFS='~' read -r -a safe_cases <<< "$3"
+  expect "${#unsafe_cases[@]}" "${#safe_cases[@]}" "paired absence controls for $pattern"
   for i in "${!unsafe_cases[@]}"; do
     printf '%s\n' "${unsafe_cases[i]//;/$'\n'}" | forbidden_hit /dev/stdin "$pattern"
     expect 0 "$?" "absence control detects ${unsafe_cases[i]}"
     printf '%s\n' "${safe_cases[i]//;/$'\n'}" | forbidden_hit /dev/stdin "$pattern"
     expect 1 "$?" "absence control ignores ${safe_cases[i]}"
   done
+}
+
+# An extra safe case would otherwise never be visited by the unsafe-case loop.
+mismatched_controls_fail() {
+  local PASS=0 FAIL=0
+  absence_controls 'unsafe' 'unsafe' 'safe~extra' >/dev/null
+  [ "$FAIL" -eq 1 ]
+}
+mismatched_controls_fail
+expect 0 "$?" 'unequal absence-control counts fail even when every visited case matches'
+
+while IFS=$'\t' read -r file pattern unsafe safe; do
+  forbidden_hit "$HERE/../$file" "$pattern"
+  expect 1 "$?" "$file: no unsafe $unsafe template"
+  absence_controls "$pattern" "$unsafe" "$safe"
 done <<'ABSENCE'
 skills/working-a-pr/SKILL.md	pr=("<PR number>"|<PR number>)	pr="<PR number>"~pr=<PR number>	pr='<PR number>'~pr=17
 skills/working-a-pr/SKILL.md	repo_root=("<repo-root directory>"|<repo-root directory>)	repo_root="<repo-root directory>"~repo_root=<repo-root directory>	repo_root='<repo-root directory>'~repo_root='/a path'

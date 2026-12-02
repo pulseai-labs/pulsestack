@@ -1341,7 +1341,7 @@ The findings come back as **disposition rows**, and this is where spec §6.1's
 triage policy applies: spec-aligned recommendations auto-apply, and only
 load-bearing escalations reach the user. Record a class-moving disposition with
 `oss veto_add "$spine_id" "<finding>" override '<reason>'`; use `auto-bone` or
-`escalate` in place of `override` for those dispositions.
+`escalate` in place of `override` for those dispositions. Apply the argument rule to `'<reason>'` even when you wrote the reason.
 
 ---
 

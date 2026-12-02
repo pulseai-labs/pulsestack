@@ -27,7 +27,7 @@ issue='<issue number>'
 case "$issue" in ''|*[!0123456789]*) printf 'patch: invalid issue number: %s\n' "$issue" >&2; exit 1 ;; esac
 ```
 
-Resolve the target repository as below. For an issue URL, use its checked number only if its host and repository match `repo_url`; otherwise refuse and tell the operator to run `/ossify:patch` from the URL's repository checkout or name that repository explicitly. If a fork checkout resolves to the wrong repo, set its `gh` default to the issue's repository before retrying.
+Resolve the target repository as below. For an issue URL, use its checked number only if its host and repository match the target (`gh repo view` on the target's origin with `--json url -q .url`); otherwise refuse and tell the operator to run `/ossify:patch` from the URL's repository checkout or name that repository explicitly.
 For each checked number, bind `issue` to that value in the lookup shell and read the issue:
 
 ```bash
@@ -39,7 +39,7 @@ explicitly: a bare `gh issue view`
 resolves against whatever checkout this session is in, which may be the AI
 workspace or another project. If the invocation does not say which repo, ask.
 Every later `gh` call on the issue (§3's AC comment, §6's adoption comment) uses
-the same `--repo`. From the target repository's checkout, resolve `repo_url="$(cd '<repo-root>' && gh repo view --json url -q .url)"`; stop if it fails. This uses the same base repository as a bare `gh issue view`, honoring `gh repo set-default` and an `upstream` remote rather than assuming `origin`. Use that URL's path for `<owner/repo>`. `<repo-root>` is that repository's checkout, not the directory you are in: a PR lives in the canonical even when you run from the AI workspace. On an ossify project, `oss repo_root canonical` (or `ai_workspace`) gives it. Never build the name from a folder name: an AI workspace's folder and its GitHub repo often differ.
+the same `--repo`. `<owner/repo>` is the repository the call targets, read from its own checkout: `gh repo view "$(git -C '<repo-root>' remote get-url origin)" --json nameWithOwner -q .nameWithOwner`. `<repo-root>` is that repository's checkout, not the directory you are in: a PR lives in the canonical even when you run from the AI workspace. On an ossify project, `oss repo_root canonical` (or `ai_workspace`) gives it. Never build the name from a folder name: an AI workspace's folder and its GitHub repo often differ.
 When the target is on a different host, include that host in the selector (`HOST/OWNER/REPO`), using the target's canonical URL.
 
 | The work | Lane |
