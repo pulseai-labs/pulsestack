@@ -124,7 +124,7 @@ For each overlapping line, record exactly one disposition:
   has fired; a fired trigger is the reason to pull it in, so accepting it anyway
   needs its own reason.
 - **retired** — the code it names is gone. Only an unsuffixed line or one naming the planned repo (`PR #N` for the workspace's canonical, otherwise `PR <owner>/<repo>#N`) can be retired.
-  Retirement is checked file by file: name each file the entry covers, and run the check below on each. An entry that is a pattern rather than one file (a glob or a brace list) is first expanded into the files it covered, read from the commit that removed them. If you cannot list them, keep the line and ask the operator. Show the evidence
+  Retirement is checked file by file: name each file the entry covers, and run the check below on each. An entry that is a pattern rather than named files (a glob or a brace list) is never retired here: keep the line and ask the operator. Show the evidence
   (`git -C "<repo>" ls-files -- '<path>'` prints nothing, and the commit that removed
   it), delete the line from `tech-debt.md`, and note the retirement in `SPINE.md` — for a
   patch, which has no `SPINE.md` and never writes another spine's, in the PR's Evidence.

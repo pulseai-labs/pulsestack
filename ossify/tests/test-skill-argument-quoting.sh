@@ -230,8 +230,7 @@ ossify/skills/handoff-resume/references/resume.md	resume: expand home-relative p
 ossify/skills/plan-spine/references/citation-foldin.md	plan-spine: expand home-relative citation paths	Expand a leading `~` to the home directory before filling a citation path slot in either check.
 ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: every single-quoted slot in the shared reference is escaped and home-expanded, for every caller	Fill each single-quoted slot in this file (a feature name or value, the ledger path, a ledger entry's `ls-files` path) as one single-quoted word, with each `'` written `'\''`; for a path, expand a leading `~` to the home directory first. This holds for every skill that runs any section of this file, release planning and `/ossify:patch` included.
 ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: retirement is checked file by file	Retirement is checked file by file: name each file the entry covers, and run the check below on each.
-ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: a pattern entry is expanded from the removal commit	An entry that is a pattern rather than one file (a glob or a brace list) is first expanded into the files it covered, read from the commit that removed them.
-ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: an unlistable entry is kept and asked about	If you cannot list them, keep the line and ask the operator.
+ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: a pattern entry is never retired; it is kept and the operator asked	An entry that is a pattern rather than named files (a glob or a brace list) is never retired here: keep the line and ask the operator.
 ossify/skills/plan-spine/SKILL.md	plan-spine: quoting includes the ledger path and spine names	Fill a spine name and the debt ledger's own path as one single-quoted word each, with each `'` written `'\''`.
 ossify/skills/close/SKILL.md	close: quoting includes any veto reason	Fill `'<reason>'`, even for a reason you wrote, as one single-quoted word with each `'` written `'\''`.
 ossify/skills/close/references/boundary-audit.md	close: remedy for an invalid recorded audit commit	if the value is invalid, stop and ask for the recorded commit SHA.
@@ -399,5 +398,24 @@ for row in \
   printf '%s\n' "${fixture//,/$'\n'}" | checked_first /dev/stdin pr= guard repo_url=
   t_assert_eq "$expected" "$?" "repo lookup order control: $fixture"
 done
+
+# #1276 round 5 C20: the shared reference's quoting rule must sit above section 1, so every caller reads it.
+rule_before_first_section() {
+  local file="$1" rule_line section_line
+  rule_line="$(grep -n -F -- 'This holds for every skill that runs any section of this file' "$file" | head -n 1 | cut -d: -f1)"
+  section_line="$(grep -n -E '^## 1[.] ' "$file" | head -n 1 | cut -d: -f1)"
+  [ -n "$rule_line" ] && [ -n "$section_line" ] && [ "$rule_line" -lt "$section_line" ]
+}
+INTAKE="$ROOT/ossify/skills/plan-spine/references/intake-and-ledger.md"
+rule_before_first_section "$INTAKE"
+t_assert_eq 0 "$?" "plan-spine: the shared reference's quoting rule sits above section 1"
+ORDER_TMP="$(mktemp -d)"
+printf '%s\n' '# x' '## 1. Intake' 'This holds for every skill that runs any section of this file.' > "$ORDER_TMP/below.md"
+rule_before_first_section "$ORDER_TMP/below.md"
+t_assert_eq 1 "$?" "rule position control: a rule under section 1 fails"
+printf '%s\n' '# x' '## 1. Intake' > "$ORDER_TMP/missing.md"
+rule_before_first_section "$ORDER_TMP/missing.md"
+t_assert_eq 1 "$?" "rule position control: a missing rule fails"
+rm -rf -- "$ORDER_TMP"
 
 t_summary
