@@ -6,6 +6,8 @@ paths. One procedure, three callers. The issue tracker is the queue, and the
 ledger is a file in the AI workspace. The one state write is the feature-map
 entry a release-level pull-in adds, which carries the request's issue number.
 
+Fill each single-quoted slot in this file (a feature name or value, the ledger path, a ledger entry's `ls-files` path) as one single-quoted word, with each `'` written `'\''`; for a path, expand a leading `~` to the home directory first. This holds for every skill that runs any section of this file, release planning and `/ossify:patch` included.
+
 ---
 
 ## 1. The intake queue
@@ -101,7 +103,6 @@ project. Outside one, use the paired workspace next to the repo — a sibling
 directory whose `.workspace/pairing.json` names this repo as canonical, commonly
 `<repo>-ai`. Resolve the bank as `close/references/harvest.md`, "Where the bank is", says; the line shapes and
 PR-reference forms are `working-a-pr` §5's.
-Fill each single-quoted slot in this file (the ledger path, a ledger entry's `ls-files` path, a feature name or value) as one single-quoted word, with each `'` written `'\''`; for a path, expand a leading `~` to the home directory first. This holds for every skill that runs this file, `/ossify:patch` included.
 
 ```bash
 grep -n -E '^- \[(KL|TD)\] ' '<memory-bank>/tech-debt.md'
@@ -123,7 +124,7 @@ For each overlapping line, record exactly one disposition:
   has fired; a fired trigger is the reason to pull it in, so accepting it anyway
   needs its own reason.
 - **retired** — the code it names is gone. Only an unsuffixed line or one naming the planned repo (`PR #N` for the workspace's canonical, otherwise `PR <owner>/<repo>#N`) can be retired.
-  `git ls-files` matches `*`, `?` and `[` itself but never expands `{…}`: never retire a line on empty output for a path containing `{`; expand the entry into explicit paths first and check each. Show the evidence
+  Retirement is checked file by file: name each file the entry covers, and run the check below on each. An entry that is a pattern rather than one file (a glob or a brace list) is first expanded into the files it covered, read from the commit that removed them. If you cannot list them, keep the line and ask the operator. Show the evidence
   (`git -C "<repo>" ls-files -- '<path>'` prints nothing, and the commit that removed
   it), delete the line from `tech-debt.md`, and note the retirement in `SPINE.md` — for a
   patch, which has no `SPINE.md` and never writes another spine's, in the PR's Evidence.
