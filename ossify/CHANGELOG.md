@@ -11,7 +11,7 @@ they cover.
 
 ## 1.45.15
 
-Since 1.45.15 (#1273, #1277), `start`, `adopt`, `plan-release` and `wayfinder` pass operator wording and ADR text as literal shell arguments. `plan-release` and release close JSON-encode metadata string values before quoting the patch. `work-item`, `close`, `doctor`, `patch` and `handoff` expand a leading `~` before quoting covered paths; `work-item` passes each test command intact to the verifier for execution as written. `patch` quotes the current version and patch branch name. Release close checks each repo's walked SHA recorded in the retrospective before comparing it; a missing or invalid record requires a re-walk. `plan-spine` matches cited signatures literally, and wayfinder binds Markdown bodies as literal text and documents the checked map-number route.
+Since 1.45.15 (#1273, #1277), `start`, `adopt`, `plan-release` and `wayfinder` pass operator wording and ADR text as literal shell arguments. `plan-release` and release close JSON-encode metadata string values before quoting the patch. `work-item`, `close`, `doctor`, `patch` and `handoff` expand a leading `~` before quoting covered paths; `work-item` passes each test command intact to the verifier for execution as written. `patch` quotes the current version and patch branch name, and posts a comment carrying the requester's words from a body file. Release close checks each repo's walked SHA recorded in the retrospective before comparing it; a missing or invalid record requires a re-walk. `plan-spine` matches cited signatures literally, and wayfinder binds Markdown bodies as one single-quoted word (never a heredoc), quotes a supplied map or ticket number before its guard, and documents the checked map-number route.
 
 ## 1.45.14
 

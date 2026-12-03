@@ -178,7 +178,7 @@ always bound by the time this section runs — §1 stops rather than reaching
 here without one.
 `$RESOLUTION` is the answer this session is recording, fed on **stdin** —
 `--body-file -` — so no scratch file lands in the operator's working tree.
-Bind `RESOLUTION` via `$(cat …)` with a quoted-delimiter heredoc (`<<'EOF'`, choosing a delimiter that does not occur on its own line in the body), or assign it as one single-quoted word with each `'` written `'\''`.
+Bind `RESOLUTION` as one single-quoted word with each `'` written `'\''`, newlines kept inside the quotes; never through a heredoc: inside `$(…)`, bash ends a heredoc early at a body line that starts with its delimiter, and the rest runs as commands.
 Bind `ENTRY` as one single-quoted word with each `'` written `'\''`; keep it to one Markdown line.
 In the claim and record calls below, `$MAP` and `$TICKET` are numeric issue ids.
 For a number from the invocation, use the checked value from `SKILL.md` §1.

@@ -188,7 +188,7 @@ five-heading body §3 fixes and `$TICKET_BODY` is the four-part prose §3's
 — so charting drops no scratch file into the operator's working tree.
 
 In each create command's shell, bind `MAP_TITLE` or `TICKET_TITLE` using the operator's wording as one single-quoted word with each `'` written `'\''`, as shown below.
-Bind `MAP_BODY` and `TICKET_BODY` in those same shells via `$(cat …)` with a quoted-delimiter heredoc (`<<'EOF'`, choosing a delimiter that does not occur on its own line in the body), or assign each body as one single-quoted word with each `'` written `'\''`.
+Bind `MAP_BODY` and `TICKET_BODY` in those same shells as one single-quoted word each with each `'` written `'\''`, newlines kept inside the quotes; never through a heredoc: inside `$(…)`, bash ends a heredoc early at a body line that starts with its delimiter, and the rest runs as commands.
 
 `gh issue create` prints the new issue's URL and nothing else, so the
 number every later call needs is captured here, at the one step that

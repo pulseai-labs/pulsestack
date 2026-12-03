@@ -165,6 +165,9 @@ ossify/skills/doctor/references/interop-check.md	"<ai_workspace\.root>"|"<path>"
 ossify/skills/close/SKILL.md	"<walked>"	"<walked>"	'<walked>'
 ossify/skills/handoff/references/compose.md	test -e <handoff path>|test -e "<handoff path>"	test -e <handoff path>~test -e "<handoff path>"	test -e '<handoff path>'~test -e '<handoff path>'
 ossify/skills/wayfinder/references/charting.md	MAP_TITLE="<map title>"|MAP_TITLE=<map title>|TICKET_TITLE="<ticket title>"|TICKET_TITLE=<ticket title>	MAP_TITLE="<map title>"~MAP_TITLE=<map title>~TICKET_TITLE="<ticket title>"~TICKET_TITLE=<ticket title>	MAP_TITLE='<map title>'~MAP_TITLE='<map title>'~TICKET_TITLE='<ticket title>'~TICKET_TITLE='<ticket title>'
+ossify/skills/wayfinder/SKILL.md	with a quoted-delimiter heredoc|via `\$\(cat …\)`	Bind it with a quoted-delimiter heredoc~Bind `X` via `$(cat …)` with	never through a heredoc~Bind `X` as one single-quoted word
+ossify/skills/wayfinder/references/charting.md	with a quoted-delimiter heredoc|via `\$\(cat …\)`	Bind it with a quoted-delimiter heredoc~Bind `X` via `$(cat …)` with	never through a heredoc~Bind `X` as one single-quoted word
+ossify/skills/wayfinder/references/working.md	with a quoted-delimiter heredoc|via `\$\(cat …\)`	Bind it with a quoted-delimiter heredoc~Bind `X` via `$(cat …)` with	never through a heredoc~Bind `X` as one single-quoted word
 B41_ABSENCE
 
 # Controls for the joined match: a double-quoted argument on a continuation
@@ -310,12 +313,12 @@ ossify/skills/plan-release/references/critic-veto.md	plan-release/references/cri
 ossify/skills/plan-release/references/critic-veto.md	plan-release/references/critic-veto.md:198: corrected form	| "no, it stays flesh" | `oss class_set "<spine>" flesh '<the user'\''s reason>'` | `oss veto_add "<spine>" "<finding>" override '<the user'\''s reason>'` — §5's shape, because the user is reversing a fail-closed default |
 ossify/skills/plan-release/references/critic-veto.md	plan-release/references/critic-veto.md:224: corrected form	oss veto_add  "<spine>" "<the original finding>" override '<the user'\''s reason>'
 ossify/skills/plan-release/references/critic-veto.md	critic-veto: both callers quote operator wording and document text	For every skill that runs this file (`plan-release`, `plan-spine`, `close`), fill operator wording and document text (including the user's escalation ruling and override reason) as one single-quoted word per argument with each `'` written `'\''`; this rule does not cover model-written critic findings.
-ossify/skills/wayfinder/SKILL.md	wayfinder: name and bind titles, bodies, resolution and entry in the argument rule	Treat argument text as data: pass a map name or URL, or bind a chart-mode map or ticket title, as one single-quoted word with each `'` written `'\''`, never inside double quotes. Bind the map and ticket bodies (`MAP_BODY` and `TICKET_BODY`) and `RESOLUTION` with a quoted-delimiter heredoc as shown in the references, or as one single-quoted word with the same escaping; bind the one-line `ENTRY` as one single-quoted word with the same escaping.
+ossify/skills/wayfinder/SKILL.md	wayfinder: name and bind titles, bodies, resolution and entry in the argument rule	Bind the map and ticket bodies (`MAP_BODY` and `TICKET_BODY`), `RESOLUTION` and the one-line `ENTRY` as one single-quoted word each with the same escaping, newlines kept inside the quotes; never through a heredoc: inside `$(…)`, bash ends a heredoc early at a body line that starts with its delimiter, and the rest runs as commands.
 ossify/skills/wayfinder/references/charting.md	wayfinder/references/charting.md:188: local rule or binding	In each create command's shell, bind `MAP_TITLE` or `TICKET_TITLE` using the operator's wording as one single-quoted word with each `'` written `'\''`, as shown below.
 ossify/skills/wayfinder/references/charting.md	wayfinder/references/charting.md:195: local rule or binding	MAP_TITLE='<map title>'
 ossify/skills/wayfinder/references/charting.md	wayfinder/references/charting.md:207: local rule or binding	TICKET_TITLE='<ticket title>'
-ossify/skills/wayfinder/references/charting.md	wayfinder charting: bind both Markdown bodies literally	Bind `MAP_BODY` and `TICKET_BODY` in those same shells via `$(cat …)` with a quoted-delimiter heredoc (`<<'EOF'`, choosing a delimiter that does not occur on its own line in the body), or assign each body as one single-quoted word with each `'` written `'\''`.
-ossify/skills/wayfinder/references/working.md	wayfinder working: bind the Markdown resolution literally	Bind `RESOLUTION` via `$(cat …)` with a quoted-delimiter heredoc (`<<'EOF'`, choosing a delimiter that does not occur on its own line in the body), or assign it as one single-quoted word with each `'` written `'\''`.
+ossify/skills/wayfinder/references/charting.md	wayfinder charting: bind both Markdown bodies literally	Bind `MAP_BODY` and `TICKET_BODY` in those same shells as one single-quoted word each with each `'` written `'\''`, newlines kept inside the quotes; never through a heredoc: inside `$(…)`, bash ends a heredoc early at a body line that starts with its delimiter, and the rest runs as commands.
+ossify/skills/wayfinder/references/working.md	wayfinder working: bind the Markdown resolution literally	Bind `RESOLUTION` as one single-quoted word with each `'` written `'\''`, newlines kept inside the quotes; never through a heredoc: inside `$(…)`, bash ends a heredoc early at a body line that starts with its delimiter, and the rest runs as commands.
 ossify/skills/wayfinder/references/working.md	wayfinder working: bind the one-line Markdown entry literally	Bind `ENTRY` as one single-quoted word with each `'` written `'\''`; keep it to one Markdown line.
 ossify/skills/wayfinder/references/tracker.md	wayfinder/references/tracker.md:328: corrected form	`$MAP` is the map's issue number, resolved once — from the name, checked number, or URL the
 ossify/skills/adopt/SKILL.md	adopt/SKILL.md:92: corrected form	`git -C '<root>' rev-parse --show-toplevel` (resolve symlinks on both sides).
@@ -610,6 +613,12 @@ while IFS=$'\t' read -r file rule; do
   t_assert_eq 1 "$?" "$file: rule-below control: $rule"
   rule_before_first_section <(printf '%s\n' '# x' '## 1. First section') "$rule"
   t_assert_eq 1 "$?" "$file: rule-missing control: $rule"
+  rule_before_first_section <(printf '%s\n' '# x' '## 1. First section' "$rule" '## 1. First section') "$rule"
+  t_assert_eq 1 "$?" "$file: first-section-wins control: $rule"
+  rule_before_first_section <(printf '%s\n' '# x' "$rule" '## 1. First section' "$rule") "$rule"
+  t_assert_eq 0 "$?" "$file: first-rule-wins control: $rule"
+  rule_before_first_section <(printf '%s\n' '# x' 'see ## 1. First section' "$rule" '## 1. First section') "$rule"
+  t_assert_eq 0 "$?" "$file: section-anchor control: $rule"
 done <<'SHARED_RULES'
 plan-spine/references/intake-and-ledger.md	This holds for every skill that runs any section of this file
 start/references/bones-registry.md	In the `start` and `adopt` bones flows, fill each bone title, touch-glob CSV or revisit trigger as one single-quoted word with each `'` written `'\''`.
@@ -645,5 +654,11 @@ rule_before_marker <(printf '%s\n' '# x' "$_amend_mark" "$_amend_rule") "$_amend
 t_assert_eq 1 "$?" "amending-a-release: rule-below control"
 rule_before_marker <(printf '%s\n' '# x' "$_amend_mark") "$_amend_rule" "$_amend_mark"
 t_assert_eq 1 "$?" "amending-a-release: rule-missing control"
+rule_before_marker <(printf '%s\n' '# x' "$_amend_mark" "$_amend_rule" "$_amend_mark") "$_amend_rule" "$_amend_mark"
+t_assert_eq 1 "$?" "amending-a-release: first-marker-wins control"
+rule_before_marker <(printf '%s\n' '# x' "$_amend_rule" "$_amend_mark" "$_amend_rule") "$_amend_rule" "$_amend_mark"
+t_assert_eq 0 "$?" "amending-a-release: first-rule-wins control"
+rule_before_marker <(printf '%s\n' '# x' "see $_amend_mark" "$_amend_rule" "$_amend_mark") "$_amend_rule" "$_amend_mark"
+t_assert_eq 0 "$?" "amending-a-release: marker-anchor control"
 
 t_summary
