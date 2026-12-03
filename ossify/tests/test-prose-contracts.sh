@@ -2383,6 +2383,8 @@ while IFS=$'\t' read -r unsafe safe; do
 done <<'INTEROP_MOVE_CONTROLS'
 git mv '<path>'	git -C '<ai_workspace.root>' mv '<path>'
 || mv '<path>'	mv '<path>'
+git mv "<path>"	git -C '<ai_workspace.root>' mv "<path>"
+|| mv "<path>"	mv "<path>"
 INTEROP_MOVE_CONTROLS
 # E2: the inputs are re-read after the yes, before any write - a plan approved
 # against different bytes is not an approval.

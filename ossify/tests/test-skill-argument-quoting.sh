@@ -300,13 +300,13 @@ ossify/skills/plan-release/SKILL.md	plan-release/SKILL.md:433: corrected form	Tr
 ossify/skills/plan-release/SKILL.md	plan-release/SKILL.md:140: corrected form	oss release_set_meta "<release-id>" '<JSON patch with a real_use_findings array>'
 ossify/skills/plan-release/SKILL.md	plan-release: JSON-encode every metadata patch's string values	For every `release_set_meta` patch, JSON-encode each string value (including exit criteria, the next sketch's goal and candidates, and real-use findings), then pass the whole patch as one single-quoted word with each `'` written `'\''`.
 ossify/skills/close/references/release-close.md	release-close: encode the next sketch before quoting the patch	For the `release_set_meta` patch below, JSON-encode each string value (the next sketch's goal and each candidate), then pass the whole patch as one single-quoted word with each `'` written `'\''`.
-ossify/skills/plan-release/references/amending-a-release.md	amending-a-release: encode existing and new criteria before quoting the patch	JSON-encode each existing and new criterion as a string value, then pass the whole patch as one single-quoted word with each `'` written `'\''`.
+ossify/skills/plan-release/references/amending-a-release.md	amending-a-release: encode existing and new criteria before quoting the patch	for `release_set_meta`, JSON-encode each existing and new exit criterion as a string value, then pass the whole patch as one single-quoted word with each `'` written `'\''`.
 ossify/skills/plan-release/references/class-declaration.md	plan-release/references/class-declaration.md:201: corrected form	oss feature_add '<name>' '<the value it would enable>' bone feature-map-return
 ossify/skills/plan-release/references/feature-map-grooming.md	plan-release/references/feature-map-grooming.md:26: corrected form	oss feature_add '<name>' '<value>' "<bone|flesh>" "<source>" [<intake-issue>]
 ossify/skills/plan-release/references/critic-veto.md	plan-release/references/critic-veto.md:197: corrected form	| "yes, it is a bone" | `oss class_set "<spine>" bone 'escalation resolved: <the ruling>'` | the original `escalate` record stands |
 ossify/skills/plan-release/references/critic-veto.md	plan-release/references/critic-veto.md:198: corrected form	| "no, it stays flesh" | `oss class_set "<spine>" flesh '<the user'\''s reason>'` | `oss veto_add "<spine>" "<finding>" override '<the user'\''s reason>'` — §5's shape, because the user is reversing a fail-closed default |
 ossify/skills/plan-release/references/critic-veto.md	plan-release/references/critic-veto.md:224: corrected form	oss veto_add  "<spine>" "<the original finding>" override '<the user'\''s reason>'
-ossify/skills/plan-release/references/critic-veto.md	critic-veto: both callers quote operator wording and document text	For `plan-release` and `close`, fill operator wording and document text (including the user's escalation ruling and override reason) as one single-quoted word per argument with each `'` written `'\''`; this rule does not cover model-written critic findings.
+ossify/skills/plan-release/references/critic-veto.md	critic-veto: both callers quote operator wording and document text	For every skill that runs this file (`plan-release`, `plan-spine`, `close`), fill operator wording and document text (including the user's escalation ruling and override reason) as one single-quoted word per argument with each `'` written `'\''`; this rule does not cover model-written critic findings.
 ossify/skills/wayfinder/SKILL.md	wayfinder: name and bind titles, bodies, resolution and entry in the argument rule	Treat argument text as data: pass a map name or URL, or bind a chart-mode map or ticket title, as one single-quoted word with each `'` written `'\''`, never inside double quotes. Bind the map and ticket bodies (`MAP_BODY` and `TICKET_BODY`) and `RESOLUTION` with a quoted-delimiter heredoc as shown in the references, or as one single-quoted word with the same escaping; bind the one-line `ENTRY` as one single-quoted word with the same escaping.
 ossify/skills/wayfinder/references/charting.md	wayfinder/references/charting.md:188: local rule or binding	In each create command's shell, bind `MAP_TITLE` or `TICKET_TITLE` using the operator's wording as one single-quoted word with each `'` written `'\''`, as shown below.
 ossify/skills/wayfinder/references/charting.md	wayfinder/references/charting.md:195: local rule or binding	MAP_TITLE='<map title>'
@@ -322,6 +322,8 @@ ossify/skills/adopt/SKILL.md	adopt/SKILL.md:229: corrected form	3. Mint each: `o
 ossify/skills/adopt/SKILL.md	adopt: quote imported ADR fields and slot classes in start's reused templates	Fill imported ADR references, titles, touch-glob CSVs and revisit triggers, feature names and values, risk-gate wording, posture titles and the data-overlay seam as one single-quoted word each with each `'` written `'\''`, including in the `start` templates and references you run.
 ossify/skills/adopt/SKILL.md	adopt: expand tilde for the root, probe directory and composition root	Expand a leading `~` to the home directory before filling an AI workspace root, worktree probe directory or composition-root path as one single-quoted word with each `'` written `'\''`.
 ossify/skills/close/SKILL.md	close: use only the checked commit recorded in the retrospective	Before filling release close's walked commit slot, require the retrospective to record 7–40 lowercase hex characters for that repo and single-quote only the checked value (`references/release-close.md` §8).
+ossify/skills/close/SKILL.md	close: names the report path and the JSON metadata patch	tracked file paths and the work item's report path (a leading `~` expanded first) as one single-quoted word each
+ossify/skills/close/SKILL.md	close: JSON-encodes a metadata patch before quoting it	JSON-encode each string value of a `release_set_meta` patch, then single-quote the whole patch the same way.
 ossify/skills/close/references/release-close.md	release-close: check the recorded SHA for each repo	Before running the comparison below, require each repo's walked commit recorded in the retrospective to be 7–40 lowercase hex characters (`[0-9a-f]`).
 ossify/skills/close/references/release-close.md	release-close: stop and re-walk without a valid recorded SHA	A missing or invalid recorded walked commit is no equivalence: stop the comparison and re-walk. Never ask for the commit or fill it from memory.
 ossify/skills/close/references/release-close.md	close/references/release-close.md:472: corrected form	`git -C "<root>" diff --name-only --no-renames '<walked>' "<closing ref>"`), together with every
@@ -332,7 +334,7 @@ ossify/skills/patch/SKILL.md	patch: PR creation takes the literal branch name	gh
 ossify/skills/patch/SKILL.md	patch: quote the current version and branch name	Treat argument text as data: fill each issue number, repository selector, PR title, current version and branch name as one single-quoted word with each `'` written `'\''`, never inside double quotes. Run §1's number guard for issue input.
 ossify/skills/patch/SKILL.md	patch/SKILL.md:208: local rule or binding	In `'<repo-root>'` and `'<new-worktree-path>'` slots, expand a leading `~` to the home directory first, then fill each as one single-quoted word with each `'` written `'\''`.
 ossify/skills/close/references/work-item-close.md	close: bind the complete return's report path literally	report='<report_path from the complete return>'
-ossify/skills/close/references/work-item-close.md	close: expand the report path's leading tilde before binding it	If `report_path` starts with `~`, expand it to the home directory before filling the path as one single-quoted word with each `'` written `'\''`.
+ossify/skills/close/references/work-item-close.md	close: expand the report path's leading tilde before binding it	Expand a leading `~` in `report_path` to the home directory, then fill the path as one single-quoted word with each `'` written `'\''`.
 ossify/skills/handoff/SKILL.md	handoff/SKILL.md:8: corrected form	Treat the topic as data, not a command: if the derived handoff path needs a shell check, expand a leading `~` to the home directory and pass that path as one single-quoted word with each `'` written `'\''`, never inside double quotes.
 ossify/skills/handoff/references/compose.md	handoff/references/compose.md:70: local rule or binding	For `/ossify:handoff`'s `'<handoff path>'` check, expand a leading `~` to the home directory and fill the path as one single-quoted word with each `'` written `'\''`.
 ossify/skills/plan-spine/references/citation-foldin.md	plan-spine/references/citation-foldin.md:42: corrected form	grep -n -F -- 'fn submit_order' 'src/app/orders.rs' || true  # the signature is still there
@@ -610,10 +612,33 @@ plan-spine/references/intake-and-ledger.md	This holds for every skill that runs 
 start/references/bones-registry.md	In the `start` and `adopt` bones flows, fill each bone title, touch-glob CSV or revisit trigger as one single-quoted word with each `'` written `'\''`.
 start/references/posture-block.md	For `start` and `adopt`, fill the whole posture title, touch-glob CSV, revisit trigger and data-overlay seam as one single-quoted word each with each `'` written `'\''`.
 start/references/posture-block.md	Before filling a composition-root path, expand a leading `~` to the home directory, then quote it the same way.
-plan-release/references/critic-veto.md	For `plan-release` and `close`, fill operator wording and document text (including the user's escalation ruling and override reason) as one single-quoted word per argument with each `'` written `'\''`; this rule does not cover model-written critic findings.
+plan-release/references/critic-veto.md	For every skill that runs this file (`plan-release`, `plan-spine`, `close`), fill operator wording and document text (including the user's escalation ruling and override reason) as one single-quoted word per argument with each `'` written `'\''`; this rule does not cover model-written critic findings.
 work-item/references/tdd-loop.md	For `work-item` and `patch`, expand a leading `~` to the home directory and fill the worktree path as one single-quoted word with each `'` written `'\''`.
 work-item/references/debugging.md	For `work-item` and `patch`, expand a leading `~` to the home directory and fill the worktree path as one single-quoted word with each `'` written `'\''`.
 work-item/references/report-contract.md	For `work-item` and `close`, expand a leading `~` to the home directory before filling the orchestrator's report and spec paths for the cross-check; fill each as one single-quoted word with each `'` written `'\''`.
+start/references/journey-map.md	For every skill that runs this file (`start`, `adopt`), fill each feature name and user value as one single-quoted word with each `'` written `'\''`.
+start/references/risk-gates.md	For every skill that runs this file (`start`, `adopt`), fill each risk-gate name, touch-glob CSV and controls CSV as one single-quoted word with each `'` written `'\''`.
+start/references/smoke-test-pass.md	For every skill that runs this file (`start`, `adopt`, `wayfinder`), fill each feature name and value as one single-quoted word with each `'` written `'\''`.
+start/references/spike-contract.md	For every skill that runs this file (`start`, `adopt`, `wayfinder`), fill each feature name and value as one single-quoted word with each `'` written `'\''`.
 SHARED_RULES
+
+# #1279 round 2 C2: amending-a-release has no numbered section; its rule must sit above the first step.
+rule_before_marker() { # file, rule literal, marker literal
+  RULE="$2" MARK="$3" awk '
+    !rule_line && index($0, ENVIRON["RULE"]) { rule_line = NR }
+    !mark_line && index($0, ENVIRON["MARK"]) == 1 { mark_line = NR }
+    END { exit !(rule_line && mark_line && rule_line < mark_line) }
+  ' "$1"
+}
+_amend_rule="For every skill that runs this file (\`plan-release\`, \`plan-spine\`), fill the spine name as one single-quoted word with each \`'\` written \`'\\''\`;"
+_amend_mark='1. Select the candidate'
+rule_before_marker "$SKILLS/plan-release/references/amending-a-release.md" "$_amend_rule" "$_amend_mark"
+t_assert_eq 0 "$?" "amending-a-release: shared quoting rule sits above step 1"
+rule_before_marker <(printf '%s\n' '# x' "$_amend_rule" "$_amend_mark") "$_amend_rule" "$_amend_mark"
+t_assert_eq 0 "$?" "amending-a-release: rule-above control"
+rule_before_marker <(printf '%s\n' '# x' "$_amend_mark" "$_amend_rule") "$_amend_rule" "$_amend_mark"
+t_assert_eq 1 "$?" "amending-a-release: rule-below control"
+rule_before_marker <(printf '%s\n' '# x' "$_amend_mark") "$_amend_rule" "$_amend_mark"
+t_assert_eq 1 "$?" "amending-a-release: rule-missing control"
 
 t_summary
