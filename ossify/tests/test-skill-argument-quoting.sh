@@ -46,6 +46,9 @@ ossify/skills/work-pr/references/loop.md	work-pr: read the checked PR's mergeabi
 ossify/skills/work-pr/references/loop.md	work-pr: merge the checked PR at the reviewed head	gh pr merge "${pr:?}" --match-head-commit
 ossify/skills/wayfinder/SKILL.md	wayfinder: map number binding is literal	map_number='<map number>'
 ossify/skills/wayfinder/SKILL.md	wayfinder: ticket number binding is literal	ticket_number='<ticket number>'
+ossify/skills/wayfinder/SKILL.md	wayfinder: map and ticket numbers are quoted before the guard	strip a leading `#` (it is not part of the number), then fill the slot as one single-quoted word with each `'` written `'\''`, so the guard below sees the whole text.
+ossify/skills/patch/SKILL.md	patch: a comment carrying the requester's words goes through a body file	post a comment that carries the requester's words from a file with `gh issue comment --body-file`, never with `--body`.
+ossify/skills/patch/SKILL.md	patch: issue input runs the number guard	never with `--body`. Run §1's number guard for issue input.
 ossify/skills/wayfinder/SKILL.md	wayfinder: resolve the tracker only after numeric guards	Resolve the tracker first, either way, after any numeric argument has passed its guard:
 ossify/skills/wayfinder/references/working.md	wayfinder: map name is one jq argument, compared locally	jq --arg name '<map name>' '[.[] | select(.title == $name) | .number]'
 ossify/skills/wayfinder/references/working.md	wayfinder: map URL is one shell literal	-- '<map URL>'
@@ -331,7 +334,7 @@ ossify/skills/patch/SKILL.md	patch: worktree creation takes the literal branch n
 ossify/skills/patch/SKILL.md	patch: version search takes the literal current version after the option terminator	git grep -n -F -- '<current version>'
 ossify/skills/patch/SKILL.md	patch: push takes the literal branch name	git -C '<new-worktree-path>' push -u origin 'fix/<plugin-or-project>-<version>'
 ossify/skills/patch/SKILL.md	patch: PR creation takes the literal branch name	gh pr create --repo '<owner/repo>' --base "<default-branch>" --head 'fix/<plugin-or-project>-<version>' --title '<title>' --body-file "<body-file>"
-ossify/skills/patch/SKILL.md	patch: quote the current version and branch name	Treat argument text as data: fill each issue number, repository selector, PR title, current version and branch name as one single-quoted word with each `'` written `'\''`, never inside double quotes. Run §1's number guard for issue input.
+ossify/skills/patch/SKILL.md	patch: quote the current version and branch name	Treat argument text as data: fill each issue number, repository selector, PR title, current version and branch name as one single-quoted word with each `'` written `'\''`, never inside double quotes;
 ossify/skills/patch/SKILL.md	patch/SKILL.md:208: local rule or binding	In `'<repo-root>'` and `'<new-worktree-path>'` slots, expand a leading `~` to the home directory first, then fill each as one single-quoted word with each `'` written `'\''`.
 ossify/skills/close/references/work-item-close.md	close: bind the complete return's report path literally	report='<report_path from the complete return>'
 ossify/skills/close/references/work-item-close.md	close: expand the report path's leading tilde before binding it	Expand a leading `~` in `report_path` to the home directory, then fill the path as one single-quoted word with each `'` written `'\''`.

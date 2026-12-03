@@ -205,5 +205,5 @@ adopt it.
 invocation (`Skill()`), or a natural-language request, read the literal tokens
 from the invocation or request. **Never write a dollar-digit positional.** With no
 argument, ask which issues or which defect; never pick one.
-Treat argument text as data: fill each issue number, repository selector, PR title, current version and branch name as one single-quoted word with each `'` written `'\''`, never inside double quotes. Run §1's number guard for issue input.
+Treat argument text as data: fill each issue number, repository selector, PR title, current version and branch name as one single-quoted word with each `'` written `'\''`, never inside double quotes; post a comment that carries the requester's words from a file with `gh issue comment --body-file`, never with `--body`. Run §1's number guard for issue input.
 In `'<repo-root>'` and `'<new-worktree-path>'` slots, expand a leading `~` to the home directory first, then fill each as one single-quoted word with each `'` written `'\''`.
