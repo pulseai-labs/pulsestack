@@ -45,10 +45,12 @@ is then equally suspect.
 
 _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on Claude Code, Codex and OMP, so `oss` resolves in every Bash call; a variable set in one call is gone in the next._
 
+Expand a leading `~` to the home directory and fill each spec or worktree path as one single-quoted word with each `'` written `'\''`.
+
 Read the spec end to end (Read tool, absolute path), then:
 
 ```bash
-oss verify_acs "<abs spec path>"
+oss verify_acs '<abs spec path>'
 ```
 
 One TSV row per `auto:` AC — `label <tab> command <tab> expectation` — in
@@ -77,7 +79,7 @@ bad_exit() { # $1 = the text after 'exit ' ; returns 0 when it is NOT a usable 0
   if [ "${#m}" -gt 3 ] || [ "$m" -gt 255 ]; then return 0; fi
   return 1
 }
-acs_rc=0; acs="$(oss verify_acs "<abs spec path>")" || acs_rc=$?
+acs_rc=0; acs="$(oss verify_acs '<abs spec path>')" || acs_rc=$?
 [ "$acs_rc" -eq 0 ] || echo "GAP: verify_acs exited $acs_rc - the spec did not parse"
 printf '%s\n' "$acs" | while IFS=$'\t' read -r label cmd exp; do
   [ -n "$label" ] || continue
@@ -112,8 +114,8 @@ keyed by spine). Skip them here.
 ### Gate 3 — the worktree is real, clean, and on the declared branch
 
 ```bash
-git -C "<worktree-abs>" status --porcelain          # MUST print nothing
-git -C "<worktree-abs>" rev-parse --abbrev-ref HEAD # MUST equal the declared branch
+git -C '<worktree-abs>' status --porcelain          # MUST print nothing
+git -C '<worktree-abs>' rev-parse --abbrev-ref HEAD # MUST equal the declared branch
 ```
 
 Three ways this fails, all gaps:

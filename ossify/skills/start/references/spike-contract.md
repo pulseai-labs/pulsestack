@@ -1,5 +1,7 @@
 # Feasibility spike contract
 
+For every skill that runs this file (`start`, `adopt`, `wayfinder`), fill each feature name and value as one single-quoted word with each `'` written `'\''`.
+
 Depth for SKILL.md §9a. The feasibility spike is lifecycle **station 3** (spec
 §4) — optional, explicit, and **disposable by contract**. It is routed under
 `start` because the uncertainty it resolves is a spec-core uncertainty.

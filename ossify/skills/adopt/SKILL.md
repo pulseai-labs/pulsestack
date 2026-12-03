@@ -89,10 +89,10 @@ Class P uses `references/plain-repo.md` §3, not the legacy close.
   Sweep every declared repo with `git -C "$(oss repo_root <name>)" status --porcelain --untracked-files=all`.
   For the AI workspace, read `ai_workspace.git_tracked` as a hint, not the determination
   (`../close/references/boundary-audit.md`): whether true, false or absent, run
-  `git -C "<root>" rev-parse --show-toplevel` (resolve symlinks on both sides).
+  `git -C '<root>' rev-parse --show-toplevel` (resolve symlinks on both sides).
   It prints the root: sweep the workspace's porcelain too.
   It prints a parent directory: sweep only the workspace's part,
-  `git -C "<root>" status --porcelain --untracked-files=all -- .`, and name the nesting
+  `git -C '<root>' status --porcelain --untracked-files=all -- .`, and name the nesting
   as a finding (at close, `boundary-audit.md` blocks it unless the parent is a declared repo).
   It fails: run it under `LC_ALL=C`. Only an error that says `not a git repository` means no repository:
   skip that porcelain half and name the skip in the adoption record.
@@ -115,7 +115,7 @@ Class P uses `references/plain-repo.md` §3, not the legacy close.
   under: **that repo is the only one it addresses.** Probe every other declared
   repo at `<repo-root>/.worktrees`. A routed value under no declared repo's root
   is itself a finding — name it, and probe the conventional path everywhere.
-  Then `find <dir> -mindepth 1 -maxdepth 1` per repo. Count only a directory that holds an entry:
+  Then `find '<dir>' -mindepth 1 -maxdepth 1` per repo. Count only a directory that holds an entry:
   an empty directory is named as residue and does not refuse on its own.
   A directory holding anything still refuses, naming its path, under the contract above
   (a plain probe; the oss verb needs the state A2 just forbade).
@@ -226,8 +226,7 @@ a list of no gaps is not evidence that the pass ran.
    everywhere it is read.
 2. Map each ADR to one of the nine categories (`/start` §7's checklist).
    Multiple ADRs may share a category; a category may have none.
-3. Mint each: `oss bone_add "<ADR-ref>" "<title>" "<touch-glob-csv>" "<revisit
-   trigger>"` — touch surfaces from the paths the decision actually governs,
+3. Mint each: `oss bone_add '<ADR-ref>' '<title>' '<touch-glob-csv>' '<revisit trigger>'` — touch surfaces from the paths the decision actually governs,
    at module granularity (`/start` §7's glob semantics).
 4. **Status `Accepted`, not `Proposed`.** `/start` §7's protocol is Proposed,
    flipped to Accepted once a release exercises it; the adopted baseline **is**
@@ -354,6 +353,8 @@ Never write a dollar-digit positional in the command body. On a direct skill
 invocation (`Skill()`) or a natural-language request, read the literal argument
 token from the invocation or request.
 Treat the name as data, not a command: pass it to `oss init` as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+Fill imported ADR references, titles, touch-glob CSVs and revisit triggers, feature names and values, risk-gate wording, posture titles and the data-overlay seam as one single-quoted word each with each `'` written `'\''`, including in the `start` templates and references you run.
+Expand a leading `~` to the home directory before filling an AI workspace root, worktree probe directory or composition-root path as one single-quoted word with each `'` written `'\''`.
 The only argument is an optional project name, passed to `oss init`; when absent,
 ask before initializing. The command is Claude-Code-only; on Codex the skill body is the native
 `adopt` skill.

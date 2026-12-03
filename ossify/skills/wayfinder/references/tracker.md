@@ -325,7 +325,7 @@ exception is the claim re-read: it runs the query again immediately before
 assigning, because an assignment made after the first response is the fact it
 must see (#336).
 
-`$MAP` is the map's issue number, resolved once — from the name or URL the
+`$MAP` is the map's issue number, resolved once — from the name, checked number, or URL the
 operator gave — and never asked for again. The bracket in each output line is
 the ticket's type label: `wayfinder:research`, `wayfinder:smoke-test`,
 `wayfinder:spike`, `wayfinder:prototype`, `wayfinder:grilling`, or

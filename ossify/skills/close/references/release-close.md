@@ -413,6 +413,8 @@ optional:**
 The rolling-wave crank, and the reason this ceremony is a planning input rather
 than only an accounting one.
 
+For the `release_set_meta` patch below, JSON-encode each string value (the next sketch's goal and each candidate), then pass the whole patch as one single-quoted word with each `'` written `'\''`.
+
 ```bash
 oss feature_list                                    # the map, as JSON
 oss feature_add "<name>" "<the value it unlocks>" "<bone|flesh>" release-retro
@@ -464,12 +466,15 @@ inventory with the surface it covers pinned (`boundary-audit.md` §6). An
 overridden close reports under the audit's third verdict, never as `clean`
 (`boundary-audit.md` §7).
 
+Before running the comparison below, require each repo's walked commit recorded in the retrospective to be 7–40 lowercase hex characters (`[0-9a-f]`).
+A missing or invalid recorded walked commit is no equivalence: stop the comparison and re-walk. Never ask for the commit or fill it from memory.
+
 **A halt here is not free, and steps 1-6 are not free to repeat.** A re-close
 re-runs §3; the `auto:` half always re-runs (`oss demo_run`). Its `user:` half
 may cite the prior walk only if the retrospective records the walked commit for
 every repo the walk exercised, the full per-repo list of paths changed from that
 commit to the closing ref is shown (for example,
-`git -C "<root>" diff --name-only --no-renames "<walked>" "<closing ref>"`), together with every
+`git -C "<root>" diff --name-only --no-renames '<walked>' "<closing ref>"`), together with every
 path the fix changed outside a commit (an untracked or ignored file added,
 removed or edited), and the demo-walk
 holder (`cumulative-demo.md` §3: the operator, or the role a standing order gives

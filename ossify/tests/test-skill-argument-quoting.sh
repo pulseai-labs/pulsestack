@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# #1269, #1271 and #1275: a closed list of shipped argument templates, never executed by this pin.
+# #1269, #1271, #1275, #1273 and #1277: shipped argument templates, never executed by this pin.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SKILLS="$HERE/../skills"
 ROOT="$HERE/../.."
@@ -46,6 +46,9 @@ ossify/skills/work-pr/references/loop.md	work-pr: read the checked PR's mergeabi
 ossify/skills/work-pr/references/loop.md	work-pr: merge the checked PR at the reviewed head	gh pr merge "${pr:?}" --match-head-commit
 ossify/skills/wayfinder/SKILL.md	wayfinder: map number binding is literal	map_number='<map number>'
 ossify/skills/wayfinder/SKILL.md	wayfinder: ticket number binding is literal	ticket_number='<ticket number>'
+ossify/skills/wayfinder/SKILL.md	wayfinder: map and ticket numbers are quoted before the guard	strip a leading `#` (it is not part of the number), then fill the slot as one single-quoted word with each `'` written `'\''`, so the guard below sees the whole text.
+ossify/skills/patch/SKILL.md	patch: a comment carrying the requester's words goes through a body file	post a comment that carries the requester's words from a file with `gh issue comment --body-file`, never with `--body`.
+ossify/skills/patch/SKILL.md	patch: issue input runs the number guard	never with `--body`. Run §1's number guard for issue input.
 ossify/skills/wayfinder/SKILL.md	wayfinder: resolve the tracker only after numeric guards	Resolve the tracker first, either way, after any numeric argument has passed its guard:
 ossify/skills/wayfinder/references/working.md	wayfinder: map name is one jq argument, compared locally	jq --arg name '<map name>' '[.[] | select(.title == $name) | .number]'
 ossify/skills/wayfinder/references/working.md	wayfinder: map URL is one shell literal	-- '<map URL>'
@@ -129,6 +132,44 @@ crew/skills/orchestrate/references/layers/herdr.md	herdr tab rename.*"<seat labe
 crew/skills/orchestrate/references/briefs.md	--title[ =]"<title>" --body-file	--title "<title>" --body-file~--title="<title>" --body-file	--title '<title>' --body-file~--title='<title>' --body-file
 ABSENCE
 
+while IFS=$'\t' read -r file forbidden unsafe safe; do
+  forbidden_hit "$ROOT/$file" "$forbidden"
+  t_assert_eq 1 "$?" "$file: no superseded argument form"
+  absence_controls "$file" "$forbidden" "$unsafe" "$safe"
+done <<'B41_ABSENCE'
+ossify/skills/start/SKILL.md	"<title>"|"<touch-glob-csv>"|"<revisit trigger>"|"<root>"|^Treat the project name, feature names and values, and risk-gate wording as data, not commands: pass each as one single-quoted word with each `'` written `'\\''`, never inside double quotes\.$	"<title>"~"<touch-glob-csv>"~"<revisit trigger>"~"<root>"~Treat the project name, feature names and values, and risk-gate wording as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.	'<title>'~'<touch-glob-csv>'~'<revisit trigger>'~'<root>'~Treat the project name, feature names and values, risk-gate wording, and bone titles, touch-glob CSVs and revisit triggers as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+ossify/skills/start/references/bones-registry.md	"<title>"|"<touch-glob-csv>"|"<revisit trigger>"|"<trigger>"|"packages/core/src/domain/\*\*,packages/core/src/port\.rs"|"Hexagonal core with six port traits"|"src/domain/\*\*,src/port\.rs,src/adapters/\*\*"|"revisit when a second storage backend is needed"|"No persistent state at Release 0"|"not-applicable"|"revisit when the first store lands"	"<title>"~"<touch-glob-csv>"~"<revisit trigger>"~"<trigger>"~"packages/core/src/domain/**,packages/core/src/port.rs"~"Hexagonal core with six port traits"~"src/domain/**,src/port.rs,src/adapters/**"~"revisit when a second storage backend is needed"~"No persistent state at Release 0"~"not-applicable"~"revisit when the first store lands"	'<title>'~'<touch-glob-csv>'~'<revisit trigger>'~'<trigger>'~'packages/core/src/domain/**,packages/core/src/port.rs'~'Hexagonal core with six port traits'~'src/domain/**,src/port.rs,src/adapters/**'~'revisit when a second storage backend is needed'~'No persistent state at Release 0'~'not-applicable'~'revisit when the first store lands'
+ossify/skills/start/references/posture-block.md	"Privacy posture: <posture> via <channel>"|"<seam files, private modules, composition root globs>"|"<revisit trigger seeded from revenue intent>"|"/abs/path/to/composition/root"|"<repo-relative composition root>"	"Privacy posture: <posture> via <channel>"~"<seam files, private modules, composition root globs>"~"<revisit trigger seeded from revenue intent>"~"/abs/path/to/composition/root"~"<repo-relative composition root>"	'Privacy posture: <posture> via <channel>'~'<seam files, private modules, composition root globs>'~'<revisit trigger seeded from revenue intent>'~'/abs/path/to/composition/root'~'<repo-relative composition root>'
+ossify/skills/plan-release/SKILL.md	"<name>"|"<one-line user value>"|"<the user's reason>"|^Treat the release name, goal and spine names as data, not commands: pass each as one single-quoted word with each `'` written `'\\''`, never inside double quotes\.$|'\{"real_use_findings":\["<finding>","<finding>"\]\}'	"<name>"~"<one-line user value>"~"<the user's reason>"~Treat the release name, goal and spine names as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.~'{"real_use_findings":["<finding>","<finding>"]}'	'<name>'~'<one-line user value>'~'<the user'\''s reason>'~Treat the release name, goal, spine names, feature names and values, and the user's override reason or escalation ruling as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.~'<JSON patch with a real_use_findings array>'
+ossify/skills/plan-release/references/class-declaration.md	"<name>"|"<the value it would enable>"	"<name>"~"<the value it would enable>"	'<name>'~'<the value it would enable>'
+ossify/skills/plan-release/references/feature-map-grooming.md	"<name>"|"<value>"	"<name>"~"<value>"	'<name>'~'<value>'
+ossify/skills/plan-release/references/real-use-findings.md	"compare two backtest runs"|"iterate on a strategy without losing the previous result"	"compare two backtest runs"~"iterate on a strategy without losing the previous result"	'compare two backtest runs'~'iterate on a strategy without losing the previous result'
+ossify/skills/plan-release/references/critic-veto.md	"escalation resolved: <the ruling>"|"<the user's reason>"	"escalation resolved: <the ruling>"~"<the user's reason>"	'escalation resolved: <the ruling>'~'<the user'\''s reason>'
+ossify/skills/wayfinder/SKILL.md	^Treat argument text as data: pass a map name or URL as one single-quoted word with each `'` written `'\\''`, never inside double quotes\.$	Treat argument text as data: pass a map name or URL as one single-quoted word with each `'` written `'\''`, never inside double quotes.	Treat argument text as data: pass a map name or URL, or bind a chart-mode map or ticket title, as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+ossify/skills/wayfinder/references/tracker.md	^`\$MAP` is the map's issue number, resolved once — from the name or URL the$	`$MAP` is the map's issue number, resolved once — from the name or URL the	`$MAP` is the map's issue number, resolved once — from the name, checked number, or URL the
+ossify/skills/adopt/SKILL.md	"<root>"|find <dir>|"<ADR-ref>"|"<title>"|"<touch-glob-csv>"|"<revisit	"<root>"~find <dir>~"<ADR-ref>"~"<title>"~"<touch-glob-csv>"~"<revisit	'<root>'~find '<dir>'~'<ADR-ref>'~'<title>'~'<touch-glob-csv>'~'<revisit trigger>'
+ossify/skills/close/references/release-close.md	"<walked>"|ask for that repo's walked commit SHA	"<walked>"~ask for that repo's walked commit SHA	'<walked>'~Never ask for the commit or fill it from memory.
+ossify/skills/patch/SKILL.md	"<new-worktree-path>"|git -C <repo-root>|git -C <new-worktree-path>|git -C "<repo-root>"|git grep -n -F "<current version>"|"fix/<plugin-or-project>-<version>"	"<new-worktree-path>"~git -C <repo-root>~git -C <new-worktree-path>~git -C "<repo-root>"~git grep -n -F "<current version>"~"fix/<plugin-or-project>-<version>"	'<new-worktree-path>'~git -C '<repo-root>'~git -C '<new-worktree-path>'~git -C '<repo-root>'~git grep -n -F -- '<current version>'~'fix/<plugin-or-project>-<version>'
+ossify/skills/close/references/work-item-close.md	report="<report_path from the complete return>"	report="<report_path from the complete return>"	report='<report_path from the complete return>'
+ossify/skills/handoff/SKILL.md	if the derived handoff path needs a shell check, pass that path	if the derived handoff path needs a shell check, pass that path	if the derived handoff path needs a shell check, first expand the home directory
+ossify/skills/plan-spine/references/citation-foldin.md	grep -n -- 'fn submit_order'	grep -n -- 'fn submit_order'	grep -n -F -- 'fn submit_order'
+ossify/agents/implementer-agent.md	"<abs spec path>"|"<worktree-abs>"|"<command>"|"<expectation>"	"<abs spec path>"~"<worktree-abs>"~"<command>"~"<expectation>"	'<abs spec path>'~'<worktree-abs>'~'<command>'~'<expectation>'
+ossify/skills/work-item/SKILL.md	"<abs spec path>"|"<worktree-abs>"|"<command>"|"<expectation>"	"<abs spec path>"~"<worktree-abs>"~"<command>"~"<expectation>"	'<abs spec path>'~'<worktree-abs>'~'<command>'~'<expectation>'
+ossify/skills/work-item/references/pre-flight.md	"<abs spec path>"|"<worktree-abs>"	"<abs spec path>"~"<worktree-abs>"	'<abs spec path>'~'<worktree-abs>'
+ossify/skills/work-item/references/handoff-contract.md	"<abs spec path>"|"<worktree-abs>"|"<command>"|"<expectation>"	"<abs spec path>"~"<worktree-abs>"~"<command>"~"<expectation>"	'<abs spec path>'~'<worktree-abs>'~'<command>'~'<expectation>'
+ossify/skills/work-item/references/tdd-loop.md	"<worktree-abs>"|"pytest tests/test_slugify\.py::test_ascii_slug"|"exit 0"|"python -m tocgen sample\.md"|"output contains - \[Install\]\(#install\)"|oss zero_tests_guard "pytest tests/"	"<worktree-abs>"~"pytest tests/test_slugify.py::test_ascii_slug"~"exit 0"~"python -m tocgen sample.md"~"output contains - [Install](#install)"~oss zero_tests_guard "pytest tests/"	'<worktree-abs>'~'pytest tests/test_slugify.py::test_ascii_slug'~'exit 0'~'python -m tocgen sample.md'~'output contains - [Install](#install)'~oss zero_tests_guard 'pytest tests/'
+ossify/skills/work-item/references/debugging.md	"<worktree-abs>"	"<worktree-abs>"	'<worktree-abs>'
+ossify/skills/work-item/references/report-contract.md	"<abs report path>"|"<abs spec path>"	"<abs report path>"~"<abs spec path>"	'<abs report path>'~'<abs spec path>'
+ossify/skills/doctor/SKILL.md	never pass the raw token to another shell template[.]$	never pass the raw token to another shell template.	never pass the raw token to another shell template. For the interop move,
+ossify/skills/doctor/references/interop-check.md	"<ai_workspace\.root>"|"<path>"|"<ai_workspace\.root>/AGENTS\.md"	"<ai_workspace.root>"~"<path>"~"<ai_workspace.root>/AGENTS.md"	'<ai_workspace.root>'~'<path>'~'<ai_workspace.root>/AGENTS.md'
+ossify/skills/close/SKILL.md	"<walked>"	"<walked>"	'<walked>'
+ossify/skills/handoff/references/compose.md	test -e <handoff path>|test -e "<handoff path>"	test -e <handoff path>~test -e "<handoff path>"	test -e '<handoff path>'~test -e '<handoff path>'
+ossify/skills/wayfinder/references/charting.md	MAP_TITLE="<map title>"|MAP_TITLE=<map title>|TICKET_TITLE="<ticket title>"|TICKET_TITLE=<ticket title>	MAP_TITLE="<map title>"~MAP_TITLE=<map title>~TICKET_TITLE="<ticket title>"~TICKET_TITLE=<ticket title>	MAP_TITLE='<map title>'~MAP_TITLE='<map title>'~TICKET_TITLE='<ticket title>'~TICKET_TITLE='<ticket title>'
+ossify/skills/wayfinder/SKILL.md	with a quoted-delimiter heredoc|via `\$\(cat …\)`	Bind it with a quoted-delimiter heredoc~Bind `X` via `$(cat …)` with	never through a heredoc~Bind `X` as one single-quoted word
+ossify/skills/wayfinder/references/charting.md	with a quoted-delimiter heredoc|via `\$\(cat …\)`	Bind it with a quoted-delimiter heredoc~Bind `X` via `$(cat …)` with	never through a heredoc~Bind `X` as one single-quoted word
+ossify/skills/wayfinder/references/working.md	with a quoted-delimiter heredoc|via `\$\(cat …\)`	Bind it with a quoted-delimiter heredoc~Bind `X` via `$(cat …)` with	never through a heredoc~Bind `X` as one single-quoted word
+B41_ABSENCE
+
 # Controls for the joined match: a double-quoted argument on a continuation
 # line must be found, and an all-single-quoted continued command must not.
 # Use the same pattern for the real file and its controls.
@@ -183,7 +224,7 @@ ossify/skills/handoff-resume/references/resume.md	resume: handoff issue referenc
 ossify/skills/handoff-resume/references/resume.md	resume: handoff PR reference is one operand	gh pr view -- '<PR reference>'	gh pr view([[:blank:]]+--)?[[:blank:]]+"?<PR reference>	gh pr view -- "<PR reference>"~gh pr view <PR reference>	gh pr view -- '<PR reference>'~gh pr view -- '17'
 ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: ledger path is one ls-files operand	ls-files -- '<path>'	ls-files([[:blank:]]+--)?[[:blank:]]+"?<path>	ls-files \;  -- "<path>"~ls-files <path>	ls-files \;  -- '<path>'~ls-files -- '/test path'
 ossify/skills/plan-spine/references/citation-foldin.md	plan-spine: cited path is literal in existence probe	test -f 'src/app/orders.rs'	test -f[[:blank:]]+"?(src/app/orders[.]rs|<cited path>)	test -f src/app/orders.rs~test -f "<cited path>"	test -f 'src/app/orders.rs'~test -f '<cited path>'
-ossify/skills/plan-spine/references/citation-foldin.md	plan-spine: cited path and signature are literal in grep	grep -n -- 'fn submit_order' 'src/app/orders.rs'	grep -n.*("fn submit_order"|"src/app/orders[.]rs"|'fn submit_order'[[:blank:]]+src/app/orders[.]rs)	grep -n -- "fn submit_order" 'src/app/orders.rs'~grep -n -- 'fn submit_order' "src/app/orders.rs"~grep -n -- 'fn submit_order' src/app/orders.rs	grep -n -- 'fn submit_order' 'src/app/orders.rs'~grep -n -- 'fn submit_order' '/test path'~grep -n -- 'fn submit_order' 'src/app/orders.rs'
+ossify/skills/plan-spine/references/citation-foldin.md	plan-spine: cited path and signature are literal in grep	grep -n -F -- 'fn submit_order' 'src/app/orders.rs'	grep -n.*("fn submit_order"|"src/app/orders[.]rs"|'fn submit_order'[[:blank:]]+src/app/orders[.]rs)	grep -n -F -- "fn submit_order" 'src/app/orders.rs'~grep -n -F -- 'fn submit_order' "src/app/orders.rs"~grep -n -F -- 'fn submit_order' src/app/orders.rs	grep -n -F -- 'fn submit_order' 'src/app/orders.rs'~grep -n -F -- 'fn submit_order' '/test path'~grep -n -F -- 'fn submit_order' 'src/app/orders.rs'
 ossify/skills/close/references/patch-lane.md	close: patch repo key is literal	repo_key='<the repo this patch targets>'	repo_key="?<the repo this patch targets>	repo_key="<the repo this patch targets>"~repo_key=<the repo this patch targets>	repo_key='<the repo this patch targets>'~repo_key='canonical'
 ossify/skills/close/references/spine-close.md	close: intake comment number is literal	gh issue comment '<n>' --repo	gh issue comment[[:blank:]]+"?<n>	gh issue comment <n>~gh issue comment "<n>"	gh issue comment '<n>' --repo~gh issue comment '17' --repo
 ossify/skills/close/references/spine-close.md	close: intake lookup number is literal	gh issue view '<n>' --repo	gh issue view[[:blank:]]+"?<n>	gh issue view <n>~gh issue view "<n>"	gh issue view '<n>' --repo~gh issue view '17' --repo
@@ -236,7 +277,162 @@ ossify/skills/close/SKILL.md	close: quoting includes any veto reason	Fill `'<rea
 ossify/skills/close/references/boundary-audit.md	close: remedy for an invalid recorded audit commit	if the value is invalid, stop and ask for the recorded commit SHA.
 ossify/skills/close/references/spine-close.md	close: use the same veto template for every disposition	`escalate` in place of `override` for those dispositions.
 ossify/skills/close/references/spine-close.md	close: apply the argument rule to model-written veto reasons	Apply the argument rule to `'<reason>'` even when you wrote the reason.
+ossify/skills/start/SKILL.md	start/SKILL.md:214: corrected form	oss bone_add "<ADR-ref>" '<title>' '<touch-glob-csv>' '<revisit trigger>'
+ossify/skills/start/SKILL.md	start/SKILL.md:345: corrected form	and the root is unambiguous (then `oss composition_set '<root>'`).
+ossify/skills/start/SKILL.md	start: name the data-overlay seam in the argument rule	Treat the project name, feature names and values, risk-gate wording, the data-overlay seam, and bone titles, touch-glob CSVs and revisit triggers as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+ossify/skills/start/SKILL.md	start/SKILL.md:442: local rule or binding	Expand a leading `~` to the home directory before filling a composition-root path as one single-quoted word with each `'` written `'\''`.
+ossify/skills/start/references/bones-registry.md	start/references/bones-registry.md:75: corrected form	oss bone_add "<ADR-ref>" '<title>' '<touch-glob-csv>' '<revisit trigger>'
+ossify/skills/start/references/bones-registry.md	bones-registry: first worked title is literal	oss bone_add "ADR-0002" 'Hexagonal core with six port traits' \
+ossify/skills/start/references/bones-registry.md	bones-registry: first worked touch CSV is literal	  'src/domain/**,src/port.rs,src/adapters/**' \
+ossify/skills/start/references/bones-registry.md	bones-registry: first worked revisit trigger is literal	  'revisit when a second storage backend is needed'
+ossify/skills/start/references/bones-registry.md	bones-registry: second worked title is literal	oss bone_add "ADR-0005" 'No persistent state at Release 0' \
+ossify/skills/start/references/bones-registry.md	bones-registry: second worked touch CSV is literal	  'not-applicable' \
+ossify/skills/start/references/bones-registry.md	bones-registry: second worked revisit trigger is literal	  'revisit when the first store lands'
+ossify/skills/start/references/bones-registry.md	start/references/bones-registry.md:134: corrected form	append (1.22.0, #305): `oss bone_set_title "<adr>" '<title>'` and
+ossify/skills/start/references/bones-registry.md	start/references/bones-registry.md:135: corrected form	`oss bone_set_revisit "<adr>" '<trigger>'`, where an empty trigger clears it.
+ossify/skills/start/references/bones-registry.md	start/references/bones-registry.md:105: corrected form	oss bone_set_touch "ADR-0002" 'packages/core/src/domain/**,packages/core/src/port.rs'
+ossify/skills/start/references/bones-registry.md	start/references/bones-registry.md:5: local rule or binding	In the `start` and `adopt` bones flows, fill each bone title, touch-glob CSV or revisit trigger as one single-quoted word with each `'` written `'\''`.
+ossify/skills/start/references/posture-block.md	start/references/posture-block.md:163: corrected form	oss bone_add "<ADR-ref>" 'Privacy posture: <posture> via <channel>' \
+ossify/skills/start/references/posture-block.md	start/references/posture-block.md:164: corrected form	'<seam files, private modules, composition root globs>' \
+ossify/skills/start/references/posture-block.md	start/references/posture-block.md:165: corrected form	'<revisit trigger seeded from revenue intent>'
+ossify/skills/start/references/posture-block.md	start/references/posture-block.md:350: corrected form	oss composition_set '/abs/path/to/composition/root'   # N>1: required, absolute
+ossify/skills/start/references/posture-block.md	start/references/posture-block.md:351: corrected form	oss composition_set '<repo-relative composition root>' # exactly one repo: optional
+ossify/skills/start/references/posture-block.md	posture-block: quote the data-overlay seam with the other posture slots	For `start` and `adopt`, fill the whole posture title, touch-glob CSV, revisit trigger and data-overlay seam as one single-quoted word each with each `'` written `'\''`.
+ossify/skills/start/references/posture-block.md	start/references/posture-block.md:1: local rule or binding	Before filling a composition-root path, expand a leading `~` to the home directory, then quote it the same way.
+ossify/skills/plan-release/SKILL.md	plan-release/SKILL.md:150: corrected form	oss feature_add '<name>' '<one-line user value>' "<bone|flesh>" real-use
+ossify/skills/plan-release/references/real-use-findings.md	real-use-findings: worked feature name and value are literal	oss feature_add 'compare two backtest runs' 'iterate on a strategy without losing the previous result' flesh real-use
+ossify/skills/plan-release/SKILL.md	plan-release/SKILL.md:360: corrected form	| **User explicitly overrides** an auto-bone back to flesh | `override` | `oss class_set <spine> flesh '<the user'\''s reason>'` + `oss veto_add <spine> "<finding>" override '<the user'\''s reason>'` — recorded, never silent |
+ossify/skills/plan-release/SKILL.md	plan-release/SKILL.md:433: corrected form	Treat the release name, goal, spine names, feature names and values, and the user's override reason or escalation ruling as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+ossify/skills/plan-release/SKILL.md	plan-release/SKILL.md:140: corrected form	oss release_set_meta "<release-id>" '<JSON patch with a real_use_findings array>'
+ossify/skills/plan-release/SKILL.md	plan-release: JSON-encode every metadata patch's string values	For every `release_set_meta` patch, JSON-encode each string value (including exit criteria, the next sketch's goal and candidates, and real-use findings), then pass the whole patch as one single-quoted word with each `'` written `'\''`.
+ossify/skills/close/references/release-close.md	release-close: encode the next sketch before quoting the patch	For the `release_set_meta` patch below, JSON-encode each string value (the next sketch's goal and each candidate), then pass the whole patch as one single-quoted word with each `'` written `'\''`.
+ossify/skills/plan-release/references/amending-a-release.md	amending-a-release: encode existing and new criteria before quoting the patch	for `release_set_meta`, JSON-encode each existing and new exit criterion as a string value, then pass the whole patch as one single-quoted word with each `'` written `'\''`.
+ossify/skills/plan-release/references/class-declaration.md	plan-release/references/class-declaration.md:201: corrected form	oss feature_add '<name>' '<the value it would enable>' bone feature-map-return
+ossify/skills/plan-release/references/feature-map-grooming.md	plan-release/references/feature-map-grooming.md:26: corrected form	oss feature_add '<name>' '<value>' "<bone|flesh>" "<source>" [<intake-issue>]
+ossify/skills/plan-release/references/critic-veto.md	plan-release/references/critic-veto.md:197: corrected form	| "yes, it is a bone" | `oss class_set "<spine>" bone 'escalation resolved: <the ruling>'` | the original `escalate` record stands |
+ossify/skills/plan-release/references/critic-veto.md	plan-release/references/critic-veto.md:198: corrected form	| "no, it stays flesh" | `oss class_set "<spine>" flesh '<the user'\''s reason>'` | `oss veto_add "<spine>" "<finding>" override '<the user'\''s reason>'` — §5's shape, because the user is reversing a fail-closed default |
+ossify/skills/plan-release/references/critic-veto.md	plan-release/references/critic-veto.md:224: corrected form	oss veto_add  "<spine>" "<the original finding>" override '<the user'\''s reason>'
+ossify/skills/plan-release/references/critic-veto.md	critic-veto: both callers quote operator wording and document text	For every skill that runs this file (`plan-release`, `plan-spine`, `close`), fill operator wording and document text (including the user's escalation ruling and override reason) as one single-quoted word per argument with each `'` written `'\''`; this rule does not cover model-written critic findings.
+ossify/skills/wayfinder/SKILL.md	wayfinder: name and bind titles, bodies, resolution and entry in the argument rule	Bind the map and ticket bodies (`MAP_BODY` and `TICKET_BODY`), `RESOLUTION` and the one-line `ENTRY` as one single-quoted word each with the same escaping, newlines kept inside the quotes; never through a heredoc: inside `$(…)`, bash ends a heredoc early at a body line that starts with its delimiter, and the rest runs as commands.
+ossify/skills/wayfinder/references/charting.md	wayfinder/references/charting.md:188: local rule or binding	In each create command's shell, bind `MAP_TITLE` or `TICKET_TITLE` using the operator's wording as one single-quoted word with each `'` written `'\''`, as shown below.
+ossify/skills/wayfinder/references/charting.md	wayfinder/references/charting.md:195: local rule or binding	MAP_TITLE='<map title>'
+ossify/skills/wayfinder/references/charting.md	wayfinder/references/charting.md:207: local rule or binding	TICKET_TITLE='<ticket title>'
+ossify/skills/wayfinder/references/charting.md	wayfinder charting: bind both Markdown bodies literally	Bind `MAP_BODY` and `TICKET_BODY` in those same shells as one single-quoted word each with each `'` written `'\''`, newlines kept inside the quotes; never through a heredoc: inside `$(…)`, bash ends a heredoc early at a body line that starts with its delimiter, and the rest runs as commands.
+ossify/skills/wayfinder/references/working.md	wayfinder working: bind the Markdown resolution literally	Bind `RESOLUTION` as one single-quoted word with each `'` written `'\''`, newlines kept inside the quotes; never through a heredoc: inside `$(…)`, bash ends a heredoc early at a body line that starts with its delimiter, and the rest runs as commands.
+ossify/skills/wayfinder/references/working.md	wayfinder working: bind the one-line Markdown entry literally	Bind `ENTRY` as one single-quoted word with each `'` written `'\''`; keep it to one Markdown line.
+ossify/skills/wayfinder/references/tracker.md	wayfinder/references/tracker.md:328: corrected form	`$MAP` is the map's issue number, resolved once — from the name, checked number, or URL the
+ossify/skills/adopt/SKILL.md	adopt/SKILL.md:92: corrected form	`git -C '<root>' rev-parse --show-toplevel` (resolve symlinks on both sides).
+ossify/skills/adopt/SKILL.md	adopt/SKILL.md:95: corrected form	`git -C '<root>' status --porcelain --untracked-files=all -- .`, and name the nesting
+ossify/skills/adopt/SKILL.md	adopt/SKILL.md:118: corrected form	Then `find '<dir>' -mindepth 1 -maxdepth 1` per repo. Count only a directory that holds an entry:
+ossify/skills/adopt/SKILL.md	adopt/SKILL.md:229: corrected form	3. Mint each: `oss bone_add '<ADR-ref>' '<title>' '<touch-glob-csv>' '<revisit trigger>'` — touch surfaces from the paths the decision actually governs,
+ossify/skills/adopt/SKILL.md	adopt: quote imported ADR fields and slot classes in start's reused templates	Fill imported ADR references, titles, touch-glob CSVs and revisit triggers, feature names and values, risk-gate wording, posture titles and the data-overlay seam as one single-quoted word each with each `'` written `'\''`, including in the `start` templates and references you run.
+ossify/skills/adopt/SKILL.md	adopt: expand tilde for the root, probe directory and composition root	Expand a leading `~` to the home directory before filling an AI workspace root, worktree probe directory or composition-root path as one single-quoted word with each `'` written `'\''`.
+ossify/skills/close/SKILL.md	close: use only the checked commit recorded in the retrospective	Before filling release close's walked commit slot, require the retrospective to record 7–40 lowercase hex characters for that repo and single-quote only the checked value (`references/release-close.md` §8).
+ossify/skills/close/SKILL.md	close: names the report path and the JSON metadata patch	tracked file paths and the work item's report path (a leading `~` expanded first) as one single-quoted word each
+ossify/skills/close/SKILL.md	close: JSON-encodes a metadata patch before quoting it	JSON-encode each string value of a `release_set_meta` patch, then single-quote the whole patch the same way.
+ossify/skills/close/references/release-close.md	release-close: check the recorded SHA for each repo	Before running the comparison below, require each repo's walked commit recorded in the retrospective to be 7–40 lowercase hex characters (`[0-9a-f]`).
+ossify/skills/close/references/release-close.md	release-close: stop and re-walk without a valid recorded SHA	A missing or invalid recorded walked commit is no equivalence: stop the comparison and re-walk. Never ask for the commit or fill it from memory.
+ossify/skills/close/references/release-close.md	close/references/release-close.md:472: corrected form	`git -C "<root>" diff --name-only --no-renames '<walked>' "<closing ref>"`), together with every
+ossify/skills/patch/SKILL.md	patch: worktree creation takes the literal branch name	git -C '<repo-root>' worktree add -b 'fix/<plugin-or-project>-<version>' '<new-worktree-path>' "origin/<default-branch>"
+ossify/skills/patch/SKILL.md	patch: version search takes the literal current version after the option terminator	git grep -n -F -- '<current version>'
+ossify/skills/patch/SKILL.md	patch: push takes the literal branch name	git -C '<new-worktree-path>' push -u origin 'fix/<plugin-or-project>-<version>'
+ossify/skills/patch/SKILL.md	patch: PR creation takes the literal branch name	gh pr create --repo '<owner/repo>' --base "<default-branch>" --head 'fix/<plugin-or-project>-<version>' --title '<title>' --body-file "<body-file>"
+ossify/skills/patch/SKILL.md	patch: quote the current version and branch name	Treat argument text as data: fill each issue number, repository selector, PR title, current version and branch name as one single-quoted word with each `'` written `'\''`, never inside double quotes;
+ossify/skills/patch/SKILL.md	patch/SKILL.md:208: local rule or binding	In `'<repo-root>'` and `'<new-worktree-path>'` slots, expand a leading `~` to the home directory first, then fill each as one single-quoted word with each `'` written `'\''`.
+ossify/skills/close/references/work-item-close.md	close: bind the complete return's report path literally	report='<report_path from the complete return>'
+ossify/skills/close/references/work-item-close.md	close: expand the report path's leading tilde before binding it	Expand a leading `~` in `report_path` to the home directory, then fill the path as one single-quoted word with each `'` written `'\''`.
+ossify/skills/handoff/SKILL.md	handoff/SKILL.md:8: corrected form	Treat the topic as data, not a command: if the derived handoff path needs a shell check, expand a leading `~` to the home directory and pass that path as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+ossify/skills/handoff/references/compose.md	handoff/references/compose.md:70: local rule or binding	For `/ossify:handoff`'s `'<handoff path>'` check, expand a leading `~` to the home directory and fill the path as one single-quoted word with each `'` written `'\''`.
+ossify/skills/plan-spine/references/citation-foldin.md	plan-spine/references/citation-foldin.md:42: corrected form	grep -n -F -- 'fn submit_order' 'src/app/orders.rs' || true  # the signature is still there
+ossify/agents/implementer-agent.md	implementer-agent: spec path is literal	oss verify_acs '<abs spec path>'
+ossify/agents/implementer-agent.md	implementer-agent: status worktree is literal	git -C '<worktree-abs>' status --porcelain
+ossify/agents/implementer-agent.md	implementer-agent: branch probe worktree is literal	git -C '<worktree-abs>' rev-parse --abbrev-ref HEAD
+ossify/agents/implementer-agent.md	implementer-agent: stage worktree is literal	git -C '<worktree-abs>' add -A
+ossify/agents/implementer-agent.md	implementer-agent: RED gate transports three literal arguments	oss redgate '<worktree-abs>' '<command>' '<expectation>'
+ossify/agents/implementer-agent.md	implementer-agent: paths expand tilde before literal quoting	For spec or worktree paths used in a shell command, expand a leading `~` to the home directory first and fill each as one single-quoted word with each `'` written `'\''`.
+ossify/agents/implementer-agent.md	implementer-agent: execute the repository spec command as written	The test command comes from the repository's own spec and runs as written.
+ossify/agents/implementer-agent.md	implementer-agent: quote transport, not command syntax	Pass the complete command and expectation to `oss redgate` or `oss verify_step` as separate single-quoted words with each `'` written `'\''`; this quotes the transport, not the command's syntax when `oss` runs it.
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:125: corrected form	oss verify_acs '<abs spec path>'      # TSV: label <tab> command <tab> expectation
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:142: corrected form	git -C '<worktree-abs>' status --porcelain      # MUST be empty
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:143: corrected form	git -C '<worktree-abs>' rev-parse --abbrev-ref HEAD   # MUST equal the declared branch
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:228: corrected form	use `git -C '<worktree-abs>' …`; other commands use
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:229: corrected form	`cd '<worktree-abs>' && <cmd>` in a single invocation (each Bash call is a fresh
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:308: corrected form	git -C '<worktree-abs>' add -A
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:313: corrected form	- **`all_staged`** — the add succeeded, `git -C '<worktree-abs>' diff --cached`
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:314: corrected form	is non-empty, **and** `git -C '<worktree-abs>' status --porcelain` shows no
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:178: corrected form	oss redgate '<worktree-abs>' '<command>' '<expectation>'
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:263: corrected form	oss verify_step '<worktree-abs>' '<command>' '<expectation>'   # 0 pass | 1 fail | 2 malformed
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:269: corrected form	`GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 oss verify_step '<worktree-abs>' '<command>' '<expectation>'`.
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:402: local rule or binding	For spec, worktree or report paths used in a shell command, expand a leading `~` to the home directory first and fill each as one single-quoted word with each `'` written `'\''`.
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:175: local rule or binding	The test command comes from the repository's own spec and runs as written.
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:175: local rule or binding	Pass the complete command and expectation to `oss redgate` or `oss verify_step` as separate single-quoted words with each `'` written `'\''`; this quotes the transport, not the command's syntax when `oss` runs it.
+ossify/skills/work-item/SKILL.md	work-item/SKILL.md:260: local rule or binding	Preserve each handoff verification command as written, using §4's command and expectation quoting for transport.
+ossify/skills/work-item/references/pre-flight.md	work-item/references/pre-flight.md:80: corrected form	acs_rc=0; acs="$(oss verify_acs '<abs spec path>')" || acs_rc=$?
+ossify/skills/work-item/references/pre-flight.md	work-item/references/pre-flight.md:115: corrected form	git -C '<worktree-abs>' status --porcelain          # MUST print nothing
+ossify/skills/work-item/references/pre-flight.md	work-item/references/pre-flight.md:116: corrected form	git -C '<worktree-abs>' rev-parse --abbrev-ref HEAD # MUST equal the declared branch
+ossify/skills/work-item/references/pre-flight.md	work-item/references/pre-flight.md:46: local rule or binding	Expand a leading `~` to the home directory and fill each spec or worktree path as one single-quoted word with each `'` written `'\''`.
+ossify/skills/work-item/references/handoff-contract.md	work-item/references/handoff-contract.md:101: corrected form	`oss verify_acs '<abs spec path>'` against it and the whole TDD loop works the
+ossify/skills/work-item/references/handoff-contract.md	work-item/references/handoff-contract.md:166: corrected form	oss verify_step '<worktree-abs>' '<command>' '<expectation>'
+ossify/skills/work-item/references/handoff-contract.md	work-item/references/handoff-contract.md:186: corrected form	the worker's tool-call log. It stages with `git -C '<worktree-abs>' add -A` and
+ossify/skills/work-item/references/tdd-loop.md	tdd-loop: RED pytest command and expectation are literal	oss redgate '<worktree-abs>' 'pytest tests/test_slugify.py::test_ascii_slug' 'exit 0'
+ossify/skills/work-item/references/tdd-loop.md	tdd-loop: RED tocgen command and expectation are literal	oss redgate '<worktree-abs>' 'python -m tocgen sample.md' 'output contains - [Install](#install)'
+ossify/skills/work-item/references/tdd-loop.md	work-item/references/tdd-loop.md:52: corrected form	cd '<worktree-abs>' && pytest tests/test_slugify.py::test_ascii_slug
+ossify/skills/work-item/references/tdd-loop.md	work-item/references/tdd-loop.md:81: corrected form	cd '<worktree-abs>' && python -m tocgen sample.md | grep -F -- "- [Install](#install)"
+ossify/skills/work-item/references/tdd-loop.md	tdd-loop: zero-tests guard gets literal command text	cd '<worktree-abs>' && pytest tests/ 2>&1 | oss zero_tests_guard 'pytest tests/'
+ossify/skills/work-item/references/tdd-loop.md	work-item/references/tdd-loop.md:168: corrected form	`cd '<worktree-abs>' && …` in a single invocation. Your cwd is the caller's, and
+ossify/skills/work-item/references/tdd-loop.md	work-item/references/tdd-loop.md:6: local rule or binding	For `work-item` and `patch`, expand a leading `~` to the home directory and fill the worktree path as one single-quoted word with each `'` written `'\''`.
+ossify/skills/work-item/references/debugging.md	work-item/references/debugging.md:65: corrected form	cd '<worktree-abs>' && rc=0; pytest tests/test_orders.py::test_submit || rc=$?; echo "rc=$rc"
+ossify/skills/work-item/references/debugging.md	work-item/references/debugging.md:112: corrected form	cd '<worktree-abs>' && pytest tests/test_orders.py::test_submit 2>&1 | tail -20
+ossify/skills/work-item/references/debugging.md	work-item/references/debugging.md:140: corrected form	cd '<worktree-abs>' && rc=0; pytest tests/test_orders.py::test_submit_rejects_stale_id || rc=$?; echo "rc=$rc"
+ossify/skills/work-item/references/debugging.md	work-item/references/debugging.md:12: local rule or binding	For `work-item` and `patch`, expand a leading `~` to the home directory and fill the worktree path as one single-quoted word with each `'` written `'\''`.
+ossify/skills/work-item/references/report-contract.md	work-item/references/report-contract.md:62: corrected form	oss report_cross_check '<abs report path>' '<abs spec path>'
+ossify/skills/work-item/references/report-contract.md	report-contract: name callers and quote the cross-check paths	For `work-item` and `close`, expand a leading `~` to the home directory before filling the orchestrator's report and spec paths for the cross-check; fill each as one single-quoted word with each `'` written `'\''`.
+ossify/skills/doctor/SKILL.md	doctor/SKILL.md:455: corrected form	Treat the token as data: fill it as one single-quoted word with each `'` written `'\''` and compare it literally against §2's table before routing; never pass the raw token to another shell template. For the interop move, expand a leading `~` to the home directory and fill the workspace root, source path and destination path as one single-quoted word each with each `'` written `'\''`.
+ossify/skills/doctor/references/interop-check.md	doctor/references/interop-check.md:418: corrected form	- **Tracked** (`git -C '<ai_workspace.root>' ls-files --error-unmatch '<path>'`
+ossify/skills/doctor/references/interop-check.md	doctor/references/interop-check.md:419: corrected form	succeeds): `git -C '<ai_workspace.root>' mv '<path>' '<ai_workspace.root>/AGENTS.md'`.
+ossify/skills/doctor/references/interop-check.md	doctor/references/interop-check.md:424: corrected form	`mv '<path>' '<ai_workspace.root>/AGENTS.md'`.
+ossify/skills/doctor/references/interop-check.md	doctor/references/interop-check.md:430: corrected form	if git -C '<ai_workspace.root>' ls-files --error-unmatch '<path>' >/dev/null 2>&1; then
+ossify/skills/doctor/references/interop-check.md	doctor/references/interop-check.md:437: corrected form	Absolute paths throughout, and `-C '<ai_workspace.root>'` on every `git` call
+ossify/skills/doctor/references/interop-check.md	doctor/references/interop-check.md:412: local rule or binding	Before filling the workspace root, source path or destination path, expand a leading `~` to the home directory and pass each as one single-quoted word with each `'` written `'\''`.
+ossify/skills/patch/SKILL.md	patch/SKILL.md: quoted operand retained	git -C '<repo-root>' remote get-url origin)" --json nameWithOwner
+ossify/skills/patch/SKILL.md	patch/SKILL.md: quoted operand retained	git -C '<repo-root>' remote` lists no `origin`
+ossify/skills/patch/SKILL.md	patch/SKILL.md: quoted operand retained	git -C '<repo-root>' remote get-url origin)" --json url
+ossify/skills/patch/SKILL.md	patch/SKILL.md: quoted operand retained	git -C '<repo-root>' remote get-url --push --all origin
+ossify/skills/patch/SKILL.md	patch/SKILL.md: quoted operand retained	git -C '<new-worktree-path>' push -u origin
+ossify/skills/patch/SKILL.md	patch/SKILL.md: quoted operand retained	git -C '<repo-root>' tag --sort=-creatordate
+ossify/skills/patch/SKILL.md	patch/SKILL.md: quoted operand retained	git -C '<repo-root>' tag -a
+ossify/skills/patch/SKILL.md	patch/SKILL.md: quoted operand retained	git -C '<repo-root>' push origin
+ossify/skills/wayfinder/references/charting.md	wayfinder/references/charting.md: quoted operand retained	--title "$MAP_TITLE" --body-file -
+ossify/skills/wayfinder/references/charting.md	wayfinder/references/charting.md: quoted operand retained	--title "$TICKET_TITLE" --parent "$MAP"
+ossify/skills/work-item/SKILL.md	work-item: argument section names the command and expectation transport	For a repository-spec test command, handoff verification command or expectation passed to an `oss` verifier, use §4's single-quoted transport rule.
 CHECKED_PROSE
+
+# Exact lines distinguish a fenced command from the same inline example.
+command_lines_match() {
+  [ "$(grep -Fxc -- "$2" "$1")" = "$3" ]
+}
+command_lines_fixture() {
+  local i
+  for ((i=0; i<$1; i++)); do printf '%s\n' "$2"; done
+}
+while IFS=$'\t' read -r file expected line; do
+  command_lines_match "$ROOT/$file" "$line" "$expected"
+  t_assert_eq 0 "$?" "$file: $expected exact line(s): $line"
+  command_lines_fixture "$expected" "\`$line\`" | command_lines_match /dev/stdin "$line" "$expected"
+  t_assert_eq 1 "$?" "$file: inline copies cannot stand in for command lines"
+  command_lines_fixture "$((expected-1))" "$line" | command_lines_match /dev/stdin "$line" "$expected"
+  t_assert_eq 1 "$?" "$file: a missing command line fails"
+  command_lines_fixture "$((expected+1))" "$line" | command_lines_match /dev/stdin "$line" "$expected"
+  t_assert_eq 1 "$?" "$file: a duplicate command line fails"
+  command_lines_fixture "$expected" "$line" | command_lines_match /dev/stdin "$line" "$expected"
+  t_assert_eq 0 "$?" "$file: matching lines control"
+done <<'B41_COMMAND_LINES'
+ossify/skills/plan-release/references/critic-veto.md	1	oss class_set "<spine>" flesh '<the user'\''s reason>'
+ossify/skills/work-item/references/pre-flight.md	1	oss verify_acs '<abs spec path>'
+ossify/skills/doctor/references/interop-check.md	1	     git -C '<ai_workspace.root>' mv '<path>' '<ai_workspace.root>/AGENTS.md'
+ossify/skills/doctor/references/interop-check.md	1	     mv '<path>' '<ai_workspace.root>/AGENTS.md'
+ossify/skills/patch/SKILL.md	2	git -C '<repo-root>' fetch origin "<default-branch>"
+B41_COMMAND_LINES
 
 # The tail pins the file/stdin transport. For the Codex and Devin recipes,
 # the preceding command lines may only contain known option fragments; do not
@@ -400,22 +596,69 @@ for row in \
 done
 
 # #1276 round 5 C20: the shared reference's quoting rule must sit above section 1, so every caller reads it.
-rule_before_first_section() {
-  local file="$1" rule_line section_line
-  rule_line="$(grep -n -F -- 'This holds for every skill that runs any section of this file' "$file" | head -n 1 | cut -d: -f1)"
-  section_line="$(grep -n -E '^## 1[.] ' "$file" | head -n 1 | cut -d: -f1)"
-  [ -n "$rule_line" ] && [ -n "$section_line" ] && [ "$rule_line" -lt "$section_line" ]
+rule_before_first_section() { # file, rule literal
+  # Read once: the controls use process substitution, not seekable files.
+  RULE="$2" awk '
+    !rule_line && index($0, ENVIRON["RULE"]) { rule_line = NR }
+    !section_line && /^## 1[.] / { section_line = NR }
+    END { exit !(rule_line && section_line && rule_line < section_line) }
+  ' "$1"
 }
-INTAKE="$ROOT/ossify/skills/plan-spine/references/intake-and-ledger.md"
-rule_before_first_section "$INTAKE"
-t_assert_eq 0 "$?" "plan-spine: the shared reference's quoting rule sits above section 1"
-ORDER_TMP="$(mktemp -d)"
-printf '%s\n' '# x' '## 1. Intake' 'This holds for every skill that runs any section of this file.' > "$ORDER_TMP/below.md"
-rule_before_first_section "$ORDER_TMP/below.md"
-t_assert_eq 1 "$?" "rule position control: a rule under section 1 fails"
-printf '%s\n' '# x' '## 1. Intake' > "$ORDER_TMP/missing.md"
-rule_before_first_section "$ORDER_TMP/missing.md"
-t_assert_eq 1 "$?" "rule position control: a missing rule fails"
-rm -rf -- "$ORDER_TMP"
+while IFS=$'\t' read -r file rule; do
+  rule_before_first_section "$SKILLS/$file" "$rule"
+  t_assert_eq 0 "$?" "$file: shared quoting rule sits above section 1: $rule"
+  rule_before_first_section <(printf '%s\n' '# x' "$rule" '## 1. First section') "$rule"
+  t_assert_eq 0 "$?" "$file: rule-above control: $rule"
+  rule_before_first_section <(printf '%s\n' '# x' '## 1. First section' "$rule") "$rule"
+  t_assert_eq 1 "$?" "$file: rule-below control: $rule"
+  rule_before_first_section <(printf '%s\n' '# x' '## 1. First section') "$rule"
+  t_assert_eq 1 "$?" "$file: rule-missing control: $rule"
+  rule_before_first_section <(printf '%s\n' '# x' '## 1. First section' "$rule" '## 1. First section') "$rule"
+  t_assert_eq 1 "$?" "$file: first-section-wins control: $rule"
+  rule_before_first_section <(printf '%s\n' '# x' "$rule" '## 1. First section' "$rule") "$rule"
+  t_assert_eq 0 "$?" "$file: first-rule-wins control: $rule"
+  rule_before_first_section <(printf '%s\n' '# x' 'see ## 1. First section' "$rule" '## 1. First section') "$rule"
+  t_assert_eq 0 "$?" "$file: section-anchor control: $rule"
+done <<'SHARED_RULES'
+plan-spine/references/intake-and-ledger.md	This holds for every skill that runs any section of this file
+start/references/bones-registry.md	In the `start` and `adopt` bones flows, fill each bone title, touch-glob CSV or revisit trigger as one single-quoted word with each `'` written `'\''`.
+start/references/posture-block.md	For `start` and `adopt`, fill the whole posture title, touch-glob CSV, revisit trigger and data-overlay seam as one single-quoted word each with each `'` written `'\''`.
+start/references/posture-block.md	Before filling a composition-root path, expand a leading `~` to the home directory, then quote it the same way.
+plan-release/references/critic-veto.md	For every skill that runs this file (`plan-release`, `plan-spine`, `close`), fill operator wording and document text (including the user's escalation ruling and override reason) as one single-quoted word per argument with each `'` written `'\''`; this rule does not cover model-written critic findings.
+work-item/references/tdd-loop.md	For `work-item` and `patch`, expand a leading `~` to the home directory and fill the worktree path as one single-quoted word with each `'` written `'\''`.
+work-item/references/debugging.md	For `work-item` and `patch`, expand a leading `~` to the home directory and fill the worktree path as one single-quoted word with each `'` written `'\''`.
+work-item/references/report-contract.md	For `work-item` and `close`, expand a leading `~` to the home directory before filling the orchestrator's report and spec paths for the cross-check; fill each as one single-quoted word with each `'` written `'\''`.
+start/references/journey-map.md	For every skill that runs this file (`start`, `adopt`), fill each feature name and user value as one single-quoted word with each `'` written `'\''`.
+start/references/risk-gates.md	For every skill that runs this file (`start`, `adopt`), fill each risk-gate name, touch-glob CSV and controls CSV as one single-quoted word with each `'` written `'\''`.
+start/references/smoke-test-pass.md	For every skill that runs this file (`start`, `adopt`, `wayfinder`), fill each feature name and value as one single-quoted word with each `'` written `'\''`.
+start/references/spike-contract.md	For every skill that runs this file (`start`, `adopt`, `wayfinder`), fill each feature name and value as one single-quoted word with each `'` written `'\''`.
+plan-release/references/class-declaration.md	For every skill that runs this file (`plan-release`, `plan-spine`), fill each feature name and value and each spine name as one single-quoted word with each `'` written `'\''`; this rule does not cover model-written class rationales.
+plan-release/references/feature-map-grooming.md	For every skill that runs this file (`plan-release`, `plan-spine`), fill each feature name and value as one single-quoted word with each `'` written `'\''`.
+SHARED_RULES
+
+# #1279 round 2 C2: amending-a-release has no numbered section; its rule must sit above the first step.
+rule_before_marker() { # file, rule literal, marker literal
+  RULE="$2" MARK="$3" awk '
+    !rule_line && index($0, ENVIRON["RULE"]) { rule_line = NR }
+    !mark_line && index($0, ENVIRON["MARK"]) == 1 { mark_line = NR }
+    END { exit !(rule_line && mark_line && rule_line < mark_line) }
+  ' "$1"
+}
+_amend_rule="For every skill that runs this file (\`plan-release\`, \`plan-spine\`), fill the spine name as one single-quoted word with each \`'\` written \`'\\''\`;"
+_amend_mark='1. Select the candidate'
+rule_before_marker "$SKILLS/plan-release/references/amending-a-release.md" "$_amend_rule" "$_amend_mark"
+t_assert_eq 0 "$?" "amending-a-release: shared quoting rule sits above step 1"
+rule_before_marker <(printf '%s\n' '# x' "$_amend_rule" "$_amend_mark") "$_amend_rule" "$_amend_mark"
+t_assert_eq 0 "$?" "amending-a-release: rule-above control"
+rule_before_marker <(printf '%s\n' '# x' "$_amend_mark" "$_amend_rule") "$_amend_rule" "$_amend_mark"
+t_assert_eq 1 "$?" "amending-a-release: rule-below control"
+rule_before_marker <(printf '%s\n' '# x' "$_amend_mark") "$_amend_rule" "$_amend_mark"
+t_assert_eq 1 "$?" "amending-a-release: rule-missing control"
+rule_before_marker <(printf '%s\n' '# x' "$_amend_mark" "$_amend_rule" "$_amend_mark") "$_amend_rule" "$_amend_mark"
+t_assert_eq 1 "$?" "amending-a-release: first-marker-wins control"
+rule_before_marker <(printf '%s\n' '# x' "$_amend_rule" "$_amend_mark" "$_amend_rule") "$_amend_rule" "$_amend_mark"
+t_assert_eq 0 "$?" "amending-a-release: first-rule-wins control"
+rule_before_marker <(printf '%s\n' '# x' "see $_amend_mark" "$_amend_rule" "$_amend_mark") "$_amend_rule" "$_amend_mark"
+t_assert_eq 0 "$?" "amending-a-release: marker-anchor control"
 
 t_summary

@@ -5,6 +5,8 @@ _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on 
 Depth for SKILL.md §5. One AC at a time, in the order `oss verify_acs` printed
 them, each driven RED→GREEN before the next one starts.
 
+For `work-item` and `patch`, expand a leading `~` to the home directory and fill the worktree path as one single-quoted word with each `'` written `'\''`.
+
 ---
 
 ## 1. Worked walk-through
@@ -22,10 +24,10 @@ AC-4  pytest tests/                                        exit 0
 ### RED gate first (SKILL.md §4)
 
 ```bash
-oss redgate "<worktree-abs>" "pytest tests/test_slugify.py::test_ascii_slug" "exit 0"
+oss redgate '<worktree-abs>' 'pytest tests/test_slugify.py::test_ascii_slug' 'exit 0'
 # rc 0 — RED. tests/test_slugify.py does not exist yet, so pytest exits nonzero. Proceed.
 
-oss redgate "<worktree-abs>" "python -m tocgen sample.md" "output contains - [Install](#install)"
+oss redgate '<worktree-abs>' 'python -m tocgen sample.md' 'output contains - [Install](#install)'
 # rc 0 — RED. The generator runs but emits no anchor links yet. Proceed.
 ```
 
@@ -49,7 +51,7 @@ file is something step 1 below is about to write. Note it in the report's
 2. **Run it, watch it fail.**
 
    ```bash
-   cd "<worktree-abs>" && pytest tests/test_slugify.py::test_ascii_slug
+   cd '<worktree-abs>' && pytest tests/test_slugify.py::test_ascii_slug
    # ModuleNotFoundError: No module named 'tocgen.slugify'  → RED, as expected
    ```
 
@@ -78,7 +80,7 @@ The expectation is `output contains - [Install](#install)`, matched literally, s
 the test asserts on captured stdout:
 
 ```bash
-cd "<worktree-abs>" && python -m tocgen sample.md | grep -F -- "- [Install](#install)"
+cd '<worktree-abs>' && python -m tocgen sample.md | grep -F -- "- [Install](#install)"
 ```
 
 The RED probe already returned 0 here, so this AC starts genuinely red. Wire the
@@ -153,7 +155,7 @@ gaps-mode return is a stranded work item.
   reads as a pass:
 
   ```bash
-  cd "<worktree-abs>" && pytest tests/ 2>&1 | oss zero_tests_guard "pytest tests/"
+  cd '<worktree-abs>' && pytest tests/ 2>&1 | oss zero_tests_guard 'pytest tests/'
   # rc 0 = VACUOUS — the command is a test runner and it ran nothing
   # rc 1 = a real run
   ```
@@ -165,5 +167,5 @@ gaps-mode return is a stranded work item.
   decides which one is wrong, and if the spec is silent that belongs in the
   report's `## 7. Deviations from spec`, not in a quiet edit.
 - **Relative paths.** Every path in this file is absolute or reached through
-  `cd "<worktree-abs>" && …` in a single invocation. Your cwd is the caller's, and
+  `cd '<worktree-abs>' && …` in a single invocation. Your cwd is the caller's, and
   each Bash call starts a fresh shell.

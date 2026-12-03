@@ -1,5 +1,7 @@
 # Risk gates
 
+For every skill that runs this file (`start`, `adopt`), fill each risk-gate name, touch-glob CSV and controls CSV as one single-quoted word with each `'` written `'\''`.
+
 Depth for SKILL.md §8. A risk gate is a first-class registry entry: a named
 hazard, the **touch surface** that reaches it, and the **controls its family
 attaches**.

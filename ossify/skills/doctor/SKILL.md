@@ -434,7 +434,7 @@ Named here rather than left to read as executed:
   `state_path`, `repo_root`, `manifest_require`, `get` (arbitrary reads),
   `feature_list`, `critic_detect`, `state_restore` and `migrate` (**named to the
   user, not run by you**).
-- **`git`** is reached only as `git -C "<absolute path>"`. Resolve paths once
+- **`git`** is reached only with `-C` and an absolute path. Resolve paths once
   with `oss state_path` / `oss repo_root <key>` and never change the session directory;
   from a paired canonical repo, `(cd <ai-workspace> && oss …)` is a subshell, not a session `cd`.
   The manifest walk starts at `$PWD`, so changing directory can re-point state.
@@ -452,7 +452,7 @@ For `/ossify:doctor [surface]`, read the argument text after `Diagnostic surface
 command prompt. **Never write a dollar-digit positional**: Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the surface token from the invocation or request.
-Treat the token as data: fill it as one single-quoted word with each `'` written `'\''` and compare it literally against §2's table before routing; never pass the raw token to another shell template.
+Treat the token as data: fill it as one single-quoted word with each `'` written `'\''` and compare it literally against §2's table before routing; never pass the raw token to another shell template. For the interop move, expand a leading `~` to the home directory and fill the workspace root, source path and destination path as one single-quoted word each with each `'` written `'\''`.
 
 The only argument is an optional surface name (§2). Absent or unrecognised, run
 the full sweep.

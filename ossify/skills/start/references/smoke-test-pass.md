@@ -1,5 +1,7 @@
 # Smoke-test pass over unverified claims
 
+For every skill that runs this file (`start`, `adopt`, `wayfinder`), fill each feature name and value as one single-quoted word with each `'` written `'\''`.
+
 Depth for SKILL.md §9. Implements the promoted principle
 `pp-smoke-test-pre-spec`: **every technology claim a bone rests on is either
 verified by a minimal isolated smoke test, or explicitly marked unverified in

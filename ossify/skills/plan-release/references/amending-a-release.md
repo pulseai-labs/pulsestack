@@ -1,5 +1,7 @@
 # Amending an open release
 
+For every skill that runs this file (`plan-release`, `plan-spine`), fill the spine name as one single-quoted word with each `'` written `'\''`; for `release_set_meta`, JSON-encode each existing and new exit criterion as a string value, then pass the whole patch as one single-quoted word with each `'` written `'\''`.
+
 Depth for SKILL.md §2. Run §3's pre-flight, then resolve the release to amend.
 Read the release's status from state; this arm applies only when it is not `closed`.
 Add one spine to that release; repeat this arm for more.

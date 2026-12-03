@@ -187,12 +187,16 @@ five-heading body §3 fixes and `$TICKET_BODY` is the four-part prose §3's
 *The ticket body* describes; both are fed on **stdin** — `--body-file -`
 — so charting drops no scratch file into the operator's working tree.
 
+In each create command's shell, bind `MAP_TITLE` or `TICKET_TITLE` using the operator's wording as one single-quoted word with each `'` written `'\''`, as shown below.
+Bind `MAP_BODY` and `TICKET_BODY` in those same shells as one single-quoted word each with each `'` written `'\''`, newlines kept inside the quotes; never through a heredoc: inside `$(…)`, bash ends a heredoc early at a body line that starts with its delimiter, and the rest runs as commands.
+
 `gh issue create` prints the new issue's URL and nothing else, so the
 number every later call needs is captured here, at the one step that
 mints it:
 
 ```bash
 # the map
+MAP_TITLE='<map title>'
 MAP="$(printf '%s\n' "$MAP_BODY" \
   | gh issue create -R "$OWNER_REPO" --label "wayfinder:map" \
       --title "$MAP_TITLE" --body-file - \
@@ -205,6 +209,7 @@ MAP="$(printf '%s\n' "$MAP_BODY" \
 # empty value: gh rejects the empty string, and an unquoted ${BLOCKERS:+...}
 # would be word-split by some shells and left whole by zsh, which does not
 # word-split at all. Two spellings, not one clever one.
+TICKET_TITLE='<ticket title>'
 TICKET="$(printf '%s\n' "$TICKET_BODY" \
   | gh issue create -R "$OWNER_REPO" --label "wayfinder:$TYPE" \
       --title "$TICKET_TITLE" --parent "$MAP" --blocked-by "$BLOCKERS" --body-file - \

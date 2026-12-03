@@ -1,5 +1,7 @@
 # Journey map (Patton story map)
 
+For every skill that runs this file (`start`, `adopt`), fill each feature name and user value as one single-quoted word with each `'` written `'\''`.
+
 Depth for SKILL.md §5. The journey map is the **derivation instrument** for the
 skeleton cut and the **seed** of the feature map. It is explicitly NOT a build
 order and NOT a backlog.

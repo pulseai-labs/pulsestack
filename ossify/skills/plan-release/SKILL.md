@@ -137,7 +137,7 @@ a release planned without it is planned from memory of the plan rather than from
 the product. Record them:
 
 ```bash
-oss release_set_meta "<release-id>" '{"real_use_findings":["<finding>","<finding>"]}'
+oss release_set_meta "<release-id>" '<JSON patch with a real_use_findings array>'
 ```
 
 (Chronology note: the release record must exist before you can patch it — collect
@@ -147,7 +147,7 @@ Findings that describe missing or broken value become feature-map entries
 immediately, so they compete for selection like everything else:
 
 ```bash
-oss feature_add "<name>" "<one-line user value>" "<bone|flesh>" real-use
+oss feature_add '<name>' '<one-line user value>' "<bone|flesh>" real-use
 ```
 
 Full input contract in `references/real-use-findings.md`.
@@ -357,7 +357,7 @@ absence skips it, so the class declaration is never critic-free.
 |---|---|---|
 | **Clear, specific, current** veto-grade finding (the spine moves a bone / breaks a contract / crosses a trust boundary its class does not admit) | `auto-bone` | `oss class_set <spine> bone "critic veto: <finding>"` + `oss veto_add <spine> "<finding>" auto-bone "<reason>"` |
 | **Ambiguous** (hedged, names no mechanism), **contradictory** (two findings that cannot both hold), or **stale** (cites scope not in the current plan) | `escalate` | `oss veto_add <spine> "<finding>" escalate "ambiguous\|contradictory\|stale - fail-closed"` **and surface it to the user.** NEVER auto-pass |
-| **User explicitly overrides** an auto-bone back to flesh | `override` | `oss class_set <spine> flesh "<the user's reason>"` + `oss veto_add <spine> "<finding>" override "<the user's reason>"` — recorded, never silent |
+| **User explicitly overrides** an auto-bone back to flesh | `override` | `oss class_set <spine> flesh '<the user'\''s reason>'` + `oss veto_add <spine> "<finding>" override '<the user'\''s reason>'` — recorded, never silent |
 | **No veto-grade finding at all** (clean review, or only cosmetic/`alternative`-severity remarks) | **none** | **Write nothing.** No `veto_add` call, no class change; the spine keeps its declared class |
 
 An `escalate` row is **not finished when the record is written.** Once the user
@@ -430,7 +430,8 @@ For `/plan-release`, read the argument text after `Release name:` in the
 command prompt. **Never write a dollar-digit positional**: Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the release name from the invocation or request.
-Treat the release name, goal and spine names as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+Treat the release name, goal, spine names, feature names and values, and the user's override reason or escalation ruling as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+For every `release_set_meta` patch, JSON-encode each string value (including exit criteria, the next sketch's goal and candidates, and real-use findings), then pass the whole patch as one single-quoted word with each `'` written `'\''`.
 
 The only argument is an optional release name (`"Release 0"`, `"MVP"`, `"v1"`),
 passed to `oss release_add`. When it is absent, ask for it before creating the

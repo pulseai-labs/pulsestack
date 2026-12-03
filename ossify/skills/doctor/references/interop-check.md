@@ -411,30 +411,32 @@ approved against different bytes is not an approval.
 
 For each repairable `CLAUDE.md` in the plan, in the order §5.2 fixes:
 
+Before filling the workspace root, source path or destination path, expand a leading `~` to the home directory and pass each as one single-quoted word with each `'` written `'\''`.
+
 1. **No `AGENTS.md` at the root, and this is the file being placed.** Choose the
    command **first**, by the tracking test — never by trying one and falling back
    to the other:
 
-   - **Tracked** (`git -C "<ai_workspace.root>" ls-files --error-unmatch "<path>"`
-     succeeds): `git -C "<ai_workspace.root>" mv "<path>" "<ai_workspace.root>/AGENTS.md"`.
+   - **Tracked** (`git -C '<ai_workspace.root>' ls-files --error-unmatch '<path>'`
+     succeeds): `git -C '<ai_workspace.root>' mv '<path>' '<ai_workspace.root>/AGENTS.md'`.
      An untracked `CLAUDE.md` inside a git workspace (the common `.claude/CLAUDE.md`
      shape — `.claude/` is usually ignored) fails that test and takes the next
      branch; its `git mv` would abort with "not under version control".
    - **Untracked, or no git repo to consult:** plain
-     `mv "<path>" "<ai_workspace.root>/AGENTS.md"`.
+     `mv '<path>' '<ai_workspace.root>/AGENTS.md'`.
 
    The choice is the `if`, and only the branch it selects runs — there is no
    `|| mv` to fall through to:
 
    ```bash
-   if git -C "<ai_workspace.root>" ls-files --error-unmatch "<path>" >/dev/null 2>&1; then
-     git -C "<ai_workspace.root>" mv "<path>" "<ai_workspace.root>/AGENTS.md"
+   if git -C '<ai_workspace.root>' ls-files --error-unmatch '<path>' >/dev/null 2>&1; then
+     git -C '<ai_workspace.root>' mv '<path>' '<ai_workspace.root>/AGENTS.md'
    else
-     mv "<path>" "<ai_workspace.root>/AGENTS.md"
+     mv '<path>' '<ai_workspace.root>/AGENTS.md'
    fi
    ```
 
-   Absolute paths throughout, and `-C "<ai_workspace.root>"` on every `git` call
+   Absolute paths throughout, and `-C '<ai_workspace.root>'` on every `git` call
    (§11): a bare `git mv` run from another worktree moves the file in *that*
    repo's index.
 

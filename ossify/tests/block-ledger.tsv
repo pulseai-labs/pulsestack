@@ -153,7 +153,7 @@ I	skills/doctor/references/state-inspection.md	3	the reads the agent-performed h
 I	skills/doctor/references/spec-validation.md	1	a spec_path resolve bound to an explicit state path
 O	skills/doctor/references/spec-validation.md	only_reg=	tests/test-prose-contracts.sh	R6: duplicate comparisons use sv_fold’s drop-empty result directly; standalone fresh-shell pins remain in test-prose-contracts.sh. The §3 bones-drift set comparison (1.13.4, #154): the registry's ids come from the MANIFEST-ROUTED state and section 4's from the first cell of its rows, each direction reported separately - cardinality could not tell them apart, so a same-count swap read clean. An unreadable state, a missing spec and a spec with no readable section-4 heading each REFUSE rather than comparing against an empty set; 1.14.1 (#648): structural header/delimiter recognition, one complete identifier grammar for both halves, every data row validated, both duplicate directions and source-case findings pinned by one row-shape table; round 1: short/aligned delimiter cells, ADR-shaped headers reported, registry records stay structured through whole-value trimming and validation, with embedded-newline refusals and surrounding-newline controls (round 2 S1)
 I	skills/doctor/references/interop-check.md	3	the resolution calls the agent-performed check reads FROM, now that the verb is gone: the ai_workspace + declared-repo root reads, the declared-repo git work-tree probe (#272/#310 Task 10: was canonical-only), and state_path vs $OSS_STATE_FILE. Each is a single call whose OUTPUT the prose interprets - the judgement is the prose, so executing these would test the fixture rather than the check
-D	skills/doctor/references/interop-check.md	1	#836	the tracked-or-not move in §5.3: `git -C "<root>" ls-files --error-unmatch` as the `if`, choosing `git -C "<root>" mv` over plain `mv` and running only the branch it selects. Operative - the choice is the fix for the untracked `.claude/CLAUDE.md` shape, where an unconditional `git mv` aborts "not under version control" and the repair never happens, and the `if` is also what keeps the round-2 fallback out: an `|| mv` after a failed `git mv` could overwrite an `AGENTS.md` that appeared after the plan was shown - and unexecuted: it runs against a workspace fixture (a git repo with an ignored `.claude/`), which the prose judges rather than the suite. A wrong shape here fails into the operator's hands, not into a test. The condition itself is pinned in tests/test-prose-contracts.sh (D5) and the no-fallback rule by the E1 pin, and the behaviour is judged by the doctor-instruction-file surface's 06-untracked-dot-claude-git and 07-root-and-dot-claude-both
+D	skills/doctor/references/interop-check.md	1	#836	the tracked-or-not move in §5.3: `git -C '<ai_workspace.root>' ls-files --error-unmatch` as the `if`, choosing `git -C '<ai_workspace.root>' mv` over plain `mv` and running only the branch it selects. Operative - the choice is the fix for the untracked `.claude/CLAUDE.md` shape, where an unconditional `git mv` aborts "not under version control" and the repair never happens, and the `if` is also what keeps the round-2 fallback out: an `|| mv` after a failed `git mv` could overwrite an `AGENTS.md` that appeared after the plan was shown - and unexecuted: it runs against a workspace fixture (a git repo with an ignored `.claude/`), which the prose judges rather than the suite. A wrong shape here fails into the operator's hands, not into a test. The condition itself is pinned in tests/test-prose-contracts.sh (D5) and the no-fallback rule by the E1 pin, and the behaviour is judged by the doctor-instruction-file surface's 06-untracked-dot-claude-git and 07-root-and-dot-claude-both
 D	skills/doctor/references/budget-check.md	2	#138	both budget probes now self-locate the ossify root from the `oss` dispatcher and consume it on the next line - operative by the stated rule. The two forms they replaced (a repo-relative path, then ${CLAUDE_PLUGIN_ROOT}) both failed SILENTLY, the second by expanding to empty and reading /tests/..., so a regression here looks exactly like a working command
 D	skills/close/SKILL.md	2	#138	the id-shape router (single-quoted input and failure before routing, pinned by test-skill-argument-quoting.sh, #1269) and the manifest-refusal + doctor gate
 D	skills/close/references/code-review.md	1	#138	consumes $repo_base_branches and $spine_branch assuming an earlier step assigned them, and loops every hosting repo rather than canonical alone (#272/#310 Task 10) - the exact round-7 shape extended to N repos
@@ -226,46 +226,46 @@ H	skills/close/references/release-close.md	143548614-14087
 H	skills/close/references/retrospective.md	3602587869-249
 H	skills/close/references/routing.md	3914993866-143
 H	skills/close/references/spine-close.md	3017460420-51335
-H	skills/close/references/work-item-close.md	4110540306-12979
+H	skills/close/references/work-item-close.md	1546818577-12979
 H	skills/doctor/SKILL.md	3516495262-120
 H	skills/doctor/references/budget-check.md	4087089281-1058
-H	skills/doctor/references/interop-check.md	1003299360-1052
+H	skills/doctor/references/interop-check.md	524935805-1052
 H	skills/doctor/references/spec-validation.md	3469818852-7018
 H	skills/doctor/references/state-inspection.md	2907377792-5955
-H	skills/plan-release/SKILL.md	3048150414-2407
+H	skills/plan-release/SKILL.md	3152501035-2403
 H	skills/plan-release/references/bone-touch-judge.md	1103797533-1229
-H	skills/plan-release/references/class-declaration.md	1736138432-302
-H	skills/plan-release/references/critic-veto.md	179374432-460
-H	skills/plan-release/references/feature-map-grooming.md	333750363-175
-H	skills/plan-release/references/real-use-findings.md	2699050376-489
+H	skills/plan-release/references/class-declaration.md	392399738-302
+H	skills/plan-release/references/critic-veto.md	1374445079-466
+H	skills/plan-release/references/feature-map-grooming.md	3688716083-175
+H	skills/plan-release/references/real-use-findings.md	474180609-489
 H	skills/plan-release/references/release-md-emission.md	3198314590-173
 H	skills/plan-release/references/rolling-wave.md	767614811-211
 H	skills/plan-release/references/spine-sequencing-dag.md	3469132072-141
 H	skills/plan-spine/SKILL.md	1035971245-2820
-H	skills/plan-spine/references/citation-foldin.md	2863778214-347
+H	skills/plan-spine/references/citation-foldin.md	1122277394-350
 H	skills/plan-spine/references/cross-repo.md	760526739-899
 H	skills/plan-spine/references/decomposition.md	904324617-642
 H	skills/plan-spine/references/demo-amendments.md	3004605912-329
 H	skills/plan-spine/references/demo-authoring.md	1652815881-1884
 H	skills/plan-spine/references/fake-ledger-discipline.md	3569334562-372
 H	skills/plan-spine/references/intake-and-ledger.md	4231024349-268
-H	skills/patch/SKILL.md	1536026071-811
+H	skills/patch/SKILL.md	642852173-811
 H	skills/run-spine/SKILL.md	1317757566-250
-H	skills/start/SKILL.md	3096857376-1090
-H	skills/start/references/bones-registry.md	2398899294-3272
+H	skills/start/SKILL.md	2942720607-1090
+H	skills/start/references/bones-registry.md	3943596094-3272
 H	skills/start/references/journey-map.md	1873154622-97
-H	skills/start/references/posture-block.md	3185799305-572
+H	skills/start/references/posture-block.md	1439391138-572
 H	skills/start/references/risk-gates.md	1640378635-915
-H	skills/work-item/SKILL.md	3727345778-528
-H	skills/work-item/references/debugging.md	3357513431-594
-H	skills/work-item/references/handoff-contract.md	797876821-82
-H	skills/work-item/references/pre-flight.md	861559129-1252
-H	skills/work-item/references/report-contract.md	4244866935-82
+H	skills/work-item/SKILL.md	2223575446-528
+H	skills/work-item/references/debugging.md	3317899635-594
+H	skills/work-item/references/handoff-contract.md	3013877131-82
+H	skills/work-item/references/pre-flight.md	2816843350-1252
+H	skills/work-item/references/report-contract.md	3168107504-82
 H	skills/work-item/references/round-orchestration.md	1811931063-9309
-H	skills/work-item/references/tdd-loop.md	1520980408-852
+H	skills/work-item/references/tdd-loop.md	356251383-852
 H	skills/work-pr/references/loop.md	1927419481-472
 H	skills/wayfinder/SKILL.md	499399720-393
 H	skills/wayfinder/references/tracker.md	3822391032-10155
-H	skills/wayfinder/references/charting.md	3417135513-1905
+H	skills/wayfinder/references/charting.md	2282298620-1959
 H	skills/wayfinder/references/working.md	3848150488-4160
 H	skills/wayfinder/references/preflight.md	1423898469-134

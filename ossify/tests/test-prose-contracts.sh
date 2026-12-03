@@ -2326,7 +2326,7 @@ _pin "$_r" "§5 has no hold - an unanswered disagreement re-emits ok: with the C
 # Round 2 (E1): the anchor moved from "only when the source is" to "Choose the
 # command **first**, by the tracking test" - the same claim, and the phrase E1's
 # no-fallback rule is built on. The grep below keeps the claim pinned.
-pin_prose "$_IC" '**Tracked** (`git -C "<ai_workspace.root>" ls-files --error-unmatch "<path>"` succeeds): `git -C "<ai_workspace.root>" mv' 'repair chooses git mv by the source tracking test'
+pin_prose "$_IC" "**Tracked** (\`git -C '<ai_workspace.root>' ls-files --error-unmatch '<path>'\` succeeds): \`git -C '<ai_workspace.root>' mv" 'repair chooses git mv by the source tracking test'
 _r=1; grep -Fq 'Choose the' "$_IC" \
   && grep -Fq 'by the tracking test' "$_IC" \
   && ! grep -Fq 'plain `mv` if the workspace is not a git repo' "$_IC" && _r=0
@@ -2361,15 +2361,31 @@ _pin "$_r" "/start's stub replacement drops the stub's Git policy and AI-trace f
 # runs; an `|| mv` after a failed `git mv` can overwrite an AGENTS.md that
 # appeared after the plan was shown, and a bare `git mv` targets $PWD's repo.
 # The `git mv` half is a NEGATIVE grep: the correct text has no bare
-# `git mv "<path>"` anywhere (every git call carries -C), so this catches both
+# `git mv` with just a path anywhere (every git call carries -C), so this catches both
 # the prose bullet and the executable block. A positive grep for the -C form
 # alone did not: mutating only the block's line survived it (round-2 fix).
+_unsafe_interop_move=(
+  -e 'git mv "<path>"' -e '|| mv "<path>"'
+  -e "git mv '<path>'"
+  -e "|| mv '<path>'"
+)
+unsafe_interop_move() { grep -Fq "${_unsafe_interop_move[@]}" "$@"; }
 _r=1; grep -Fq 'Run only the command you chose' "$_IC" \
   && grep -Fq 'Do not try the' "$_IC" \
-  && ! grep -Fq 'git mv "<path>"' "$_IC" \
-  && ! grep -Fq '|| mv "<path>"' "$_IC" && _r=0
-pin "$_IC" 'if git -C "<ai_workspace.root>" ls-files --error-unmatch "<path>" >/dev/null 2>&1; then' 'repair executable tracking branch scopes git to the AI workspace'
+  && ! unsafe_interop_move "$_IC" && _r=0
+pin "$_IC" "if git -C '<ai_workspace.root>' ls-files --error-unmatch '<path>' >/dev/null 2>&1; then" 'repair executable tracking branch scopes git to the AI workspace'
 _pin "$_r" "the move falls back to plain mv after a failed git mv, or runs a bare git mv without -C - the fallback overwrites an AGENTS.md that appeared, and the bare form targets the wrong repo (E1)"
+while IFS=$'\t' read -r unsafe safe; do
+  unsafe_interop_move <<< "$unsafe"
+  _pin "$?" "the E1 move guard misses its unsafe control: $unsafe"
+  ! unsafe_interop_move <<< "$safe"
+  _pin "$?" "the E1 move guard rejects its safe control: $safe"
+done <<'INTEROP_MOVE_CONTROLS'
+git mv '<path>'	git -C '<ai_workspace.root>' mv '<path>'
+|| mv '<path>'	mv '<path>'
+git mv "<path>"	git -C '<ai_workspace.root>' mv "<path>"
+|| mv "<path>"	mv "<path>"
+INTEROP_MOVE_CONTROLS
 # E2: the inputs are re-read after the yes, before any write - a plan approved
 # against different bytes is not an approval.
 # The ordering is the point: a re-read AFTER the write is no gate at all, and
@@ -2686,7 +2702,7 @@ pin_prose "$_WC951" 'Overwriting also clears the rejection record, so only a re-
 pin_prose "$_WC951" 'Inline records each mutation'"'"'s `file` and `copy` as it saves the copy in §4c; its fingerprint halt names those pairs.' 'B13-R1-C4: inline pass records its own recovery pairs'
 pin_prose "$_981_CR" 'A `[mutation]` line is a finding; untagged `mutation:` lines (`red`, `undetermined`) are evidence, not findings.' 'B13-R1-C5: mutation success or uncertainty is not a finding'
 pin_prose "$HERE/../../omp-roles/agents/implementer.md" 'Write only in the item worktree, except for the sanity-check copy, saved in a SEAT_MODS_ALLOW directory outside it.' 'B13-R1-C6: OMP implementer may save its sanity-check copy'
-pin "$SKILLS/work-item/SKILL.md" '`GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 oss verify_step "<worktree-abs>" "<command>" "<expectation>"`' \
+pin "$SKILLS/work-item/SKILL.md" "\`GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 oss verify_step '<worktree-abs>' '<command>' '<expectation>'\`" \
   "#946 work-item: a test that runs git also runs with no host identity"
 pin "$SKILLS/work-item/SKILL.md" 'the command cannot run here yet (it exits 126 or 127' \
   "#1025 work-item: rc 2 names what the gate returns it for"
@@ -3071,7 +3087,7 @@ pin_prose "$_b14_release" 'per repo exercised, the commit it stood at during the
 pin_prose "$_b14_release" 'A re-close re-runs §3; the `auto:` half always re-runs (`oss demo_run`).' 'B14-W2 always reruns auto lines at re-close'
 pin_prose "$_b14_release" 'Its `user:` half may cite the prior walk only if the retrospective records the walked commit for every repo the walk exercised' 'B14-W3 requires recorded walked commits before citation'
 pin_prose "$_b14_release" 'the full per-repo list of paths changed from that commit to the closing ref is shown' 'B14-W4 requires full changed-path lists to the closing ref'
-pin_prose "$_b14_release" '`git -C "<root>" diff --name-only --no-renames "<walked>" "<closing ref>"`' 'B14-W5 gives the per-repo path-list example'
+pin_prose "$_b14_release" "\`git -C \"<root>\" diff --name-only --no-renames '<walked>' \"<closing ref>\"\`" 'B14-W5 gives the per-repo path-list example'
 pin_prose "$_b14_release" 'the demo-walk holder (`cumulative-demo.md` §3: the operator, or the role a standing order gives the walk) rules that no listed path touches the surface any `user:` line exercises.' 'B14-W6 requires the walk holder ruling on every user surface'
 pin_prose "$_b14_release" 'Record the ruling, full lists and both commits per repo in the retrospective'"'"'s amended "what is still standing" section.' 'B14-W7 records equivalence evidence by amendment'
 pin_prose "$_b14_release" 'Otherwise re-walk: a missing walked commit or a list that cannot be produced is no equivalence.' 'B14-W8 falls back to rewalking when proof is missing'
@@ -3189,9 +3205,9 @@ pin_prose "$_b16_ad" 'For residue (a stale backup, or adoption output from an ea
 pin_prose "$_b16_ad" 'For work in flight, name the **legacy stack'"'"'s** close ceremony — scaffold-dev'"'"'s slice close, then re-run;' 'B16-E4 live work retains the legacy close route'
 pin_prose "$_b16_ad" 'This is evidence and disposition, never an unexplained "clean your tree".' 'B16-E5 reporting replaces the vague refusal'
 pin_prose "$_b16_ad" 'Sweep every declared repo with `git -C "$(oss repo_root <name>)" status --porcelain --untracked-files=all`.' 'B16-G1 declared repo porcelain is unchanged'
-pin_prose "$_b16_ad" 'For the AI workspace, read `ai_workspace.git_tracked` as a hint, not the determination (`../close/references/boundary-audit.md`): whether true, false or absent, run `git -C "<root>" rev-parse --show-toplevel` (resolve symlinks on both sides).' 'B16-G2 the root probe runs whatever the hint says'
+pin_prose "$_b16_ad" "For the AI workspace, read \`ai_workspace.git_tracked\` as a hint, not the determination (\`../close/references/boundary-audit.md\`): whether true, false or absent, run \`git -C '<root>' rev-parse --show-toplevel\` (resolve symlinks on both sides)." 'B16-G2 the root probe runs whatever the hint says'
 pin_prose "$_b16_ad" 'It prints the root: sweep the workspace'"'"'s porcelain too.' 'B16-G3 an own-root workspace is swept'
-pin_prose "$_b16_ad" 'It prints a parent directory: sweep only the workspace'"'"'s part, `git -C "<root>" status --porcelain --untracked-files=all -- .`, and name the nesting as a finding (at close, `boundary-audit.md` blocks it unless the parent is a declared repo).' 'B16-G8 a nested workspace is swept by its own path, never skipped'
+pin_prose "$_b16_ad" "It prints a parent directory: sweep only the workspace's part, \`git -C '<root>' status --porcelain --untracked-files=all -- .\`, and name the nesting as a finding (at close, \`boundary-audit.md\` blocks it unless the parent is a declared repo)." 'B16-G8 a nested workspace is swept by its own path, never skipped'
 pin_prose "$_b16_ad" 'It fails: run it under `LC_ALL=C`. Only an error that says `not a git repository` means no repository: skip that porcelain half and name the skip in the adoption record.' 'B16-G9 only a workspace with no repository skips the sweep'
 pin_prose "$_b16_ad" 'Any other failure (for example `detected dubious ownership`) refuses and prints git'"'"'s error.' 'B16-G10 any other probe failure refuses'
 pin_prose "$_b16_ad" 'Any porcelain line refuses under the evidence-and-disposition contract above; class P exempts only the topology A1 authored this run.' 'B16-G4 other dirty files still refuse'

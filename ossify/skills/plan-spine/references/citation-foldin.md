@@ -39,7 +39,7 @@ Expand a leading `~` to the home directory before filling a citation path slot i
 ```bash
 oss get '[.bones[].adr]'                                  # the ADR ids that exist
 test -f 'src/app/orders.rs'                               # the path exists
-grep -n -- 'fn submit_order' 'src/app/orders.rs' || true  # the signature is still there
+grep -n -F -- 'fn submit_order' 'src/app/orders.rs' || true  # the signature is still there
 ```
 
 Guard the grep with `|| true` — a no-match must report a citation miss, not abort
