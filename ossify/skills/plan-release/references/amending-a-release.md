@@ -13,6 +13,7 @@ Add one spine to that release; repeat this arm for more.
    only the new entry. Interrogate edges under §6 (`spine-sequencing-dag.md`).
 4. Add a journey exit criterion under §5b, or state that this amendment adds none.
    Preserve the existing criteria when writing `exit_criteria` with `release_set_meta`.
+   JSON-encode each existing and new criterion as a string value, then pass the whole patch as one single-quoted word with each `'` written `'\''`.
 5. Re-check the ledger budget against this spine's expected contribution (§5d).
 6. Run §7 in full for the new spine only: §7a class ladder, §7b bone-touch judge,
    §7c critic veto. Do not re-judge already planned spines. §7c renders the current

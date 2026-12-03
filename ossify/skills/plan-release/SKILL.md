@@ -431,7 +431,7 @@ command prompt. **Never write a dollar-digit positional**: Claude Code and OMP s
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the release name from the invocation or request.
 Treat the release name, goal, spine names, feature names and values, and the user's override reason or escalation ruling as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
-JSON-encode real-use findings as array elements before passing the entire metadata patch as one single-quoted word with each `'` written `'\''`.
+For every `release_set_meta` patch, JSON-encode each string value (including exit criteria, the next sketch's goal and candidates, and real-use findings), then pass the whole patch as one single-quoted word with each `'` written `'\''`.
 
 The only argument is an optional release name (`"Release 0"`, `"MVP"`, `"v1"`),
 passed to `oss release_add`. When it is absent, ask for it before creating the

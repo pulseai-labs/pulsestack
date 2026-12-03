@@ -439,7 +439,7 @@ For `/start`, read the argument text after `Project name:` in the command prompt
 **Never write a dollar-digit positional**: Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the name from the invocation or request.
-Treat the project name, feature names and values, risk-gate wording, and bone titles, touch-glob CSVs and revisit triggers as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+Treat the project name, feature names and values, risk-gate wording, the data-overlay seam, and bone titles, touch-glob CSVs and revisit triggers as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
 Expand a leading `~` to the home directory before filling a composition-root path as one single-quoted word with each `'` written `'\''`.
 
 The only argument is an optional project name, passed to `oss init`. When it is

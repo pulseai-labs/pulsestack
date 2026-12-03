@@ -2364,12 +2364,26 @@ _pin "$_r" "/start's stub replacement drops the stub's Git policy and AI-trace f
 # `git mv` with just a path anywhere (every git call carries -C), so this catches both
 # the prose bullet and the executable block. A positive grep for the -C form
 # alone did not: mutating only the block's line survived it (round-2 fix).
+_unsafe_interop_move=(
+  -e 'git mv "<path>"' -e '|| mv "<path>"'
+  -e "git mv '<path>'"
+  -e "|| mv '<path>'"
+)
+unsafe_interop_move() { grep -Fq "${_unsafe_interop_move[@]}" "$@"; }
 _r=1; grep -Fq 'Run only the command you chose' "$_IC" \
   && grep -Fq 'Do not try the' "$_IC" \
-  && ! grep -Fq -e 'git mv "<path>"' -e "git mv '<path>'" "$_IC" \
-  && ! grep -Fq -e '|| mv "<path>"' -e "|| mv '<path>'" "$_IC" && _r=0
+  && ! unsafe_interop_move "$_IC" && _r=0
 pin "$_IC" "if git -C '<ai_workspace.root>' ls-files --error-unmatch '<path>' >/dev/null 2>&1; then" 'repair executable tracking branch scopes git to the AI workspace'
 _pin "$_r" "the move falls back to plain mv after a failed git mv, or runs a bare git mv without -C - the fallback overwrites an AGENTS.md that appeared, and the bare form targets the wrong repo (E1)"
+while IFS=$'\t' read -r unsafe safe; do
+  unsafe_interop_move <<< "$unsafe"
+  _pin "$?" "the E1 move guard misses its unsafe control: $unsafe"
+  ! unsafe_interop_move <<< "$safe"
+  _pin "$?" "the E1 move guard rejects its safe control: $safe"
+done <<'INTEROP_MOVE_CONTROLS'
+git mv '<path>'	git -C '<ai_workspace.root>' mv '<path>'
+|| mv '<path>'	mv '<path>'
+INTEROP_MOVE_CONTROLS
 # E2: the inputs are re-read after the yes, before any write - a plan approved
 # against different bytes is not an approval.
 # The ordering is the point: a re-read AFTER the write is no gate at all, and

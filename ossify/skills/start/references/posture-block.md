@@ -1,6 +1,6 @@
 # Posture block — posture, moat channels, boundary artifacts
 
-For `start` and `adopt`, fill the whole posture title, touch-glob CSV and revisit trigger as one single-quoted word each with each `'` written `'\''`.
+For `start` and `adopt`, fill the whole posture title, touch-glob CSV, revisit trigger and data-overlay seam as one single-quoted word each with each `'` written `'\''`.
 Before filling a composition-root path, expand a leading `~` to the home directory, then quote it the same way.
 
 Depth for SKILL.md §10. Implements the companion spec (public/private boundary,

@@ -1,5 +1,7 @@
 # The critic veto (fail-closed)
 
+For `plan-release` and `close`, fill operator wording and document text (including the user's escalation ruling and override reason) as one single-quoted word per argument with each `'` written `'\''`; this rule does not cover model-written critic findings.
+
 Depth for SKILL.md §7c. The veto is **plugin-side interpretation of standard
 audit findings** — the audit is ossify's own `challenge` skill in audit mode,
 and the veto is entirely our reading of what it returned. Everything below is

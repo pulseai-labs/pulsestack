@@ -122,11 +122,11 @@ operator's: add or rename the remote, or land the fix by hand outside this lane.
 
 ```bash
 git -C '<repo-root>' fetch origin "<default-branch>"
-git -C '<repo-root>' worktree add -b "fix/<plugin-or-project>-<version>" '<new-worktree-path>' "origin/<default-branch>"
+git -C '<repo-root>' worktree add -b 'fix/<plugin-or-project>-<version>' '<new-worktree-path>' "origin/<default-branch>"
 ```
 
 Bump the **patch** version on every surface the project carries it. Find them with
-`git grep -n -F "<current version>"`, read each hit, and bump the ones that
+`git grep -n -F -- '<current version>'`, read each hit, and bump the ones that
 declare this project's version: manifests, lockfile entries for the project
 itself, changelogs, READMEs. If the project's releases carry no patch version,
 ask the operator how this one is numbered; do not invent a scheme.
@@ -146,11 +146,11 @@ branch and `HEAD`, so never from a checkout a spine is parked on.
 **Otherwise**, write the seven-field body from ossify's copy of that template,
 `../work-pr/references/pr-body.md`: its headings in order, and
 its Merge bar block word for word. Push the branch first —
-`git -C '<new-worktree-path>' push -u origin "fix/<plugin-or-project>-<version>"` —
+`git -C '<new-worktree-path>' push -u origin 'fix/<plugin-or-project>-<version>'` —
 because `gh pr create --head` does no pushing of its own. Then open it:
 
 ```bash
-gh pr create --repo '<owner/repo>' --base "<default-branch>" --head "fix/<plugin-or-project>-<version>" --title '<title>' --body-file "<body-file>"
+gh pr create --repo '<owner/repo>' --base "<default-branch>" --head 'fix/<plugin-or-project>-<version>' --title '<title>' --body-file "<body-file>"
 ```
 
 Then work it by `../work-pr/references/loop.md` (on Claude Code,
@@ -205,5 +205,5 @@ adopt it.
 invocation (`Skill()`), or a natural-language request, read the literal tokens
 from the invocation or request. **Never write a dollar-digit positional.** With no
 argument, ask which issues or which defect; never pick one.
-Treat argument text as data: fill each issue number, repository selector and PR title as one single-quoted word with each `'` written `'\''`, never inside double quotes. Run §1's number guard for issue input.
+Treat argument text as data: fill each issue number, repository selector, PR title, current version and branch name as one single-quoted word with each `'` written `'\''`, never inside double quotes. Run §1's number guard for issue input.
 In `'<repo-root>'` and `'<new-worktree-path>'` slots, expand a leading `~` to the home directory first, then fill each as one single-quoted word with each `'` written `'\''`.

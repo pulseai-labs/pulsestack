@@ -81,9 +81,10 @@ return was written to `report_path` by the lane first
 (`work-item/references/returns.md` §2). `spec.md` is its sibling: `work-item/SKILL.md`
 §7 authors the report next to `spec.md` and `handoff.md` in the work item's
 directory.
+If `report_path` starts with `~`, expand it to the home directory before filling the path as one single-quoted word with each `'` written `'\''`.
 
 ```bash
-report="<report_path from the complete return>"
+report='<report_path from the complete return>'
 spec="$(dirname "$report")/spec.md"
 ```
 

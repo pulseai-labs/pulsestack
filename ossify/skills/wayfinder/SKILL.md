@@ -14,7 +14,7 @@ tracker and picks a mode, and nothing else.
 
 ## 1. Route
 
-Treat argument text as data: pass a map name or URL, or bind a chart-mode map or ticket title, as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+Treat argument text as data: pass a map name or URL, or bind a chart-mode map or ticket title, as one single-quoted word with each `'` written `'\''`, never inside double quotes. Bind the map and ticket bodies (`MAP_BODY` and `TICKET_BODY`) and `RESOLUTION` with a quoted-delimiter heredoc as shown in the references, or as one single-quoted word with the same escaping; bind the one-line `ENTRY` as one single-quoted word with the same escaping.
 For a number supplied as a map or ticket identifier, strip a leading `#` (it is not part of the number) before filling the slot. Run the applicable guard below before resolving the tracker, making any network call, or writing state; refuse and name rejected input instead of guessing another route.
 
 ```bash

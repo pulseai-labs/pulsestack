@@ -353,8 +353,8 @@ Never write a dollar-digit positional in the command body. On a direct skill
 invocation (`Skill()`) or a natural-language request, read the literal argument
 token from the invocation or request.
 Treat the name as data, not a command: pass it to `oss init` as one single-quoted word with each `'` written `'\''`, never inside double quotes.
-Fill an imported ADR reference, title, touch-glob CSV and revisit trigger as one single-quoted word each with each `'` written `'\''`.
-Expand a leading `~` to the home directory before filling an AI workspace root or a worktree probe directory as one single-quoted word with each `'` written `'\''`.
+Fill imported ADR references, titles, touch-glob CSVs and revisit triggers, feature names and values, risk-gate wording, posture titles and the data-overlay seam as one single-quoted word each with each `'` written `'\''`, including in the `start` templates and references you run.
+Expand a leading `~` to the home directory before filling an AI workspace root, worktree probe directory or composition-root path as one single-quoted word with each `'` written `'\''`.
 The only argument is an optional project name, passed to `oss init`; when absent,
 ask before initializing. The command is Claude-Code-only; on Codex the skill body is the native
 `adopt` skill.

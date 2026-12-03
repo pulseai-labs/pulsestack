@@ -413,6 +413,8 @@ optional:**
 The rolling-wave crank, and the reason this ceremony is a planning input rather
 than only an accounting one.
 
+For the `release_set_meta` patch below, JSON-encode each string value (the next sketch's goal and each candidate), then pass the whole patch as one single-quoted word with each `'` written `'\''`.
+
 ```bash
 oss feature_list                                    # the map, as JSON
 oss feature_add "<name>" "<the value it unlocks>" "<bone|flesh>" release-retro
@@ -464,8 +466,8 @@ inventory with the surface it covers pinned (`boundary-audit.md` §6). An
 overridden close reports under the audit's third verdict, never as `clean`
 (`boundary-audit.md` §7).
 
-Before running the comparison below, require each repo's walked commit in the retrospective to be 7–40 lowercase hex characters (`[0-9a-f]`).
-If a walked commit is missing or invalid, stop the comparison and ask for that repo's walked commit SHA. Check the supplied SHA the same way; if no valid SHA can be recovered, re-walk.
+Before running the comparison below, require each repo's walked commit recorded in the retrospective to be 7–40 lowercase hex characters (`[0-9a-f]`).
+A missing or invalid recorded walked commit is no equivalence: stop the comparison and re-walk. Never ask for the commit or fill it from memory.
 
 **A halt here is not free, and steps 1-6 are not free to repeat.** A re-close
 re-runs §3; the `auto:` half always re-runs (`oss demo_run`). Its `user:` half
