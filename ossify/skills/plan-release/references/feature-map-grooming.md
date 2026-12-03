@@ -1,5 +1,7 @@
 # Feature-map grooming
 
+For every skill that runs this file (`plan-release`, `plan-spine`), fill each feature name and value as one single-quoted word with each `'` written `'\''`.
+
 Depth for SKILL.md §5a. The feature map is the planning **source of truth** — it
 replaced the exhaustive upfront BACKLOG and the multi-year roadmap. Grooming is
 what turns it from a list into a release.

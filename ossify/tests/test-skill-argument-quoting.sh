@@ -620,6 +620,8 @@ start/references/journey-map.md	For every skill that runs this file (`start`, `a
 start/references/risk-gates.md	For every skill that runs this file (`start`, `adopt`), fill each risk-gate name, touch-glob CSV and controls CSV as one single-quoted word with each `'` written `'\''`.
 start/references/smoke-test-pass.md	For every skill that runs this file (`start`, `adopt`, `wayfinder`), fill each feature name and value as one single-quoted word with each `'` written `'\''`.
 start/references/spike-contract.md	For every skill that runs this file (`start`, `adopt`, `wayfinder`), fill each feature name and value as one single-quoted word with each `'` written `'\''`.
+plan-release/references/class-declaration.md	For every skill that runs this file (`plan-release`, `plan-spine`), fill each feature name and value and each spine name as one single-quoted word with each `'` written `'\''`; this rule does not cover model-written class rationales.
+plan-release/references/feature-map-grooming.md	For every skill that runs this file (`plan-release`, `plan-spine`), fill each feature name and value as one single-quoted word with each `'` written `'\''`.
 SHARED_RULES
 
 # #1279 round 2 C2: amending-a-release has no numbered section; its rule must sit above the first step.

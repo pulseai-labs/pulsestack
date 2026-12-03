@@ -1,5 +1,7 @@
 # Class declaration (bone / flesh / internal-enabler)
 
+For every skill that runs this file (`plan-release`, `plan-spine`), fill each feature name and value and each spine name as one single-quoted word with each `'` written `'\''`; this rule does not cover model-written class rationales.
+
 Depth for SKILL.md §7a. **Class is the only classification.** There is no size
 axis, no weight axis, no "small bone" — a spine's class answers one question:
 *does this spine move a bone?*
