@@ -23,7 +23,7 @@ _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on 
 
 ```bash
 oss feature_list                                   # the whole map, as JSON
-oss feature_add "<name>" "<value>" "<bone|flesh>" "<source>" [<intake-issue>]
+oss feature_add '<name>' '<value>' "<bone|flesh>" "<source>" [<intake-issue>]
 ```
 
 `class_guess` is **not** the class. It ranks and warns; the class ladder

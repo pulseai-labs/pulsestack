@@ -1,5 +1,8 @@
 # Posture block — posture, moat channels, boundary artifacts
 
+For `start` and `adopt`, fill the whole posture title, touch-glob CSV and revisit trigger as one single-quoted word each with each `'` written `'\''`.
+Before filling a composition-root path, expand a leading `~` to the home directory, then quote it the same way.
+
 Depth for SKILL.md §10. Implements the companion spec (public/private boundary,
 2026-07-12) §3, §3.1, §5. Asked alongside bones-registry authoring, because its
 output **is** a bone.
@@ -160,9 +163,9 @@ the **primary** protected value.
 Register it in the bones registry (category 9, cross-cutting):
 
 ```bash
-oss bone_add "<ADR-ref>" "Privacy posture: <posture> via <channel>" \
-  "<seam files, private modules, composition root globs>" \
-  "<revisit trigger seeded from revenue intent>"
+oss bone_add "<ADR-ref>" 'Privacy posture: <posture> via <channel>' \
+  '<seam files, private modules, composition root globs>' \
+  '<revisit trigger seeded from revenue intent>'
 ```
 
 Touch surface = the private-side modules/crates **plus the seam files** (ports,
@@ -347,8 +350,8 @@ it is invoked as a bare `oss demo_run`, so a multi-repo project onboarded under
 the old rule could not close at all.
 
 ```bash
-oss composition_set "/abs/path/to/composition/root"   # N>1: required, absolute
-oss composition_set "<repo-relative composition root>" # exactly one repo: optional
+oss composition_set '/abs/path/to/composition/root'   # N>1: required, absolute
+oss composition_set '<repo-relative composition root>' # exactly one repo: optional
 ```
 
 **The value is a PATH, not a repo key** — the working directory the cumulative

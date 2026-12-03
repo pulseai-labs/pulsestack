@@ -194,8 +194,8 @@ default §4.5 just promised. Every escalation therefore ends in one of three cal
 
 | The user's ruling | Class call | Disposition record |
 |---|---|---|
-| "yes, it is a bone" | `oss class_set "<spine>" bone "escalation resolved: <the ruling>"` | the original `escalate` record stands |
-| "no, it stays flesh" | `oss class_set "<spine>" flesh "<the user's reason>"` | `oss veto_add "<spine>" "<finding>" override "<the user's reason>"` — §5's shape, because the user is reversing a fail-closed default |
+| "yes, it is a bone" | `oss class_set "<spine>" bone 'escalation resolved: <the ruling>'` | the original `escalate` record stands |
+| "no, it stays flesh" | `oss class_set "<spine>" flesh '<the user'\''s reason>'` | `oss veto_add "<spine>" "<finding>" override '<the user'\''s reason>'` — §5's shape, because the user is reversing a fail-closed default |
 | declines to rule, or the session ends unresolved | `oss class_set "<spine>" bone "escalation unresolved - fail-closed default"` | the original `escalate` record stands |
 
 Issue the class call even when it does not change the value: `class_set` appends
@@ -220,8 +220,8 @@ both required:
    file is a generated stub, not the real port."*
 
 ```bash
-oss class_set "<spine>" flesh "<the user's reason>"
-oss veto_add  "<spine>" "<the original finding>" override "<the user's reason>"
+oss class_set "<spine>" flesh '<the user'\''s reason>'
+oss veto_add  "<spine>" "<the original finding>" override '<the user'\''s reason>'
 ```
 
 Both calls, always. `class_set` moves the class (and appends to

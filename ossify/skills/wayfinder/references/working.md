@@ -178,6 +178,8 @@ always bound by the time this section runs — §1 stops rather than reaching
 here without one.
 `$RESOLUTION` is the answer this session is recording, fed on **stdin** —
 `--body-file -` — so no scratch file lands in the operator's working tree.
+Bind `RESOLUTION` via `$(cat …)` with a quoted-delimiter heredoc (`<<'EOF'`, choosing a delimiter that does not occur on its own line in the body), or assign it as one single-quoted word with each `'` written `'\''`.
+Bind `ENTRY` as one single-quoted word with each `'` written `'\''`; keep it to one Markdown line.
 In the claim and record calls below, `$MAP` and `$TICKET` are numeric issue ids.
 For a number from the invocation, use the checked value from `SKILL.md` §1.
 For a map name, list the labelled maps and compare titles locally: `gh issue list -R "$OWNER_REPO" --state all --label wayfinder:map --limit 1000 --json number,title | jq --arg name '<map name>' '[.[] | select(.title == $name) | .number]'`. Never pass the name to `--search`: GitHub reads qualifiers such as `is:closed` inside it, and a valid map whose title holds one would be missed. Take the single number, or ask if the list is empty or holds more than one.

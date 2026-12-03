@@ -98,7 +98,7 @@ spec_path:      /abs/path/to/ai-workspace/docs/specs/r1/r1.s2-toc/work-r1.s2.w1/
 _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on Claude Code, Codex and OMP, so `oss` resolves in every Bash call; a variable set in one call is gone in the next._
 
 **`spec_path` is not optional and lives nowhere else.** Pre-flight's Gate 2 runs
-`oss verify_acs "<abs spec path>"` against it and the whole TDD loop works the
+`oss verify_acs '<abs spec path>'` against it and the whole TDD loop works the
 ordered rows that come back. A handoff whose only mention of the spec is a
 sentence like "see the spec in this directory" is malformed at Gate 1.
 
@@ -163,7 +163,7 @@ the same grammar the ACs use, because the worker runs them through the same
 predicate:
 
 ```bash
-oss verify_step "<worktree-abs>" "<command>" "<expectation>"
+oss verify_step '<worktree-abs>' '<command>' '<expectation>'
 ```
 
 State that these run **without halting on first fail** — all of them, every time,
@@ -183,7 +183,7 @@ git_policy: STAGE-not-commit
 ```
 
 `git commit`, `git push`, `git pull` and `git fetch` are forbidden anywhere in
-the worker's tool-call log. It stages with `git -C "<worktree-abs>" add -A` and
+the worker's tool-call log. It stages with `git -C '<worktree-abs>' add -A` and
 stops; the commit boundary belongs to the work-item close layer, after its gate.
 
 **2. The return JSON shape, verbatim** — both shapes:

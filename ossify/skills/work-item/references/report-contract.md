@@ -1,5 +1,7 @@
 # The report contract
 
+For `work-item` and `close`, expand a leading `~` to the home directory before filling the orchestrator's report and spec paths for the cross-check; fill each as one single-quoted word with each `'` written `'\''`.
+
 Depth for SKILL.md §7. `report.md` is the only durable artifact your run leaves
 behind besides the staged diff, and two later steps read it **by exact heading**.
 So the section set below is pinned, and this file is its **single copy** — there is
@@ -59,7 +61,7 @@ That is not a style preference — the orchestrator runs
 _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on Claude Code, Codex and OMP, so `oss` resolves in every Bash call; a variable set in one call is gone in the next._
 
 ```bash
-oss report_cross_check "<abs report path>" "<abs spec path>"
+oss report_cross_check '<abs report path>' '<abs spec path>'
 ```
 
 which parses the spec's ACs and greps this report for each label. A label it

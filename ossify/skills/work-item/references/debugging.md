@@ -11,6 +11,8 @@ failure arrives that you did not author and do not understand — and at that
 point the loop's rhythm becomes actively harmful, because "implement the minimum
 that makes it pass" turns into guessing at a symptom.
 
+For `work-item` and `patch`, expand a leading `~` to the home directory and fill the worktree path as one single-quoted word with each `'` written `'\''`.
+
 ---
 
 ## 1. When this file applies, and when it does not
@@ -62,7 +64,7 @@ few seconds if you can manage it.
 
 ```bash
 # the AC's own command, run three times — same rc every time or it is not reliable
-cd "<worktree-abs>" && rc=0; pytest tests/test_orders.py::test_submit || rc=$?; echo "rc=$rc"
+cd '<worktree-abs>' && rc=0; pytest tests/test_orders.py::test_submit || rc=$?; echo "rc=$rc"
 ```
 
 This is the step that pays for the rest. Without it:
@@ -109,7 +111,7 @@ Print the value, assert the invariant, log both sides of the boundary you suspec
 
 ```bash
 # same command, with the probe in place — read what it prints, not what you expect
-cd "<worktree-abs>" && pytest tests/test_orders.py::test_submit 2>&1 | tail -20
+cd '<worktree-abs>' && pytest tests/test_orders.py::test_submit 2>&1 | tail -20
 ```
 
 The whole point is to be *told* you are wrong rather than to conclude you are
@@ -137,7 +139,7 @@ first half by reverting the fix and watching it go red.
 
 ```bash
 # with the fix reverted, the NEW test must be red — this is the assertion
-cd "<worktree-abs>" && rc=0; pytest tests/test_orders.py::test_submit_rejects_stale_id || rc=$?; echo "rc=$rc"
+cd '<worktree-abs>' && rc=0; pytest tests/test_orders.py::test_submit_rejects_stale_id || rc=$?; echo "rc=$rc"
 ```
 
 This suite has been bitten five separate ways by tests that could not fail

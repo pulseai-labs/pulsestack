@@ -74,7 +74,7 @@ Findings that describe missing or broken **value** also become feature-map entri
 immediately, so they compete for selection on equal terms:
 
 ```bash
-oss feature_add "compare two backtest runs" "iterate on a strategy without losing the previous result" flesh real-use
+oss feature_add 'compare two backtest runs' 'iterate on a strategy without losing the previous result' flesh real-use
 ```
 
 The `real-use` source tag matters at the next groom: it marks entries that came

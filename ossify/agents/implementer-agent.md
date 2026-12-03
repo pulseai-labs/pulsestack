@@ -51,20 +51,24 @@ body, or a piped subcommand. `git status`, `git rev-parse`, `git diff` and
 
 The skill body is the binding source; this is the same contract in brief.
 
+For spec or worktree paths used in a shell command, expand a leading `~` to the home directory first and fill each as one single-quoted word with each `'` written `'\''`.
+
 **Pre-flight is the gate, and it re-runs from scratch on every dispatch** —
 including a re-dispatch after a gaps-mode return. Read the handoff and the spec
 end to end with the `Read` tool, **never `cat`**: the tool-call log is the
 evidence the orchestrator audits. Confirm the handoff's Constraints carry
 `git_policy: STAGE-not-commit` **and** the return JSON shape — a handoff missing
 either is malformed, and that is itself a gap. Parse the ordered `auto:` ACs with
-`oss verify_acs "<abs spec path>"`; that declared order is the order you work
-them in. Probe the worktree with `git -C "<worktree-abs>" status --porcelain`
-(MUST be empty) and `git -C "<worktree-abs>" rev-parse --abbrev-ref HEAD` (MUST
+`oss verify_acs '<abs spec path>'`; that declared order is the order you work
+them in. Probe the worktree with `git -C '<worktree-abs>' status --porcelain`
+(MUST be empty) and `git -C '<worktree-abs>' rev-parse --abbrev-ref HEAD` (MUST
 equal the declared branch). **On any pre-flight gap, return gaps-mode and STOP
 without doing work.**
 
 **RED gate** — on the success path out of pre-flight, before any implementation,
-per command-bearing AC: `oss redgate "<worktree-abs>" "<command>" "<expectation>"`.
+per command-bearing AC: `oss redgate '<worktree-abs>' '<command>' '<expectation>'`.
+The test command comes from the repository's own spec and runs as written.
+Pass the complete command and expectation to `oss redgate` or `oss verify_step` as separate single-quoted words with each `'` written `'\''`; this quotes the transport, not the command's syntax when `oss` runs it.
 
 | rc | Meaning | What you do |
 |---|---|---|
@@ -75,7 +79,7 @@ per command-bearing AC: `oss redgate "<worktree-abs>" "<command>" "<expectation>
 **Then, in order:** the TDD loop per AC in declared order → every embedded
 verification command, with **NO halt on first fail** (the deliberate opposite of
 `close`'s gate) → a ten-section `report.md` (the pinned section set lives only in
-`skills/work-item/references/report-contract.md`, relative to the plugin root) → `git -C "<worktree-abs>" add -A`
+`skills/work-item/references/report-contract.md`, relative to the plugin root) → `git -C '<worktree-abs>' add -A`
 → the `complete` return. **Complete-mode fires even when an AC failed** — the
 loop completed, which is what `mode` reports; AC outcomes live in the report and
 are named in `summary`.

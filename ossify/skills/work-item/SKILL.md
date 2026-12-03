@@ -122,7 +122,7 @@ licence to supply the field yourself.
 Then read the spec end to end and extract the ordered `auto:` AC list:
 
 ```bash
-oss verify_acs "<abs spec path>"      # TSV: label <tab> command <tab> expectation
+oss verify_acs '<abs spec path>'      # TSV: label <tab> command <tab> expectation
 ```
 
 Each row is `(AC-N, command, expectation)` in **declared order** — that order is
@@ -139,8 +139,8 @@ cumulative demo; they are `close`'s to run, and you skip them here.
 3. **Worktree exists, is clean, and is on the declared branch:**
 
    ```bash
-   git -C "<worktree-abs>" status --porcelain      # MUST be empty
-   git -C "<worktree-abs>" rev-parse --abbrev-ref HEAD   # MUST equal the declared branch
+   git -C '<worktree-abs>' status --porcelain      # MUST be empty
+   git -C '<worktree-abs>' rev-parse --abbrev-ref HEAD   # MUST equal the declared branch
    ```
 
    Any line of `--porcelain` output — modified, staged, or untracked — is dirty,
@@ -172,10 +172,11 @@ than a no-op or an implementation with tests written afterwards.
 Every row `oss verify_acs` returned carries a command — a spec line without one
 was already a Gate 2 gap. So run the probe on all of them, in declared order. An
 AC whose command is a non-invocable probe (a `test -f`, a `! grep`) is not a
-special case; the rc table below covers it. Per AC:
+special case; the rc table below covers it. The test command comes from the repository's own spec and runs as written.
+Pass the complete command and expectation to `oss redgate` or `oss verify_step` as separate single-quoted words with each `'` written `'\''`; this quotes the transport, not the command's syntax when `oss` runs it. Per AC:
 
 ```bash
-oss redgate "<worktree-abs>" "<command>" "<expectation>"
+oss redgate '<worktree-abs>' '<command>' '<expectation>'
 ```
 
 **Read the return code the right way round:**
@@ -225,8 +226,8 @@ Discipline:
 
 - **Check before you write.** Check every precondition before the first write: each file you edit exists and each text you replace is there exactly once; each file you create does not exist yet. Give every check a message that names what failed. A script that asserts after it writes leaves the edit half-applied.
 - **Absolute paths only.** Your cwd is the caller's, never the worktree. Git ops
-  use `git -C "<worktree-abs>" …`; other commands use
-  `cd "<worktree-abs>" && <cmd>` in a single invocation (each Bash call is a fresh
+  use `git -C '<worktree-abs>' …`; other commands use
+  `cd '<worktree-abs>' && <cmd>` in a single invocation (each Bash call is a fresh
   shell — `cd` does not persist). Read/Write/Edit take absolute worktree paths.
 - **Never combine ACs.** Implementing AC-1 and AC-2 before verifying AC-1 makes
   the gate opaque: when the pair fails you cannot tell which half broke, and the
@@ -257,16 +258,16 @@ list are in `references/tdd-loop.md`.
 
 After the loop, run **every** verification command embedded in the handoff, in the
 worktree. `oss verify_step` applies the same expectation predicate the ACs were
-parsed with, and fails closed on a malformed expectation:
+parsed with, and fails closed on a malformed expectation. Preserve each handoff verification command as written, using §4's command and expectation quoting for transport.
 
 ```bash
-oss verify_step "<worktree-abs>" "<command>" "<expectation>"   # 0 pass | 1 fail | 2 malformed
+oss verify_step '<worktree-abs>' '<command>' '<expectation>'   # 0 pass | 1 fail | 2 malformed
 ```
 
 Capture, per command: exit code, a short output excerpt, and pass/fail.
 
 **A test this item adds or changes that runs git runs once more with no host identity:**
-`GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 oss verify_step "<worktree-abs>" "<command>" "<expectation>"`.
+`GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 oss verify_step '<worktree-abs>' '<command>' '<expectation>'`.
 A host may have a git identity where CI has none, so such a test can pass here and exit 128 there
 (#946). `HOME` stays, so caches stay warm. A fail here is recorded like any other below.
 
@@ -305,13 +306,13 @@ what landed is the single most common cause of a cross-check failure.
 ## 8. Stage (never commit)
 
 ```bash
-git -C "<worktree-abs>" add -A
+git -C '<worktree-abs>' add -A
 ```
 
 Then classify, for the return's `stage_status`:
 
-- **`all_staged`** — the add succeeded, `git -C "<worktree-abs>" diff --cached`
-  is non-empty, **and** `git -C "<worktree-abs>" status --porcelain` shows no
+- **`all_staged`** — the add succeeded, `git -C '<worktree-abs>' diff --cached`
+  is non-empty, **and** `git -C '<worktree-abs>' status --porcelain` shows no
   unstaged or untracked residue.
 - **`partial`** — `diff --cached` is non-empty but `status --porcelain` still
   shows unstaged or untracked lines (an ignore rule, a permissions error). Rare;
@@ -399,7 +400,7 @@ For `/work-item <handoff-path>`, read the argument text after
 Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the literal handoff path from the invocation or request.
-Treat the handoff path as data: use the Read tool, not a shell command; if a shell command needs a request path, pass it as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+Treat the handoff path as data: use the Read tool, not a shell command; if a shell command needs a request path, pass it as one single-quoted word with each `'` written `'\''`, never inside double quotes. For spec, worktree or report paths used in a shell command, expand a leading `~` to the home directory first and fill each as one single-quoted word with each `'` written `'\''`. For a repository-spec test command, handoff verification command or expectation passed to an `oss` verifier, use §4's single-quoted transport rule.
 
 The only argument is the absolute handoff path. When it is missing, emit one line
 and stop:

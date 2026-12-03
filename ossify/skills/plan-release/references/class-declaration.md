@@ -198,7 +198,7 @@ scheduled in the **current or next release** — the one-release-ahead cap.
   feature map:
 
   ```bash
-  oss feature_add "<name>" "<the value it would enable>" bone feature-map-return
+  oss feature_add '<name>' '<the value it would enable>' bone feature-map-return
   ```
 
 - If the consuming spine is later **dropped**, the internal spine returns to the

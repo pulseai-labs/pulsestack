@@ -68,6 +68,8 @@ State the read-out (template in `sections.md` §7) **in conversation before
 writing the file**, blocking nothing. It is a preview the operator can react
 to, not a gate. Then embed the same read-out as the document's final section.
 
+For `/ossify:handoff`'s `'<handoff path>'` check, expand a leading `~` to the home directory and fill the path as one single-quoted word with each `'` written `'\''`.
+
 **Never overwrite an existing handoff.** Before stating the read-out, check
 the chosen name against the directory itself (`test -e '<handoff path>'`, not `git ls-files` —
 an ignored file is in no index). If it is taken, use the next free name

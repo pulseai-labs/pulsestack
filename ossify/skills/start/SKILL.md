@@ -211,7 +211,7 @@ Each answered category becomes **an ADR from birth** (default status protocol:
 date.
 
 ```bash
-oss bone_add "<ADR-ref>" "<title>" "<touch-glob-csv>" "<revisit trigger>"
+oss bone_add "<ADR-ref>" '<title>' '<touch-glob-csv>' '<revisit trigger>'
 ```
 
 Touch surfaces use bash `case` glob semantics (`*` matches `/`, so
@@ -342,7 +342,7 @@ fully-private project authors it; route the **private boundary inventory** (item
 deferred to Plan D: never call `add-private-core`, never edit the pairing
 manifest (ossify writes `project-state.json`; workspace-init owns the manifest).
 Set `project.composition_root` — **required and absolute** when more than one repo is declared, optional when exactly one is (posture-block §10)
-and the root is unambiguous (then `oss composition_set "<root>"`).
+and the root is unambiguous (then `oss composition_set '<root>'`).
 
 ---
 
@@ -439,7 +439,8 @@ For `/start`, read the argument text after `Project name:` in the command prompt
 **Never write a dollar-digit positional**: Claude Code and OMP substitute such tokens when they render the command body.
 On a direct skill invocation (`Skill()`) or a natural-language request, read
 the name from the invocation or request.
-Treat the project name, feature names and values, and risk-gate wording as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+Treat the project name, feature names and values, risk-gate wording, and bone titles, touch-glob CSVs and revisit triggers as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
+Expand a leading `~` to the home directory before filling a composition-root path as one single-quoted word with each `'` written `'\''`.
 
 The only argument is an optional project name, passed to `oss init`. When it is
 absent, ask for it before initializing — the name is the project's identity in

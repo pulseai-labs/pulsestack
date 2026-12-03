@@ -3,6 +3,7 @@
 Depth for SKILL.md §7. The bones registry replaces the legacy always-Accepted
 ADR-0001 blob. Every bone is **an ADR from birth**, with a declared **touch
 surface** and an optional **revisit trigger**.
+In the `start` and `adopt` bones flows, fill each bone title, touch-glob CSV or revisit trigger as one single-quoted word with each `'` written `'\''`.
 
 ---
 
@@ -72,7 +73,7 @@ holds two genuinely separable decisions). Four required parts:
 _Call the `oss` dispatcher by name. The plugin loader puts `bin/` on `$PATH` on Claude Code, Codex and OMP, so `oss` resolves in every Bash call; a variable set in one call is gone in the next._
 
 ```bash
-oss bone_add "<ADR-ref>" "<title>" "<touch-glob-csv>" "<revisit trigger>"
+oss bone_add "<ADR-ref>" '<title>' '<touch-glob-csv>' '<revisit trigger>'
 ```
 
 Touch CSV entries follow risk-gates.md §3's grammar — a bare `,` separates entries, `\,` is a literal comma inside one; multiple directories are multiple entries (case-globs do not brace-expand). The whole list is **one** argument: quote it. Space-splitting it does not mint a shorter list and warn — the second word lands in the `[revisit trigger]` slot, so the surface silently shrinks and a glob becomes the bone's durable revisit trigger. The verb cannot tell the two apart for you: its 4th argument is optional, so it will not refuse the call. It does refuse, at rc 2, a list of more than one line, and any entry carrying leading or trailing whitespace or an invisible format character (CR, tab, NBSP, BOM, zero-width space) — which would be journaled as a glob matching no real path, leaving `touch_check` clean on the very code the bone claims to cover. It also refuses, at rc 7, a case variant of an existing reference (`adr-0007` after `ADR-0007`; the fold is ASCII) and names the existing spelling (#705).
@@ -80,13 +81,13 @@ Touch CSV entries follow risk-gates.md §3's grammar — a bare `,` separates en
 Worked example:
 
 ```bash
-oss bone_add "ADR-0002" "Hexagonal core with six port traits" \
-  "src/domain/**,src/port.rs,src/adapters/**" \
-  "revisit when a second storage backend is needed"
+oss bone_add "ADR-0002" 'Hexagonal core with six port traits' \
+  'src/domain/**,src/port.rs,src/adapters/**' \
+  'revisit when a second storage backend is needed'
 
-oss bone_add "ADR-0005" "No persistent state at Release 0" \
-  "not-applicable" \
-  "revisit when the first store lands"
+oss bone_add "ADR-0005" 'No persistent state at Release 0' \
+  'not-applicable' \
+  'revisit when the first store lands'
 ```
 
 The registry entry is the *index*; the ADR file carries the full context /
@@ -102,7 +103,7 @@ reclassified to `bone`, and nothing reports why. Re-point the surface with a
 corrective append, never by editing state:
 
 ```bash
-oss bone_set_touch "ADR-0002" "packages/core/src/domain/**,packages/core/src/port.rs"
+oss bone_set_touch "ADR-0002" 'packages/core/src/domain/**,packages/core/src/port.rs'
 ```
 
 It **replaces** the whole touch list — name every glob the bone should cover,
@@ -131,8 +132,8 @@ clean on the code it was meant to cover has repaired nothing.
 ### Amending a bone's title or revisit trigger
 
 A bone's title and revisit trigger are amended the same way, by a corrective
-append (1.22.0, #305): `oss bone_set_title "<adr>" "<title>"` and
-`oss bone_set_revisit "<adr>" "<trigger>"`, where an empty trigger clears it.
+append (1.22.0, #305): `oss bone_set_title "<adr>" '<title>'` and
+`oss bone_set_revisit "<adr>" '<trigger>'`, where an empty trigger clears it.
 Each changes that one field and nothing else, and refuses an unknown or
 duplicate ADR ref. Quote the value: each verb takes exactly two arguments, so an
 unquoted title is refused rather than cut at its first space. Update the ADR

@@ -464,12 +464,15 @@ inventory with the surface it covers pinned (`boundary-audit.md` §6). An
 overridden close reports under the audit's third verdict, never as `clean`
 (`boundary-audit.md` §7).
 
+Before running the comparison below, require each repo's walked commit in the retrospective to be 7–40 lowercase hex characters (`[0-9a-f]`).
+If a walked commit is missing or invalid, stop the comparison and ask for that repo's walked commit SHA. Check the supplied SHA the same way; if no valid SHA can be recovered, re-walk.
+
 **A halt here is not free, and steps 1-6 are not free to repeat.** A re-close
 re-runs §3; the `auto:` half always re-runs (`oss demo_run`). Its `user:` half
 may cite the prior walk only if the retrospective records the walked commit for
 every repo the walk exercised, the full per-repo list of paths changed from that
 commit to the closing ref is shown (for example,
-`git -C "<root>" diff --name-only --no-renames "<walked>" "<closing ref>"`), together with every
+`git -C "<root>" diff --name-only --no-renames '<walked>' "<closing ref>"`), together with every
 path the fix changed outside a commit (an untracked or ignored file added,
 removed or edited), and the demo-walk
 holder (`cumulative-demo.md` §3: the operator, or the role a standing order gives

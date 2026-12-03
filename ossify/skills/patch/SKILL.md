@@ -122,7 +122,7 @@ operator's: add or rename the remote, or land the fix by hand outside this lane.
 
 ```bash
 git -C '<repo-root>' fetch origin "<default-branch>"
-git -C '<repo-root>' worktree add -b "fix/<plugin-or-project>-<version>" "<new-worktree-path>" "origin/<default-branch>"
+git -C '<repo-root>' worktree add -b "fix/<plugin-or-project>-<version>" '<new-worktree-path>' "origin/<default-branch>"
 ```
 
 Bump the **patch** version on every surface the project carries it. Find them with
@@ -206,3 +206,4 @@ invocation (`Skill()`), or a natural-language request, read the literal tokens
 from the invocation or request. **Never write a dollar-digit positional.** With no
 argument, ask which issues or which defect; never pick one.
 Treat argument text as data: fill each issue number, repository selector and PR title as one single-quoted word with each `'` written `'\''`, never inside double quotes. Run §1's number guard for issue input.
+In `'<repo-root>'` and `'<new-worktree-path>'` slots, expand a leading `~` to the home directory first, then fill each as one single-quoted word with each `'` written `'\''`.
