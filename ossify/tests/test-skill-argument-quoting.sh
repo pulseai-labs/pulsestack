@@ -169,8 +169,8 @@ ossify/skills/wayfinder/SKILL.md	with a quoted-delimiter heredoc|via `\$\(cat �
 ossify/skills/wayfinder/references/charting.md	with a quoted-delimiter heredoc|via `\$\(cat …\)`	Bind it with a quoted-delimiter heredoc~Bind `X` via `$(cat …)` with	never through a heredoc~Bind `X` as one single-quoted word
 ossify/skills/wayfinder/references/working.md	with a quoted-delimiter heredoc|via `\$\(cat …\)`	Bind it with a quoted-delimiter heredoc~Bind `X` via `$(cat …)` with	never through a heredoc~Bind `X` as one single-quoted word
 ossify/skills/plan-spine/references/intake-and-ledger.md	record \*\*still accepted\*\* with the reason	For a pattern or named area, record **still accepted** with the reason "pending the operator".	When asking, record it **still accepted** with "pending the operator" added to its reason.
-ossify/skills/plan-spine/references/intake-and-ledger.md	run `ls-files` on its text|[Aa]rea.*retire.*(when it prints nothing|on empty output)	For a named area, run `ls-files` on its text.~For a named area, retire the line on empty output.	Never run `ls-files` on pattern or area text.~For a named area, the operator's word and removal commit are required to retire the line.
-ossify/skills/plan-spine/references/intake-and-ledger.md	keep the line,? and ask the operator[.]	A pattern is never retired here: keep the line and ask the operator.~A pattern is never retired here: keep the line, and ask the operator.	Keep the line still accepted.~Keep the line, and record its reason and trigger.
+ossify/skills/plan-spine/references/intake-and-ledger.md	run `ls-files` on its text|[Aa]rea.*retire.*(when it prints nothing|on empty output)	For a named area, run `ls-files` on its text.~For a named area, retire the line on empty output.~For a named area, retire the line when it prints nothing.	Never run `ls-files` on pattern or area text.~For a named area, the operator's word and removal commit are required to retire the line.~For a named area, retire the line only on the operator's word and the removal commit.
+ossify/skills/plan-spine/references/intake-and-ledger.md	keep the line,? and ask the operator[.]	A pattern is never retired here: keep the line and ask the operator.~A pattern is never retired here: keep the line, and ask the operator.	Keep the line still accepted.~A pattern stays: keep the line, and ask the operator whether its trigger fired.
 B41_ABSENCE
 
 # Controls for the joined match: a double-quoted argument on a continuation
@@ -685,6 +685,18 @@ while IFS=$'\t' read -r label literal; do
   t_assert_eq 1 "$?" "$label: below control"
   rule_between_markers <(printf '%s\n' "$_retired" "$_another") "$literal" "$_retired" "$_another"
   t_assert_eq 1 "$?" "$label: missing control"
+  rule_between_markers <(printf '%s\n' "$literal" "$_another") "$literal" "$_retired" "$_another"
+  t_assert_eq 1 "$?" "$label: opening-missing control"
+  rule_between_markers <(printf '%s\n' "$_retired" "$literal" "$_another" "$_retired") "$literal" "$_retired" "$_another"
+  t_assert_eq 0 "$?" "$label: first-opening-wins control"
+  rule_between_markers <(printf '%s\n' "$_retired" "$_another" "$literal" "$_another") "$literal" "$_retired" "$_another"
+  t_assert_eq 1 "$?" "$label: first-closing-wins control"
+  rule_between_markers <(printf '%s\n' "$_retired" "$literal" "$_another" "$literal") "$literal" "$_retired" "$_another"
+  t_assert_eq 0 "$?" "$label: first-rule-wins control"
+  rule_between_markers <(printf '%s\n' "see $_retired" "$literal" "$_another") "$literal" "$_retired" "$_another"
+  t_assert_eq 1 "$?" "$label: opening-anchor control"
+  rule_between_markers <(printf '%s\n' "$_retired" "see $_another" "$literal" "$_another") "$literal" "$_retired" "$_another"
+  t_assert_eq 0 "$?" "$label: closing-anchor control"
 done <<'RETIREMENT_RULES'
 plan-spine: read the area/path	Sort by reading the entry's `<area/path>`.
 plan-spine: extract each path before sorting	Take each repo path it names: a lone path, each path in a list, or the path before a note in parentheses (`merge-bar (publishing)` names `merge-bar`).
