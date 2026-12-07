@@ -6,7 +6,7 @@ paths. One procedure, three callers. The issue tracker is the queue, and the
 ledger is a file in the AI workspace. The one state write is the feature-map
 entry a release-level pull-in adds, which carries the request's issue number.
 
-Fill each single-quoted slot in this file (a feature name or value, the ledger path, a ledger entry's `ls-files` path) as one single-quoted word, with each `'` written `'\''`; for a path, expand a leading `~` to the home directory first. This holds for every skill that runs any section of this file, release planning and `/ossify:patch` included.
+Fill each single-quoted slot in this file (a feature name or value, the ledger path, a ledger entry's `ls-files` or `git log` path) as one single-quoted word, with each `'` written `'\''`; for a path, expand a leading `~` to the home directory first. This holds for every skill that runs any section of this file, release planning and `/ossify:patch` included.
 
 ---
 
@@ -124,10 +124,19 @@ For each overlapping line, record exactly one disposition:
   has fired; a fired trigger is the reason to pull it in, so accepting it anyway
   needs its own reason.
 - **retired** — the code it names is gone. Only an unsuffixed line or one naming the planned repo (`PR #N` for the workspace's canonical, otherwise `PR <owner>/<repo>#N`) can be retired.
-  Retirement is checked file by file: name each file the entry covers, and run the check below on each. An entry that is a pattern rather than named files (a glob or a brace list) is never retired here: keep the line and ask the operator. Show the evidence
-  (`git -C "<repo>" ls-files -- '<path>'` prints nothing, and the commit that removed
-  it), delete the line from `tech-debt.md`, and note the retirement in `SPINE.md` — for a
-  patch, which has no `SPINE.md` and never writes another spine's, in the PR's Evidence.
+  Sort by reading the entry's `<area/path>`.
+  Take each repo path it names: a lone path, each path in a list, or the path before a note in parentheses (`merge-bar (publishing)` names `merge-bar`).
+  A path holding `*`, `?`, `[` or `{` is a **pattern**; any other path is a **named file or directory**.
+  An entry that names no repo path (a bare label) is a **named area**.
+  For named files and directories, retire the entry only when every path passes the check: show for each path that `git -C "<repo>" ls-files -- '<path>'` prints nothing, and show the commit that removed it.
+  If an absent path has no removal commit, treat the entry as a named area: there is no evidence it was ever the repo's path.
+  An entry with a pattern, or a named area, is never retired by a check: never run `ls-files` on pattern or area text, and never treat empty output for either as evidence.
+  Give it the disposition the other bullets give: **pulled in**, **still accepted** (its own reason and the trigger note), or **another repo's**.
+  For a pattern or named area that would otherwise stay **still accepted**, ask the operator whether the code it names is gone only when there is reason to think so (this plan or patch removes or replaces it, or its trigger names a removal that has happened).
+  When asking, record it **still accepted** with "pending the operator" added to its reason.
+  On the operator's word that the code is gone and with the removal commit (from the operator, or from `git -C "<repo>" log --diff-filter=D --format=%h -1 -- '<path>'` on a path the operator names), retire it with both as evidence.
+  Without both, it stays **still accepted**.
+  When retiring a line, delete it from `tech-debt.md` and note the retirement in `SPINE.md` — for a patch, which has no `SPINE.md` and never writes another spine's, in the PR's Evidence.
   This is the only write this section makes, and it is in the AI workspace.
 - **another repo's** — always, and only, for a line whose `(PR …)` suffix names another repo: name it as not this repo's; never retire or delete it.
 

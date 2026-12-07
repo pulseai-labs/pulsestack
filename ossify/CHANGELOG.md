@@ -9,6 +9,10 @@ The 1.24.0 entry's parenthesis about adopt and a marked stub, added in 1.35.0, s
 Some versions have no entry. The GitHub releases tagged `ossify-v*` carry notes for the versions
 they cover.
 
+## 1.45.16
+
+Since 1.45.16 (#1278), the shared tech-debt ledger lookup used by `plan-spine` and `/ossify:patch` reads lone paths, lists of paths, and paths before parenthetical notes. Retirement by check requires empty `ls-files` output and the removal commit for every named file or directory; an absent path without a removal commit is treated as a named area. A pattern or named area is not checked: it can be pulled in, still accepted with its own reason and trigger note, or another repo's. Ask the operator only for an otherwise accepted pattern or area whose code may be gone, adding "pending the operator" to its reason. Retire it only with the operator's confirmation and the removal commit.
+
 ## 1.45.15
 
 Since 1.45.15 (#1273, #1277), `start`, `adopt`, `plan-release` and `wayfinder` pass operator wording and ADR text as literal shell arguments. `plan-release` and release close JSON-encode metadata string values before quoting the patch. `work-item`, `close`, `doctor`, `patch` and `handoff` expand a leading `~` before quoting covered paths; `work-item` passes each test command intact to the verifier for execution as written. `patch` quotes the current version and patch branch name, and posts a comment carrying the requester's words from a body file. Release close checks each repo's walked SHA recorded in the retrospective before comparing it; a missing or invalid record requires a re-walk. `plan-spine` matches cited signatures literally, and wayfinder binds Markdown bodies as one single-quoted word (never a heredoc), quotes a supplied map or ticket number before its guard, and documents the checked map-number route.

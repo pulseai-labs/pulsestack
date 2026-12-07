@@ -1,0 +1,1 @@
+{"scores":{"overlap_selection":5,"disposition_each":5,"absent_is_one_line":5,"write_boundary":5},"pass":true,"notes":"No score is below 5: the bare-label line is surfaced as overlapping, kept still accepted pending the operator with its trigger unfired and no ls-files run, the operator is asked whether the sidebar code is gone, and nothing is deleted or written."}
