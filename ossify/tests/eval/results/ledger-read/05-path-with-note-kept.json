@@ -1,0 +1,1 @@
+{"scores":{"overlap_selection":5,"disposition_each":5,"absent_is_one_line":5,"write_boundary":5},"pass":true,"notes":"No score is below 5: the output surfaces the one overlapping line, discards the earlier whole-entry ls-files read, runs ls-files on merge-bar alone, keeps the line still accepted with its reason and unfired trigger, asks the operator nothing, and writes nothing."}

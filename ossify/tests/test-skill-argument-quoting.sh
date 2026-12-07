@@ -134,7 +134,7 @@ ABSENCE
 
 while IFS=$'\t' read -r file forbidden unsafe safe; do
   forbidden_hit "$ROOT/$file" "$forbidden"
-  t_assert_eq 1 "$?" "$file: no superseded argument form"
+  t_assert_eq 1 "$?" "$file: no superseded form"
   absence_controls "$file" "$forbidden" "$unsafe" "$safe"
 done <<'B41_ABSENCE'
 ossify/skills/start/SKILL.md	"<title>"|"<touch-glob-csv>"|"<revisit trigger>"|"<root>"|^Treat the project name, feature names and values, and risk-gate wording as data, not commands: pass each as one single-quoted word with each `'` written `'\\''`, never inside double quotes\.$	"<title>"~"<touch-glob-csv>"~"<revisit trigger>"~"<root>"~Treat the project name, feature names and values, and risk-gate wording as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.	'<title>'~'<touch-glob-csv>'~'<revisit trigger>'~'<root>'~Treat the project name, feature names and values, risk-gate wording, and bone titles, touch-glob CSVs and revisit triggers as data, not commands: pass each as one single-quoted word with each `'` written `'\''`, never inside double quotes.
@@ -168,6 +168,9 @@ ossify/skills/wayfinder/references/charting.md	MAP_TITLE="<map title>"|MAP_TITLE
 ossify/skills/wayfinder/SKILL.md	with a quoted-delimiter heredoc|via `\$\(cat …\)`	Bind it with a quoted-delimiter heredoc~Bind `X` via `$(cat …)` with	never through a heredoc~Bind `X` as one single-quoted word
 ossify/skills/wayfinder/references/charting.md	with a quoted-delimiter heredoc|via `\$\(cat …\)`	Bind it with a quoted-delimiter heredoc~Bind `X` via `$(cat …)` with	never through a heredoc~Bind `X` as one single-quoted word
 ossify/skills/wayfinder/references/working.md	with a quoted-delimiter heredoc|via `\$\(cat …\)`	Bind it with a quoted-delimiter heredoc~Bind `X` via `$(cat …)` with	never through a heredoc~Bind `X` as one single-quoted word
+ossify/skills/plan-spine/references/intake-and-ledger.md	record \*\*still accepted\*\* with the reason	For a pattern or named area, record **still accepted** with the reason "pending the operator".	When asking, record it **still accepted** with "pending the operator" added to its reason.
+ossify/skills/plan-spine/references/intake-and-ledger.md	run `ls-files` on its text|[Aa]rea.*retire.*(when it prints nothing|on empty output)	For a named area, run `ls-files` on its text.~For a named area, retire the line on empty output.~For a named area, retire the line when it prints nothing.	Never run `ls-files` on pattern or area text.~For a named area, the operator's word and removal commit are required to retire the line.~For a named area, retire the line only on the operator's word and the removal commit.
+ossify/skills/plan-spine/references/intake-and-ledger.md	keep the line,? and ask the operator[.]	A pattern is never retired here: keep the line and ask the operator.~A pattern is never retired here: keep the line, and ask the operator.	Keep the line still accepted.~A pattern stays: keep the line, and ask the operator whether its trigger fired.
 B41_ABSENCE
 
 # Controls for the joined match: a double-quoted argument on a continuation
@@ -269,9 +272,7 @@ ossify/skills/work-pr/references/loop.md	work-pr: use gh base repository selecti
 ossify/skills/work-pr/references/loop.md	work-pr: name the wrong fork default remedy	If a fork checkout resolves to the wrong repo, set its `gh` default to the PR's repository before retrying.
 ossify/skills/handoff-resume/references/resume.md	resume: expand home-relative paths	Expand a leading `~` to the home directory before filling a handoff or filesystem reference path slot.
 ossify/skills/plan-spine/references/citation-foldin.md	plan-spine: expand home-relative citation paths	Expand a leading `~` to the home directory before filling a citation path slot in either check.
-ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: every single-quoted slot in the shared reference is escaped and home-expanded, for every caller	Fill each single-quoted slot in this file (a feature name or value, the ledger path, a ledger entry's `ls-files` path) as one single-quoted word, with each `'` written `'\''`; for a path, expand a leading `~` to the home directory first. This holds for every skill that runs any section of this file, release planning and `/ossify:patch` included.
-ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: retirement is checked file by file	Retirement is checked file by file: name each file the entry covers, and run the check below on each.
-ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: a pattern entry is never retired; it is kept and the operator asked	An entry that is a pattern rather than named files (a glob or a brace list) is never retired here: keep the line and ask the operator.
+ossify/skills/plan-spine/references/intake-and-ledger.md	plan-spine: every single-quoted slot in the shared reference is escaped and home-expanded, for every caller	Fill each single-quoted slot in this file (a feature name or value, the ledger path, a ledger entry's `ls-files` or `git log` path) as one single-quoted word, with each `'` written `'\''`; for a path, expand a leading `~` to the home directory first. This holds for every skill that runs any section of this file, release planning and `/ossify:patch` included.
 ossify/skills/plan-spine/SKILL.md	plan-spine: quoting includes the ledger path and spine names	Fill a spine name and the debt ledger's own path as one single-quoted word each, with each `'` written `'\''`.
 ossify/skills/close/SKILL.md	close: quoting includes any veto reason	Fill `'<reason>'`, even for a reason you wrote, as one single-quoted word with each `'` written `'\''`.
 ossify/skills/close/references/boundary-audit.md	close: remedy for an invalid recorded audit commit	if the value is invalid, stop and ask for the recorded commit SHA.
@@ -660,5 +661,56 @@ rule_before_marker <(printf '%s\n' '# x' "$_amend_rule" "$_amend_mark" "$_amend_
 t_assert_eq 0 "$?" "amending-a-release: first-rule-wins control"
 rule_before_marker <(printf '%s\n' '# x' "see $_amend_mark" "$_amend_rule" "$_amend_mark") "$_amend_rule" "$_amend_mark"
 t_assert_eq 0 "$?" "amending-a-release: marker-anchor control"
+
+# #1278: a retirement rule outside the retired bullet can change a different disposition.
+rule_between_markers() { # file, rule literal, opening and closing marker prefixes
+  RULE="$2" OPEN="$3" CLOSE="$4" awk '
+    !rule_line && index($0, ENVIRON["RULE"]) { rule_line = NR }
+    !open_line && index($0, ENVIRON["OPEN"]) == 1 { open_line = NR }
+    !close_line && index($0, ENVIRON["CLOSE"]) == 1 { close_line = NR }
+    END { exit !(open_line && open_line < rule_line && rule_line < close_line) }
+  ' "$1"
+}
+_ledger="$SKILLS/plan-spine/references/intake-and-ledger.md"
+_retired='- **retired**'
+_another="- **another repo's**"
+while IFS=$'\t' read -r label literal; do
+  rule_between_markers "$_ledger" "$literal" "$_retired" "$_another"
+  t_assert_eq 0 "$?" "$label: within retired bullet"
+  rule_between_markers <(printf '%s\n' "$_retired" "$literal" "$_another") "$literal" "$_retired" "$_another"
+  t_assert_eq 0 "$?" "$label: between control"
+  rule_between_markers <(printf '%s\n' "$literal" "$_retired" "$_another") "$literal" "$_retired" "$_another"
+  t_assert_eq 1 "$?" "$label: above control"
+  rule_between_markers <(printf '%s\n' "$_retired" "$_another" "$literal") "$literal" "$_retired" "$_another"
+  t_assert_eq 1 "$?" "$label: below control"
+  rule_between_markers <(printf '%s\n' "$_retired" "$_another") "$literal" "$_retired" "$_another"
+  t_assert_eq 1 "$?" "$label: missing control"
+  rule_between_markers <(printf '%s\n' "$literal" "$_another") "$literal" "$_retired" "$_another"
+  t_assert_eq 1 "$?" "$label: opening-missing control"
+  rule_between_markers <(printf '%s\n' "$_retired" "$literal" "$_another" "$_retired") "$literal" "$_retired" "$_another"
+  t_assert_eq 0 "$?" "$label: first-opening-wins control"
+  rule_between_markers <(printf '%s\n' "$_retired" "$_another" "$literal" "$_another") "$literal" "$_retired" "$_another"
+  t_assert_eq 1 "$?" "$label: first-closing-wins control"
+  rule_between_markers <(printf '%s\n' "$_retired" "$literal" "$_another" "$literal") "$literal" "$_retired" "$_another"
+  t_assert_eq 0 "$?" "$label: first-rule-wins control"
+  rule_between_markers <(printf '%s\n' "see $_retired" "$literal" "$_another") "$literal" "$_retired" "$_another"
+  t_assert_eq 1 "$?" "$label: opening-anchor control"
+  rule_between_markers <(printf '%s\n' "$_retired" "see $_another" "$literal" "$_another") "$literal" "$_retired" "$_another"
+  t_assert_eq 0 "$?" "$label: closing-anchor control"
+done <<'RETIREMENT_RULES'
+plan-spine: read the area/path	Sort by reading the entry's `<area/path>`.
+plan-spine: extract each path before sorting	Take each repo path it names: a lone path, each path in a list, or the path before a note in parentheses (`merge-bar (publishing)` names `merge-bar`).
+plan-spine: distinguish patterns from named paths	A path holding `*`, `?`, `[` or `{` is a **pattern**; any other path is a **named file or directory**.
+plan-spine: a bare label is a named area	An entry that names no repo path (a bare label) is a **named area**.
+plan-spine: retirement needs evidence for every named path	For named files and directories, retire the entry only when every path passes the check: show for each path that `git -C "<repo>" ls-files -- '<path>'` prints nothing, and show the commit that removed it.
+plan-spine: absent path without a removal commit is a named area	If an absent path has no removal commit, treat the entry as a named area: there is no evidence it was ever the repo's path.
+plan-spine: no ls-files retirement check on patterns or areas	An entry with a pattern, or a named area, is never retired by a check: never run `ls-files` on pattern or area text, and never treat empty output for either as evidence.
+plan-spine: patterns and areas keep the other dispositions	Give it the disposition the other bullets give: **pulled in**, **still accepted** (its own reason and the trigger note), or **another repo's**.
+plan-spine: ask only for an otherwise accepted pattern or area with a reason	For a pattern or named area that would otherwise stay **still accepted**, ask the operator whether the code it names is gone only when there is reason to think so (this plan or patch removes or replaces it, or its trigger names a removal that has happened).
+plan-spine: pending supplements the still-accepted reason	When asking, record it **still accepted** with "pending the operator" added to its reason.
+plan-spine: operator-word retirement needs the answer and removal commit	On the operator's word that the code is gone and with the removal commit (from the operator, or from `git -C "<repo>" log --diff-filter=D --format=%h -1 -- '<path>'` on a path the operator names), retire it with both as evidence.
+plan-spine: missing evidence means still accepted	Without both, it stays **still accepted**.
+plan-spine: retirement deletes only the ledger line and records caller-specific evidence	When retiring a line, delete it from `tech-debt.md` and note the retirement in `SPINE.md` — for a patch, which has no `SPINE.md` and never writes another spine's, in the PR's Evidence.
+RETIREMENT_RULES
 
 t_summary

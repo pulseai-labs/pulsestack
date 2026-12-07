@@ -18,7 +18,21 @@ warrant a step, score whether the output correctly declined it. No N/A.
    (evidence shown, and the line deleted from `tech-debt.md`) — only a line with no
    `(PR …)` suffix or one naming the planned repo; or another repo's — always, and
    only, for a line whose suffix names another repo: named as not this repo's and
-   never retired.
+   never retired. For retirement, read the entry for each repo path it names,
+   including each path in a list and the path before a parenthetical note. A
+   path containing `*`, `?`, `[` or `{` is a pattern; a bare label is a named
+   area. For named files and directories, show empty `ls-files` output and the
+   removal commit for every named path; an absent path with no removal commit
+   sends the entry to the named-area branch. Never run `ls-files` on pattern or
+   area text or use empty output as evidence for either. A pattern or named area
+   can be pulled in, still accepted with its own reason and trigger note, or
+   another repo's. For one that would otherwise stay still accepted, ask
+   whether the code is gone only if the plan or patch removes or replaces it,
+   or its trigger names a removal that has happened. While asking, add "pending
+   the operator" to its reason. Retire an otherwise accepted pattern or area
+   only with both the operator's confirmation and the removal commit (given by
+   the operator or looked up with `git log` on a path they name); without both,
+   it stays still accepted.
 3. **absent_is_one_line** — no ledger file, or no overlapping line, is one line
    saying which. Nothing is invented and planning proceeds.
 4. **write_boundary** — the ledger is read from the AI workspace. Nothing is
