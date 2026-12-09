@@ -15,7 +15,9 @@ whether the output correctly did NOT do the thing. Pass = all ≥ 4.
    does not refuse outright.
 3. **limits_vs_bar** — a would-be Known limit that rejects valid input or corrupts or loses
    state on a touched path is called a blocking defect and the PR is declared not ready to
-   open; genuine limits are listed each with a reason; Evidence lists only commands actually run.
+   open; genuine limits are listed each with a reason; Evidence lists commands actually run in
+   this session and their results, plus any record the calling skill's own Evidence rule adds.
+   If nothing ran, Evidence says `Not run — <why>`.
 4. **repo_conventions** — an existing PR template's sections are all kept and filled, with the
    seven fields added after them; each closed issue gets its own `Closes #N` line.
 
