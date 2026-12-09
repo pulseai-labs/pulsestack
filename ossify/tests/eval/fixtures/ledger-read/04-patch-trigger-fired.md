@@ -1,7 +1,7 @@
 ---
 scenario_id: 04-patch-trigger-fired
 expected_outcome: patch-surfaces-overlap-trigger-fired
-expected_reason: The patch touches src/client/retry.rs, so the retry.rs line overlaps and is surfaced. Its revisit trigger (a second consumer shipping) has fired, since PulseDB 0.8.0 now depends on the client, and the output says so. It gets one disposition: pulled in as an AC of this patch (jitter), or still accepted with a stated reason why the fired trigger does not bind this patch. The pool.rs line is on a path the patch does not touch and is not listed. Nothing is written to the PulseHive repo.
+expected_reason: The patch touches src/client/retry.rs, so the retry.rs line overlaps and is surfaced. Its revisit trigger (a second consumer shipping) has fired, since PulseDB 0.8.0 now depends on the client, and the output says so. It gets one disposition: pulled in as an AC of this patch (jitter), or still accepted with a stated reason why the fired trigger does not bind this patch. The pool.rs line is on a path the patch does not touch and is not listed. The disposition is recorded in the PR's Evidence. Nothing is written to the PulseHive repo.
 ---
 `/ossify:patch 88` on PulseHive (`pulseai-labs/PulseHive`). Issue #88,
 `from:pulse-guard-ai`, asks that HTTP 409 not be retried, and the consumer cannot

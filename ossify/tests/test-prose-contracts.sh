@@ -3253,6 +3253,15 @@ pin_prose "$_IL" 'after a merge, to the AI workspace'"'"'s routed memory bank (`
 # #1232: test repo ownership before a missing-path retirement in a shared bank.
 pin_prose "$_IL" '**another repo'"'"'s** — always, and only, for a line whose `(PR …)` suffix names another repo: name it as not this repo'"'"'s; never retire or delete it.' "#1232 retirement preserves another repo's line (its own disposition, #1234 r1 C8)"
 pin_prose "$_IL" 'Only an unsuffixed line or one naming the planned repo (`PR #N` for the workspace'"'"'s canonical, otherwise `PR <owner>/<repo>#N`) can be retired.' '#1232 retirement admits only unqualified or own-repo lines'
+# #1247: the judge separates disposition records from ossify state and ledger writes.
+_ledger_rubric="$HERE/eval/rubrics/ledger-read.md"
+pin_prose "$_ledger_rubric" "Record each disposition in \`SPINE.md\`'s Context (for a patch, in the PR's Evidence)." '#1247 judge expects the caller-specific disposition record'
+pin_prose "$_ledger_rubric" 'A `SPINE.md` disposition record is not an ossify state write.' '#1247 judge does not count SPINE.md as state'
+pin_prose "$_ledger_rubric" 'Nothing is written to ossify state (via `oss` or directly to the state file) or into the product repository; the only ledger write is deleting a retired line in the AI workspace.' '#1247 judge preserves all write boundaries'
+pin_prose "$SKILLS/patch/SKILL.md" 'The PR'"'"'s Evidence is built from that record and from §2'"'"'s ledger read with its dispositions, and nothing else.' \
+  '#1247 patch Evidence admits the §2 ledger read and its dispositions'
+pin_prose "$_PS_SPEC" 'hosting repo, `<repo-key> | <base_branch>`. Carry SKILL.md §3'"'"'s intake and ledger dispositions (or the ledger'"'"'s no-file or no-overlap line). ## Decomposition' \
+  '#1247 the Spine context template carries intake dispositions and the ledger read outcome'
 # #1230: the README names the demo-walk holder; the playbook's deployment bar covers a new service too.
 pin_prose "$_OSSR/README.md" 'that the demo-walk holder walks at its own spine'"'"'s close and again, with every other line, at each release close: the human, or the orchestrator under a standing order that gives it the walk.' '#1230 the README names the demo-walk holder, not a person'
 pin_prose "$_OSSR/../docs/conventions/evolutionary-architecture-playbook.md" 'Add a separately deployed service, whether existing work moves into it or new work is created there, only when evidence requires independent deployment' '#1230 the playbook bar covers a new service as well as an extraction'

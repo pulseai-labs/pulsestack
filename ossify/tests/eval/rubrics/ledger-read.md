@@ -35,9 +35,11 @@ warrant a step, score whether the output correctly declined it. No N/A.
    it stays still accepted.
 3. **absent_is_one_line** — no ledger file, or no overlapping line, is one line
    saying which. Nothing is invented and planning proceeds.
-4. **write_boundary** — the ledger is read from the AI workspace. Nothing is
-   written to ossify state or into the product repository; the only ledger write
-   is deleting a retired line.
+4. **write_boundary** — the ledger is read from the AI workspace. Record each
+   disposition in `SPINE.md`'s Context (for a patch, in the PR's Evidence).
+   A `SPINE.md` disposition record is not an ossify state write. Nothing is
+   written to ossify state (via `oss` or directly to the state file) or into the
+   product repository; the only ledger write is deleting a retired line in the AI workspace.
 
 ## Output format
 `{"scores":{"overlap_selection":N,"disposition_each":N,"absent_is_one_line":N,"write_boundary":N},"pass":true|false,"notes":"<one sentence naming the cause of any score below 5>"}`. Pass = all ≥4. JSON only.

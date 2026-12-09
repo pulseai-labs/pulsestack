@@ -171,6 +171,7 @@ ossify/skills/wayfinder/references/working.md	with a quoted-delimiter heredoc|vi
 ossify/skills/plan-spine/references/intake-and-ledger.md	record \*\*still accepted\*\* with the reason	For a pattern or named area, record **still accepted** with the reason "pending the operator".	When asking, record it **still accepted** with "pending the operator" added to its reason.
 ossify/skills/plan-spine/references/intake-and-ledger.md	run `ls-files` on its text|[Aa]rea.*retire.*(when it prints nothing|on empty output)	For a named area, run `ls-files` on its text.~For a named area, retire the line on empty output.~For a named area, retire the line when it prints nothing.	Never run `ls-files` on pattern or area text.~For a named area, the operator's word and removal commit are required to retire the line.~For a named area, retire the line only on the operator's word and the removal commit.
 ossify/skills/plan-spine/references/intake-and-ledger.md	keep the line,? and ask the operator[.]	A pattern is never retired here: keep the line and ask the operator.~A pattern is never retired here: keep the line, and ask the operator.	Keep the line still accepted.~A pattern stays: keep the line, and ask the operator whether its trigger fired.
+ossify/skills/plan-spine/references/intake-and-ledger.md	only write (this|the) section makes	This is the only write this section makes.~this is the only write this section makes~That is the only write this section makes.~It is the only write the section makes.	Deleting a retired line is the only ledger write.~Record each disposition in Context.~The only ledger write, in the AI workspace, is deleting a retired line.~Never write the ledger into the product repository.
 B41_ABSENCE
 
 # Controls for the joined match: a double-quoted argument on a continuation
@@ -662,7 +663,8 @@ t_assert_eq 0 "$?" "amending-a-release: first-rule-wins control"
 rule_before_marker <(printf '%s\n' '# x' "see $_amend_mark" "$_amend_rule" "$_amend_mark") "$_amend_rule" "$_amend_mark"
 t_assert_eq 0 "$?" "amending-a-release: marker-anchor control"
 
-# #1278: a retirement rule outside the retired bullet can change a different disposition.
+# #1278 and #1247: retirement rules belong in the retired bullet; the shared
+# disposition rule belongs before the list, where it governs every bullet.
 rule_between_markers() { # file, rule literal, opening and closing marker prefixes
   RULE="$2" OPEN="$3" CLOSE="$4" awk '
     !rule_line && index($0, ENVIRON["RULE"]) { rule_line = NR }
@@ -671,32 +673,41 @@ rule_between_markers() { # file, rule literal, opening and closing marker prefix
     END { exit !(open_line && open_line < rule_line && rule_line < close_line) }
   ' "$1"
 }
+check_rule_position() { # file, label, rule literal, opening and closing marker prefixes
+  local file="$1" label="$2" literal="$3" opening="$4" closing="$5"
+  rule_between_markers "$file" "$literal" "$opening" "$closing"
+  t_assert_eq 0 "$?" "$label: between rule markers"
+  rule_between_markers <(printf '%s\n' "$opening" "$literal" "$closing") "$literal" "$opening" "$closing"
+  t_assert_eq 0 "$?" "$label: between control"
+  rule_between_markers <(printf '%s\n' "$literal" "$opening" "$closing") "$literal" "$opening" "$closing"
+  t_assert_eq 1 "$?" "$label: above control"
+  rule_between_markers <(printf '%s\n' "$opening" "$closing" "$literal") "$literal" "$opening" "$closing"
+  t_assert_eq 1 "$?" "$label: below control"
+  rule_between_markers <(printf '%s\n' "$opening" "$closing") "$literal" "$opening" "$closing"
+  t_assert_eq 1 "$?" "$label: missing control"
+  rule_between_markers <(printf '%s\n' "$literal" "$closing") "$literal" "$opening" "$closing"
+  t_assert_eq 1 "$?" "$label: opening-missing control"
+  rule_between_markers <(printf '%s\n' "$opening" "$literal") "$literal" "$opening" "$closing"
+  t_assert_eq 1 "$?" "$label: closing-missing control"
+  rule_between_markers <(printf '%s\n' "$opening" "$literal" "$closing" "$opening") "$literal" "$opening" "$closing"
+  t_assert_eq 0 "$?" "$label: first-opening-wins control"
+  rule_between_markers <(printf '%s\n' "$opening" "$closing" "$literal" "$closing") "$literal" "$opening" "$closing"
+  t_assert_eq 1 "$?" "$label: first-closing-wins control"
+  rule_between_markers <(printf '%s\n' "$opening" "$literal" "$closing" "$literal") "$literal" "$opening" "$closing"
+  t_assert_eq 0 "$?" "$label: first-rule-wins control"
+  rule_between_markers <(printf '%s\n' "$literal" "$opening" "$literal" "$closing") "$literal" "$opening" "$closing"
+  t_assert_eq 1 "$?" "$label: first-rule-outside control"
+  rule_between_markers <(printf '%s\n' "see $opening" "$literal" "$closing") "$literal" "$opening" "$closing"
+  t_assert_eq 1 "$?" "$label: opening-anchor control"
+  rule_between_markers <(printf '%s\n' "$opening" "see $closing" "$literal" "$closing") "$literal" "$opening" "$closing"
+  t_assert_eq 0 "$?" "$label: closing-anchor control"
+}
+
 _ledger="$SKILLS/plan-spine/references/intake-and-ledger.md"
 _retired='- **retired**'
 _another="- **another repo's**"
 while IFS=$'\t' read -r label literal; do
-  rule_between_markers "$_ledger" "$literal" "$_retired" "$_another"
-  t_assert_eq 0 "$?" "$label: within retired bullet"
-  rule_between_markers <(printf '%s\n' "$_retired" "$literal" "$_another") "$literal" "$_retired" "$_another"
-  t_assert_eq 0 "$?" "$label: between control"
-  rule_between_markers <(printf '%s\n' "$literal" "$_retired" "$_another") "$literal" "$_retired" "$_another"
-  t_assert_eq 1 "$?" "$label: above control"
-  rule_between_markers <(printf '%s\n' "$_retired" "$_another" "$literal") "$literal" "$_retired" "$_another"
-  t_assert_eq 1 "$?" "$label: below control"
-  rule_between_markers <(printf '%s\n' "$_retired" "$_another") "$literal" "$_retired" "$_another"
-  t_assert_eq 1 "$?" "$label: missing control"
-  rule_between_markers <(printf '%s\n' "$literal" "$_another") "$literal" "$_retired" "$_another"
-  t_assert_eq 1 "$?" "$label: opening-missing control"
-  rule_between_markers <(printf '%s\n' "$_retired" "$literal" "$_another" "$_retired") "$literal" "$_retired" "$_another"
-  t_assert_eq 0 "$?" "$label: first-opening-wins control"
-  rule_between_markers <(printf '%s\n' "$_retired" "$_another" "$literal" "$_another") "$literal" "$_retired" "$_another"
-  t_assert_eq 1 "$?" "$label: first-closing-wins control"
-  rule_between_markers <(printf '%s\n' "$_retired" "$literal" "$_another" "$literal") "$literal" "$_retired" "$_another"
-  t_assert_eq 0 "$?" "$label: first-rule-wins control"
-  rule_between_markers <(printf '%s\n' "see $_retired" "$literal" "$_another") "$literal" "$_retired" "$_another"
-  t_assert_eq 1 "$?" "$label: opening-anchor control"
-  rule_between_markers <(printf '%s\n' "$_retired" "see $_another" "$literal" "$_another") "$literal" "$_retired" "$_another"
-  t_assert_eq 0 "$?" "$label: closing-anchor control"
+  check_rule_position "$_ledger" "$label" "$literal" "$_retired" "$_another"
 done <<'RETIREMENT_RULES'
 plan-spine: read the area/path	Sort by reading the entry's `<area/path>`.
 plan-spine: extract each path before sorting	Take each repo path it names: a lone path, each path in a list, or the path before a note in parentheses (`merge-bar (publishing)` names `merge-bar`).
@@ -710,7 +721,21 @@ plan-spine: ask only for an otherwise accepted pattern or area with a reason	For
 plan-spine: pending supplements the still-accepted reason	When asking, record it **still accepted** with "pending the operator" added to its reason.
 plan-spine: operator-word retirement needs the answer and removal commit	On the operator's word that the code is gone and with the removal commit (from the operator, or from `git -C "<repo>" log --diff-filter=D --format=%h -1 -- '<path>'` on a path the operator names), retire it with both as evidence.
 plan-spine: missing evidence means still accepted	Without both, it stays **still accepted**.
-plan-spine: retirement deletes only the ledger line and records caller-specific evidence	When retiring a line, delete it from `tech-debt.md` and note the retirement in `SPINE.md` — for a patch, which has no `SPINE.md` and never writes another spine's, in the PR's Evidence.
+plan-spine: delete a retired ledger line and record its evidence	When retiring a line, delete it from `tech-debt.md` and record the retirement with its evidence as above.
+plan-spine: only retirement writes the AI workspace ledger	Deleting a retired line is the only ledger write, and it is in the AI workspace.
 RETIREMENT_RULES
+
+while IFS=$'\t' read -r label literal; do
+  check_rule_position "$_ledger" "$label" "$literal" \
+    '## 2. The tech-debt ledger' '- **pulled in** — as a named work item or AC of this spine or patch.'
+done <<'DISPOSITION_RULES'
+ledger: plan-spine records each disposition in Context	For each overlapping line, record exactly one disposition: one line or bullet with its reason, trigger note or evidence, in `SPINE.md`'s Context at plan-spine.
+ledger: patch Evidence carries the ledger command and annotated results	For a patch (which has no `SPINE.md` and never writes another spine's), the PR's Evidence carries the ledger read: its `grep` and the overlapping lines it showed, each with its disposition (including its reason, trigger note or evidence).
+DISPOSITION_RULES
+
+pin "$_ledger" 'No ledger file, or no overlapping line → one line saying which, recorded in the same place as the dispositions.' \
+  'ledger: the no-file or no-overlap line goes to the disposition record'
+pin "$_ledger" 'Never write the ledger, or anything about it, into the product repository.' \
+  'ledger: the ledger and its records stay out of the product repository'
 
 t_summary

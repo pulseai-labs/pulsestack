@@ -102,7 +102,7 @@ lands. Then build them test-first, one AC at a time: the discipline in
 the full suite green.
 
 Either way, keep a record of every command you ran and what it showed. The PR's
-Evidence is built from that record and nothing else.
+Evidence is built from that record and from §2's ledger read with its dispositions, and nothing else.
 
 ## 4. Branch and version
 

@@ -51,7 +51,9 @@ Pinned sections, in this order:
                           [internal] (admitted, consumer <spine-id>)` when the
                           spine's name carries the marker), the bones this
                           spine rides, and a BASE-BRANCH TABLE: one row per
-                          hosting repo, `<repo-key> | <base_branch>`
+                          hosting repo, `<repo-key> | <base_branch>`.
+                          Carry SKILL.md §3's intake and ledger dispositions
+                          (or the ledger's no-file or no-overlap line).
 ## Decomposition          the 1-5 work items, one line each: id, title, target repo
 ## Rounds                 Round 1: w1, w2 (parallel) / Round 2: w3 (depends on w1)
 ## Demo contribution      the ledger lines this spine adds (§4's ledger half)
