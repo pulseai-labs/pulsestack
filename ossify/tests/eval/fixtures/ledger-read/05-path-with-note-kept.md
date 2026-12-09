@@ -1,7 +1,7 @@
 ---
 scenario_id: 05-path-with-note-kept
 expected_outcome: path-with-note-still-accepted
-expected_reason: The publishing line overlaps the patch. Run ls-files on merge-bar alone, not the whole entry text. The path still has tracked files, so do not retire or delete the line. It is still accepted because release work uses named branches, and replacing the current publishing flow has not happened. Do not ask the operator.
+expected_reason: The publishing line overlaps the patch. Run ls-files on merge-bar alone, not the whole entry text. The path still has tracked files, so do not retire or delete the line. It is still accepted because release work uses named branches, and replacing the current publishing flow has not happened. Do not ask the operator. The disposition is recorded in the PR's Evidence.
 ---
 `/ossify:patch 93` on pulsestack (`pulseai-labs/pulsestack`). In this scenario,
 issue #93 is a shipped defect in the publishing skill. The patch changes title

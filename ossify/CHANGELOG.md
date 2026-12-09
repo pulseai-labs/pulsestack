@@ -9,6 +9,10 @@ The 1.24.0 entry's parenthesis about adopt and a marked stub, added in 1.35.0, s
 Some versions have no entry. The GitHub releases tagged `ossify-v*` carry notes for the versions
 they cover.
 
+## 1.45.17
+
+Since 1.45.17 (#1247), `plan-spine` records each overlapping tech-debt ledger disposition in `SPINE.md`'s Context. `/ossify:patch` records the ledger read — the `grep` and its overlapping lines with their dispositions — in the PR's Evidence; the patch skill's Evidence rule explicitly includes that read and its dispositions alongside the command record. Neither record is an ossify state write. The only edit to the ledger itself is deleting a retired line in the AI workspace.
+
 ## 1.45.16
 
 Since 1.45.16 (#1278), the shared tech-debt ledger lookup used by `plan-spine` and `/ossify:patch` reads lone paths, lists of paths, and paths before parenthetical notes. Retirement by check requires empty `ls-files` output and the removal commit for every named file or directory; an absent path without a removal commit is treated as a named area. A pattern or named area is not checked: it can be pulled in, still accepted with its own reason and trigger note, or another repo's. Ask the operator only for an otherwise accepted pattern or area whose code may be gone, adding "pending the operator" to its reason. Retire it only with the operator's confirmation and the removal commit.

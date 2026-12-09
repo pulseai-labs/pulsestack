@@ -117,7 +117,8 @@ the files the fix will touch. A line
 one, or the same named area. Overlap is judgment; list only what overlaps — a line
 that does not overlap is not named at all, not even as skipped.
 
-For each overlapping line, record exactly one disposition:
+For each overlapping line, record exactly one disposition: one line or bullet with its reason, trigger note or evidence, in `SPINE.md`'s Context at plan-spine.
+For a patch (which has no `SPINE.md` and never writes another spine's), the PR's Evidence carries the ledger read: its `grep` and the overlapping lines it showed, each with its disposition (including its reason, trigger note or evidence).
 
 - **pulled in** — as a named work item or AC of this spine or patch.
 - **still accepted** — with the reason. Say whether its `revisit when` trigger
@@ -136,9 +137,9 @@ For each overlapping line, record exactly one disposition:
   When asking, record it **still accepted** with "pending the operator" added to its reason.
   On the operator's word that the code is gone and with the removal commit (from the operator, or from `git -C "<repo>" log --diff-filter=D --format=%h -1 -- '<path>'` on a path the operator names), retire it with both as evidence.
   Without both, it stays **still accepted**.
-  When retiring a line, delete it from `tech-debt.md` and note the retirement in `SPINE.md` — for a patch, which has no `SPINE.md` and never writes another spine's, in the PR's Evidence.
-  This is the only write this section makes, and it is in the AI workspace.
+  When retiring a line, delete it from `tech-debt.md` and record the retirement with its evidence as above.
+  Deleting a retired line is the only ledger write, and it is in the AI workspace.
 - **another repo's** — always, and only, for a line whose `(PR …)` suffix names another repo: name it as not this repo's; never retire or delete it.
 
-No ledger file, or no overlapping line → one line saying which. Never write the
-ledger, or anything about it, into the product repository.
+No ledger file, or no overlapping line → one line saying which, recorded in the same place as the dispositions.
+Never write the ledger, or anything about it, into the product repository.

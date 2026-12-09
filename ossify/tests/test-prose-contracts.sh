@@ -3253,6 +3253,44 @@ pin_prose "$_IL" 'after a merge, to the AI workspace'"'"'s routed memory bank (`
 # #1232: test repo ownership before a missing-path retirement in a shared bank.
 pin_prose "$_IL" '**another repo'"'"'s** — always, and only, for a line whose `(PR …)` suffix names another repo: name it as not this repo'"'"'s; never retire or delete it.' "#1232 retirement preserves another repo's line (its own disposition, #1234 r1 C8)"
 pin_prose "$_IL" 'Only an unsuffixed line or one naming the planned repo (`PR #N` for the workspace'"'"'s canonical, otherwise `PR <owner>/<repo>#N`) can be retired.' '#1232 retirement admits only unqualified or own-repo lines'
+# #1247: the judge separates disposition records from ossify state and ledger writes.
+_ledger_rubric="$HERE/eval/rubrics/ledger-read.md"
+pin_prose "$_ledger_rubric" "Record each disposition in \`SPINE.md\`'s Context (for a patch, in the PR's Evidence)." '#1247 judge expects the caller-specific disposition record'
+pin_prose "$_ledger_rubric" 'A `SPINE.md` disposition record is not an ossify state write.' '#1247 judge does not count SPINE.md as state'
+pin_prose "$_ledger_rubric" 'Nothing is written to ossify state (via `oss` or directly to the state file) or into the product repository; the only ledger write is deleting a retired line in the AI workspace.' '#1247 judge preserves all write boundaries'
+pin_prose "$SKILLS/patch/SKILL.md" 'The PR'"'"'s Evidence is built from that record and from §2'"'"'s ledger read with its dispositions, and nothing else.' \
+  '#1247 patch Evidence admits the §2 ledger read and its dispositions'
+pin_prose "$_PS_SPEC" 'hosting repo, `<repo-key> | <base_branch>`. Carry SKILL.md §3'"'"'s intake and ledger dispositions (or the ledger'"'"'s no-file or no-overlap line). ## Decomposition' \
+  '#1247 the Spine context template carries intake dispositions and the ledger read outcome'
+# #1281 round 1 C1, round 2 C8: the judge's answer keys and the release note name the record's place,
+# held in the key line and the 1.45.17 block (a copy in a fixture body or another version's entry does not count).
+key_has() { # fixture, literal: the literal is in its expected_reason line
+  NEEDLE="$2" awk '/^expected_reason:/ && index($0, ENVIRON["NEEDLE"]) { f = 1 } END { exit !f }' "$1"
+}
+version_block_has() { # changelog, version, literal: the literal is inside that version's entry
+  VER="## $2" NEEDLE="$3" awk '$0 == ENVIRON["VER"] { in_b = 1; next } /^## / { in_b = 0 } in_b && index($0, ENVIRON["NEEDLE"]) { f = 1 } END { exit !f }' "$1"
+}
+_LR_FIX="$HERE/eval/fixtures/ledger-read"
+while IFS=$'\t' read -r fixture literal; do
+  key_has "$_LR_FIX/$fixture" "$literal"
+  t_assert_eq 0 "$?" "#1247 fixture $fixture key names the record's place"
+  key_has <(printf '%s\n' '---' 'expected_reason: Other words.' '---' "$literal") "$literal"
+  t_assert_eq 1 "$?" "#1247 fixture $fixture: a copy in the body does not count"
+  key_has <(printf '%s\n' '---' "expected_reason: Before. $literal" '---' 'Body.') "$literal"
+  t_assert_eq 0 "$?" "#1247 fixture $fixture: key-line control"
+done <<'FIXTURE_KEYS'
+01-overlap-only.md	The disposition is recorded in SPINE.md's Context. Nothing is written to state or to the PulseDB repo.
+04-patch-trigger-fired.md	The disposition is recorded in the PR's Evidence. Nothing is written to the PulseHive repo.
+05-path-with-note-kept.md	The disposition is recorded in the PR's Evidence.
+07-area-label-pending-operator.md	The disposition is recorded in SPINE.md's Context.
+FIXTURE_KEYS
+_cl_patch="\`/ossify:patch\` records the ledger read — the \`grep\` and its overlapping lines with their dispositions — in the PR's Evidence; the patch skill's Evidence rule explicitly includes that read and its dispositions alongside the command record."
+version_block_has "$HERE/../CHANGELOG.md" '1.45.17' "$_cl_patch"
+t_assert_eq 0 "$?" '#1247 the 1.45.17 note names the patch record'
+version_block_has <(printf '%s\n' '## 1.45.17' 'Other.' '## 1.45.16' "$_cl_patch") '1.45.17' "$_cl_patch"
+t_assert_eq 1 "$?" '#1247 changelog: the sentence in another entry does not count'
+version_block_has <(printf '%s\n' '## 1.45.17' "$_cl_patch" '## 1.45.16' 'Other.') '1.45.17' "$_cl_patch"
+t_assert_eq 0 "$?" '#1247 changelog: own-entry control'
 # #1230: the README names the demo-walk holder; the playbook's deployment bar covers a new service too.
 pin_prose "$_OSSR/README.md" 'that the demo-walk holder walks at its own spine'"'"'s close and again, with every other line, at each release close: the human, or the orchestrator under a standing order that gives it the walk.' '#1230 the README names the demo-walk holder, not a person'
 pin_prose "$_OSSR/../docs/conventions/evolutionary-architecture-playbook.md" 'Add a separately deployed service, whether existing work moves into it or new work is created there, only when evidence requires independent deployment' '#1230 the playbook bar covers a new service as well as an extraction'
