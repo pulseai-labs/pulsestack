@@ -742,7 +742,12 @@ pin "$_ledger" 'Never write the ledger, or anything about it, into the product r
 # record rule hold their place; a move changes what they govern. §2 ends the file, so a sentinel closes it.
 _eof_marker='<<end of file>>'
 while IFS=$'\t' read -r label literal; do
-  check_rule_position <(cat "$_ledger"; printf '%s\n' "$_eof_marker") "$label" "$literal" "$_another" "$_eof_marker"
+  check_rule_position <(cat "$_ledger"; printf '\n%s\n' "$_eof_marker") "$label" "$literal" "$_another" "$_eof_marker"
+  # #1281 round 2 C9: indented, the sentence would read as part of the last bullet.
+  grep -Fxq -- "$literal" "$_ledger"
+  t_assert_eq 0 "$?" "$label: starts in column 1"
+  printf '  %s\n' "$literal" | grep -Fxq -- "$literal"
+  t_assert_eq 1 "$?" "$label: indented control"
 done <<'AFTER_LIST_RULES'
 ledger: the no-file or no-overlap line follows the disposition list	No ledger file, or no overlapping line → one line saying which, recorded in the same place as the dispositions.
 ledger: the product-repository rule follows the disposition list	Never write the ledger, or anything about it, into the product repository.
