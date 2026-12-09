@@ -3260,6 +3260,19 @@ pin_prose "$_ledger_rubric" 'A `SPINE.md` disposition record is not an ossify st
 pin_prose "$_ledger_rubric" 'Nothing is written to ossify state (via `oss` or directly to the state file) or into the product repository; the only ledger write is deleting a retired line in the AI workspace.' '#1247 judge preserves all write boundaries'
 pin_prose "$SKILLS/patch/SKILL.md" 'The PR'"'"'s Evidence is built from that record and from §2'"'"'s ledger read with its dispositions, and nothing else.' \
   '#1247 patch Evidence admits the §2 ledger read and its dispositions'
+
+# #1282: the patch caller's rule cannot coexist with the obsolete template rule.
+while IFS=$'\t' read -r needle unsafe silent; do
+  grep -F -- "$needle" "$SKILLS/work-pr/references/pr-body.md" >/dev/null
+  t_assert_eq 1 "$?" '#1282 PR-body Evidence has no superseded rule'
+  printf '%s\n' "$unsafe" | grep -F -- "$needle" >/dev/null
+  t_assert_eq 0 "$?" '#1282 unsafe control detects the superseded rule'
+  printf '%s\n' "$silent" | grep -F -- "$needle" >/dev/null
+  t_assert_eq 1 "$?" '#1282 silent control ignores the caller-record rule'
+done <<'EVIDENCE_ABSENCE'
+only what ran in this session, with its result.	- **Evidence** — only what ran in this session, with its result.	- **Evidence** — what ran in this session, with its result, plus any caller record.
+EVIDENCE_ABSENCE
+
 pin_prose "$_PS_SPEC" 'hosting repo, `<repo-key> | <base_branch>`. Carry SKILL.md §3'"'"'s intake and ledger dispositions (or the ledger'"'"'s no-file or no-overlap line). ## Decomposition' \
   '#1247 the Spine context template carries intake dispositions and the ledger read outcome'
 # #1281 round 1 C1, round 2 C8: the judge's answer keys and the release note name the record's place,

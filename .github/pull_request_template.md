@@ -20,7 +20,7 @@ A finding blocks this PR only if it:
 Everything else is non-blocking.
 
 ## Evidence
-<Each command run this session, and what it showed.>
+<Each command run this session, with its result; any record the calling skill's own Evidence rule adds. If nothing ran: Not run — why.>
 
 ## Closes
 Closes #<n>

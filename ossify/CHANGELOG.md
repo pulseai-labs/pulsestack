@@ -9,6 +9,10 @@ The 1.24.0 entry's parenthesis about adopt and a marked stub, added in 1.35.0, s
 Some versions have no entry. The GitHub releases tagged `ossify-v*` carry notes for the versions
 they cover.
 
+## 1.45.18
+
+Since 1.45.18 (#1282), ossify's PR-body template follows merge-bar's Evidence rule: include this session's commands and results and any record the calling skill's Evidence rule adds. A patch PR keeps its ledger read and dispositions in Evidence; the opening route through merge-bar requires merge-bar 0.11.5 or later to apply this rule.
+
 ## 1.45.17
 
 Since 1.45.17 (#1247), `plan-spine` records each overlapping tech-debt ledger disposition in `SPINE.md`'s Context. `/ossify:patch` records the ledger read — the `grep` and its overlapping lines with their dispositions — in the PR's Evidence; the patch skill's Evidence rule explicitly includes that read and its dispositions alongside the command record. Neither record is an ossify state write. The only edit to the ledger itself is deleting a retired line in the AI workspace.

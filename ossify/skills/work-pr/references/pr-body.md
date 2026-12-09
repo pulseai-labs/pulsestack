@@ -37,7 +37,7 @@ A finding blocks this PR only if it:
 Everything else is non-blocking.
 
 ## Evidence
-<Each command run this session, and what it showed.>
+<Each command run this session, with its result; any record the calling skill's own Evidence rule adds. If nothing ran: Not run — why.>
 
 ## Closes
 Closes #<n>
@@ -57,6 +57,6 @@ Closes #<n>
   wrong, not a size word like "low". It does not change the Merge bar.
 - **Merge bar** — the block above, unchanged, plus at most one raising line. "After round 2,
   block only on X" is a lower bar, not a raising line.
-- **Evidence** — only what ran in this session, with its result. If nothing ran, write
-  `Not run — <why>`.
+- **Evidence** — what ran in this session, with its result, plus any record the calling
+  skill's own Evidence rule adds. If nothing ran, write `Not run — <why>`.
 - **Closes** — one `Closes #N` line per issue. If the PR closes nothing, write `None.`

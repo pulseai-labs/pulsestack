@@ -139,4 +139,28 @@ pin_prose "$work" 'If a round changes the body'"'"'s `## Merge bar` or `## Claim
 pin_prose "$review" 'Told the bar or Claim changed since the previous report, review the whole PR as round 1 against the body now and say why in the header.' 'B17-20b reviewer resets to whole-PR round one when told'
 pin_prose bin/mb '# Skill-first question 2: mechanical, closed input — fixed `gh` calls with a PR number and a head SHA.' 'B17-21 names the helper skill-first question'
 
+section "PR-body Evidence (#1282)"
+pr_body=skills/opening-a-pr/references/pr-body.md
+placeholder="<Each command run this session, with its result; any record the calling skill's own Evidence rule adds. If nothing ran: Not run — why.>"
+if [ "$(grep -Fxc -- "$placeholder" "$PLUGIN_ROOT/$pr_body")" = 1 ]; then
+  pass 'the Evidence placeholder includes caller records and the no-run form'
+else
+  fail 'the Evidence placeholder includes caller records and the no-run form' "expected one exact line in $pr_body"
+fi
+
+expect_evidence_hit() {
+  local expected="$1" file="$2" needle="$3" label="$4" rc
+  grep -F -- "$needle" "$file" >/dev/null
+  rc=$?
+  if [ "$rc" -eq "$expected" ]; then pass "$label"; else fail "$label" "wanted rc $expected, got $rc"; fi
+}
+while IFS=$'\t' read -r needle unsafe silent; do
+  expect_evidence_hit 1 "$PLUGIN_ROOT/$pr_body" "$needle" "no obsolete Evidence form: $needle"
+  expect_evidence_hit 0 <(printf '%s\n' "$unsafe") "$needle" "unsafe control detects: $unsafe"
+  expect_evidence_hit 1 <(printf '%s\n' "$silent") "$needle" "silent control ignores: $silent"
+done <<'EVIDENCE_ABSENCE'
+only what ran in this session, with its result.	- **Evidence** — only what ran in this session, with its result.	- **Evidence** — what ran in this session, with its result, plus any caller record.
+<Each command run this session, and what it showed.>	<Each command run this session, and what it showed.>	<Each command run this session, with its result; include the caller's record.>
+EVIDENCE_ABSENCE
+
 report
