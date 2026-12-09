@@ -738,4 +738,20 @@ pin "$_ledger" 'No ledger file, or no overlapping line → one line saying which
 pin "$_ledger" 'Never write the ledger, or anything about it, into the product repository.' \
   'ledger: the ledger and its records stay out of the product repository'
 
+# #1281 round 1 C2: the sentences after the disposition list, patch §3's Evidence rule and the judge's
+# record rule hold their place; a move changes what they govern. §2 ends the file, so a sentinel closes it.
+_eof_marker='<<end of file>>'
+while IFS=$'\t' read -r label literal; do
+  check_rule_position <(cat "$_ledger"; printf '%s\n' "$_eof_marker") "$label" "$literal" "$_another" "$_eof_marker"
+done <<'AFTER_LIST_RULES'
+ledger: the no-file or no-overlap line follows the disposition list	No ledger file, or no overlapping line → one line saying which, recorded in the same place as the dispositions.
+ledger: the product-repository rule follows the disposition list	Never write the ledger, or anything about it, into the product repository.
+AFTER_LIST_RULES
+check_rule_position "$SKILLS/patch/SKILL.md" 'patch: the Evidence rule sits in §3' \
+  "Evidence is built from that record and from §2's ledger read with its dispositions, and nothing else." \
+  '## 3. Fix it' '## 4. Branch and version'
+check_rule_position "$HERE/eval/rubrics/ledger-read.md" 'ledger-read judge: the record place sits in write_boundary' \
+  "disposition in \`SPINE.md\`'s Context (for a patch, in the PR's Evidence)." \
+  '4. **write_boundary**' '## Output format'
+
 t_summary

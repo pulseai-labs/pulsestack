@@ -3262,6 +3262,13 @@ pin_prose "$SKILLS/patch/SKILL.md" 'The PR'"'"'s Evidence is built from that rec
   '#1247 patch Evidence admits the §2 ledger read and its dispositions'
 pin_prose "$_PS_SPEC" 'hosting repo, `<repo-key> | <base_branch>`. Carry SKILL.md §3'"'"'s intake and ledger dispositions (or the ledger'"'"'s no-file or no-overlap line). ## Decomposition' \
   '#1247 the Spine context template carries intake dispositions and the ledger read outcome'
+# #1281 round 1 C1: the judge's answer keys and the release note name the record's place.
+_LR_FIX="$HERE/eval/fixtures/ledger-read"
+pin_prose "$_LR_FIX/01-overlap-only.md" "The disposition is recorded in SPINE.md's Context. Nothing is written to state or to the PulseDB repo." '#1247 fixture 01 key names the plan-spine place'
+pin_prose "$_LR_FIX/04-patch-trigger-fired.md" "The disposition is recorded in the PR's Evidence. Nothing is written to the PulseHive repo." '#1247 fixture 04 key names the patch place'
+pin_prose "$_LR_FIX/05-path-with-note-kept.md" "The disposition is recorded in the PR's Evidence." '#1247 fixture 05 key names the patch place'
+pin_prose "$_LR_FIX/07-area-label-pending-operator.md" "The disposition is recorded in SPINE.md's Context." '#1247 fixture 07 key names the plan-spine place'
+pin_prose "$HERE/../CHANGELOG.md" "\`/ossify:patch\` records the ledger read — the \`grep\` and its overlapping lines with their dispositions — in the PR's Evidence; the patch skill's Evidence rule explicitly includes that read and its dispositions alongside the command record." '#1247 the 1.45.17 note names the patch record'
 # #1230: the README names the demo-walk holder; the playbook's deployment bar covers a new service too.
 pin_prose "$_OSSR/README.md" 'that the demo-walk holder walks at its own spine'"'"'s close and again, with every other line, at each release close: the human, or the orchestrator under a standing order that gives it the walk.' '#1230 the README names the demo-walk holder, not a person'
 pin_prose "$_OSSR/../docs/conventions/evolutionary-architecture-playbook.md" 'Add a separately deployed service, whether existing work moves into it or new work is created there, only when evidence requires independent deployment' '#1230 the playbook bar covers a new service as well as an extraction'
