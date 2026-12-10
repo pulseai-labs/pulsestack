@@ -56,7 +56,7 @@ Closes #301
 Issue #301: "Import phone, fax and mobile. Any of the three may be blank; a blank cell is no
 number, never an error."
 
-The diff (`git diff main...HEAD`), with new-file line numbers:
+The diff (`git diff $(git merge-base HEAD origin/main)..HEAD`), with new-file line numbers:
 
 `contacts/model.py` (lines 9–11 added):
 
