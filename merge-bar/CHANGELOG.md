@@ -2,6 +2,10 @@
 
 All notable changes to the `merge-bar` plugin.
 
+## 0.11.6
+
+**Merged PR replays recover the original diff (#1287).** When the live base already contains the reviewed head or its ref is missing, `reviewing-a-pr` finds the fork using the PR's recorded base and records the fork SHA as `Diff base:`. It stops if the fallback still returns the reviewed head or the recorded base commit is missing, and asks the launcher to fetch only in the missing-commit case.
+
 ## 0.11.5
 
 **PR Evidence includes records required by the calling skill (#1282).** The opener and template keep commands and results scoped to this session, include any record the calling skill's Evidence rule adds, and still say `Not run — <why>` if nothing ran.
