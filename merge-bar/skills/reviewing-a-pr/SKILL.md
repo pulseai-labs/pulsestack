@@ -32,8 +32,19 @@ Expand a leading `~` to the home directory before filling a scratch or checkout 
 
 ## 1. Resolve the inputs
 
-- **Body and head.** Strip a leading `#` or take the number from the PR URL, then refuse an empty number or one containing anything but digits before any lookup. Check this in prose: the slash command pre-approves only `gh pr view`, not a shell guard. Run `gh pr view '<PR number>' --json body,headRefOid,baseRefName,files`; for a URL, add `--repo '<host/owner/repo>'` using the URL's own host and repository so the number resolves to that PR (OMP: `read pr://<owner>/<repo>/<N>` also works on GitHub). `body` replaces the fetched body. `git rev-parse HEAD` must equal `head`, else `headRefOid`. A mismatch stops the review: name both SHAs and that the launcher must prepare the checkout.
-- **Diff.** `git merge-base HEAD origin/<baseRefName>`..`HEAD`. Round 2+: step 5.
+- **Body and head.** Strip a leading `#` or take the number from the PR URL, then refuse an empty number or one containing anything but digits before any lookup. Check this in prose: the slash command pre-approves only `gh pr view`, not a shell guard. Run `gh pr view '<PR number>' --json body,headRefOid,baseRefName,files,baseRefOid`; for a URL, add `--repo '<host/owner/repo>'` using the URL's own host and repository so the number resolves to that PR (OMP: `read pr://<owner>/<repo>/<N>` also works on GitHub if it supplies the same fields). `body` replaces the fetched body. `git rev-parse HEAD` must equal `head`, else `headRefOid`. A mismatch stops the review: name both SHAs and that the launcher must prepare the checkout.
+- **Diff.** For a whole-PR review, default to `git merge-base HEAD origin/<baseRefName>`..`HEAD`.
+  If that merge base is `HEAD` itself, or the command fails because `origin/<baseRefName>` is
+  absent from the checkout, use `git merge-base HEAD <baseRefOid>`..`HEAD` instead.
+  When the fallback finds a merge base other than `HEAD`, write `Diff base:` in the header with
+  the merge base it printed and why: the live ref already contains this head or is missing, and
+  the fork was found using `baseRefOid` (the recorded base tip; for a PR merged by merge commit,
+  the tip it merged onto).
+  If the `baseRefOid` commit is not in the checkout, stop and tell the launcher to fetch the base.
+  If the fallback also gives `HEAD`, stop and say the diff cannot be recovered from the PR's
+  recorded base. On either stop, name both merge-base commands and their output (including errors).
+  Never review the empty `HEAD`..`HEAD` diff.
+  For round 2+ fix diffs, see step 5.
 - **Door** — the body's `## Merge danger` `Door:` line; none → `unstated (treated one-way)`.
 - **Bar** — the body's `## Merge bar` and its raising line. None → the four conditions in
   `../opening-a-pr/references/pr-body.md`, and the header says `template (body has none)`.
@@ -52,7 +63,7 @@ Expand a leading `~` to the home directory before filling a scratch or checkout 
 - **Round 2+** — read `previous`, a path or a PR comment URL. A missing or unreadable file, or
   a URL with no such comment on the PR → step 5's fallback.
 
-A missing input is a fallback the header names, never a refusal to review.
+Other missing inputs are fallbacks the header names, never a refusal to review.
 
 ## 2. Two axes, in parallel, in fresh context
 

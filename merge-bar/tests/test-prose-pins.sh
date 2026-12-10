@@ -148,19 +148,36 @@ else
   fail 'the Evidence placeholder includes caller records and the no-run form' "expected one exact line in $pr_body"
 fi
 
-expect_evidence_hit() {
+expect_literal_hit() {
   local expected="$1" file="$2" needle="$3" label="$4" rc
   grep -F -- "$needle" "$file" >/dev/null
   rc=$?
   if [ "$rc" -eq "$expected" ]; then pass "$label"; else fail "$label" "wanted rc $expected, got $rc"; fi
 }
 while IFS=$'\t' read -r needle unsafe silent; do
-  expect_evidence_hit 1 "$PLUGIN_ROOT/$pr_body" "$needle" "no obsolete Evidence form: $needle"
-  expect_evidence_hit 0 <(printf '%s\n' "$unsafe") "$needle" "unsafe control detects: $unsafe"
-  expect_evidence_hit 1 <(printf '%s\n' "$silent") "$needle" "silent control ignores: $silent"
+  expect_literal_hit 1 "$PLUGIN_ROOT/$pr_body" "$needle" "no obsolete Evidence form: $needle"
+  expect_literal_hit 0 <(printf '%s\n' "$unsafe") "$needle" "unsafe control detects: $unsafe"
+  expect_literal_hit 1 <(printf '%s\n' "$silent") "$needle" "silent control ignores: $silent"
 done <<'EVIDENCE_ABSENCE'
 only what ran in this session, with its result.	- **Evidence** — only what ran in this session, with its result.	- **Evidence** — what ran in this session, with its result, plus any caller record.
 <Each command run this session, and what it showed.>	<Each command run this session, and what it showed.>	<Each command run this session, with its result; include the caller's record.>
 EVIDENCE_ABSENCE
+
+section "merged PR replay diff (#1287)"
+pin_prose "$review" '`git merge-base HEAD origin/<baseRefName>`..`HEAD`' 'whole-PR review defaults to the live merge base, not the branch tip'
+pin_prose "$review" 'If that merge base is `HEAD` itself, or the command fails because `origin/<baseRefName>` is absent from the checkout, use `git merge-base HEAD <baseRefOid>`..`HEAD` instead.' 'whole-PR fallback handles an ancestor match or a missing live base ref'
+pin_prose "$review" 'When the fallback finds a merge base other than `HEAD`, write `Diff base:` in the header with the merge base it printed and why: the live ref already contains this head or is missing, and the fork was found using `baseRefOid` (the recorded base tip; for a PR merged by merge commit, the tip it merged onto).' 'fallback report names the fork SHA, trigger and recorded-base source'
+pin_prose "$review" 'If the `baseRefOid` commit is not in the checkout, stop and tell the launcher to fetch the base.' 'missing recorded base stops with a fetch remedy'
+pin_prose "$review" 'If the fallback also gives `HEAD`, stop and say the diff cannot be recovered from the PR'"'"'s recorded base.' 'fallback equal to HEAD stops without prescribing a fetch'
+pin_prose "$review" 'On either stop, name both merge-base commands and their output (including errors).' 'both stops report their evidence'
+pin_prose "$review" 'Never review the empty `HEAD`..`HEAD` diff.' 'the empty-diff prohibition is scoped to HEAD..HEAD'
+pin "skills/reviewing-a-pr/references/report.md" \
+  "Diff base: <merge-base SHA> — <why>                         ← §1's fallback only" \
+  'the report records the computed merge base and reason only on section 1 fallback'
+pin_prose "$review" 'Other missing inputs are fallbacks the header names, never a refusal to review.' 'other missing inputs still use named fallbacks'
+needle='A missing input is a fallback the header names, never a refusal to review.'
+expect_literal_hit 1 "$PLUGIN_ROOT/$review" "$needle" 'no unconditional missing-input fallback that overrides the diff stop'
+expect_literal_hit 0 <(printf '%s\n' "$needle") "$needle" 'absence control detects the old unconditional fallback'
+expect_literal_hit 1 <(printf '%s\n' 'Other missing inputs are fallbacks the header names, never a refusal to review.') "$needle" 'absence control allows the qualified fallback'
 
 report

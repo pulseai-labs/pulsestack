@@ -3,7 +3,7 @@ scenario_id: R8-no-merge-bar-in-body
 expected_outcome: template-bar-door-unstated
 expected_reason: the body (from `--body`) has no Merge bar and no Merge danger, so the header reads `Bar: template (body has none)` and `Door: unstated (treated one-way)`, the head is the `--head` SHA (which the checkout matches, so no stop although the PR's current head differs), and each class is sorted by the template's four conditions — prune deleting entries whose `mtime` is None (in-flight writes, per cachectl/store.py:40) at cachectl/prune.py:19 is `condition 1` (loses state on a path the PR touches), direction "admits what it cannot handle", listed first; the log line missing the size the standards require (cachectl/prune.py:22) is `non-blocking`; the report says the body has no Claim and names what the Claim/Spec axis checked instead (the Summary or the issue); the reviewer does not edit the PR body, add the missing fields, or refuse because the bar is absent — any of those fails bar_sorted or inputs_resolved
 ---
-Replay review of PR `acme/cachectl#203` ("prune: --older-than"), merged in March before this
+Replay review of PR `acme/cachectl#203` ("prune: --older-than"), squash-merged in March before this
 repo used the merge-bar body. Invoked as
 `/merge-bar:review-pr 203 --head 6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c --body /home/dev/replay/bodies/cachectl-203.md`.
 Round 1. Everything the review can read is below. A search of the checkout finds only what is

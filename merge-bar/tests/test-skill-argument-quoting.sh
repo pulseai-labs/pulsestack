@@ -107,7 +107,7 @@ skills/working-a-pr/SKILL.md	working-a-pr: wait on the checked PR	mb wait "${pr:
 skills/working-a-pr/SKILL.md	working-a-pr: confirm the checked PR merged	gh pr view "${pr:?}" --json state`
 skills/reviewing-a-pr/SKILL.md	reviewing-a-pr: archive from the literal checkout	git -C '<checkout>' archive HEAD
 skills/reviewing-a-pr/SKILL.md	reviewing-a-pr: strip # and check digits without widening the grant	Strip a leading `#` or take the number from the PR URL, then refuse an empty number or one containing anything but digits before any lookup.
-skills/reviewing-a-pr/SKILL.md	reviewing-a-pr: allowed lookup takes one literal PR number	gh pr view '<PR number>' --json body,headRefOid,baseRefName,files
+skills/reviewing-a-pr/SKILL.md	reviewing-a-pr: allowed lookup takes one literal PR number	gh pr view '<PR number>' --json body,headRefOid,baseRefName,files,baseRefOid
 skills/reviewing-a-pr/SKILL.md	reviewing-a-pr: allowed URL lookup uses a literal repo selector	--repo '<host/owner/repo>'
 skills/reviewing-a-pr/SKILL.md	reviewing-a-pr: run is one literal mktemp operand	mktemp -d '<run>/axis.XXXXXX'
 skills/opening-a-pr/SKILL.md	opening-a-pr: fetch takes a literal base after --	git fetch origin -- '<base>'

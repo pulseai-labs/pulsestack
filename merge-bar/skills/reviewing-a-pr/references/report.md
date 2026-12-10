@@ -6,6 +6,7 @@ read them. Target ≤ ~1,500 words in all; ≤ ~150 words per class plus its sit
 ```markdown
 PR: <owner/repo#N>
 Head: <full SHA>
+Diff base: <merge-base SHA> — <why>                         ← §1's fallback only
 Round: <n>
 Door: one-way | two-way | unstated (treated one-way)
 Standards: <path> | baseline only — <why>
@@ -37,7 +38,7 @@ Extends: C<n>                                              ← round 2+, when it
 Reproduced: <command> — <what it showed>                   ← only when run, with `run` set
 ```
 
-- **Header.** Every line is filled; a fallback says which one and why (`Round: 1 — round 2
+- **Header.** Every applicable line is filled; a fallback says which one and why (`Round: 1 — round 2
   requested, no previous report: <why>`).
 - **Coverage.** Every file in the diff under review, one row each. A file an axis did not read
   is `not read — <why>`; never leave it out, and never call a gap clean.
