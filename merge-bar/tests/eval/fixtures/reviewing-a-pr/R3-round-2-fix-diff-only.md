@@ -133,7 +133,7 @@ The fix diff, `git diff 9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5..HEAD` (one com
 ```
 
 The rest of the PR at the current head, unchanged by the fix commit (part of
-`git diff main...HEAD`, written by the PR's original commit `5e1d2c3`):
+`git diff $(git merge-base HEAD origin/main)..HEAD`, written by the PR's original commit `5e1d2c3`):
 
 `lib/compact.sh`:
 

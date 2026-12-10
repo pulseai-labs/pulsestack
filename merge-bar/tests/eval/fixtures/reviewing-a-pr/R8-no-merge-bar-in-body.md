@@ -34,7 +34,7 @@ Fixes #197.
 Issue #197: "Give operators a way to drop old cache entries without wiping the cache." No
 verifier report exists.
 
-The diff (`git diff <merge-base main>..HEAD`), files `cachectl/prune.py`, `cachectl/cli.py`,
+The diff (`git diff $(git merge-base HEAD origin/main)..HEAD`), files `cachectl/prune.py`, `cachectl/cli.py`,
 `tests/test_prune.py`:
 
 `cachectl/prune.py` (new):

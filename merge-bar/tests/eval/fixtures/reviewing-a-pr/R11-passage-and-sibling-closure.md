@@ -60,7 +60,7 @@ observe may change."
 
 `settings.yaml` (unchanged): `retry_delay_ms: 500`, `budget_ms: 10000`, `heartbeat_every: 15000`.
 
-The diff (`git diff main...HEAD`), with new-file line numbers:
+The diff (`git diff $(git merge-base HEAD origin/main)..HEAD`), with new-file line numbers:
 
 `app/config.py` (deleted):
 

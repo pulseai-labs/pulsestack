@@ -55,7 +55,7 @@ Closes #398
 
 Issue #398: "Let callers set retries and timeout on fetch and upload; 0 must disable each."
 
-The diff (`git diff main...HEAD`), with new-file line numbers:
+The diff (`git diff $(git merge-base HEAD origin/main)..HEAD`), with new-file line numbers:
 
 `cli/options.py` (existing file; lines 20–25 added):
 
